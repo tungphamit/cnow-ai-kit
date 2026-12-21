@@ -1,0 +1,42 @@
+{
+  "id": "qc",
+  "name": "QC / QA Engineer",
+  "shortName": "QC / QA",
+  "description": "Lập Test Plan Happy/Unhappy Path theo rủi ro, kiểm toán API/RBAC/HMAC, kiểm thử hồi quy đa thương hiệu Pico/NK và audit Storefront SEO/CWV/a11y/Load Test.",
+  "handoffArtifact": "IO-XXXX-qa-report.md",
+  "rules": [
+    "cnow-testing-rules.md",
+    "cnow-cart-checkout-rules.md",
+    "cnow-logistics-rules.md",
+    "cnow-marketplace-rules.md",
+    "code-review.md",
+    "cnow-agent-handoff.md"
+  ],
+  "skills": [
+    "using-superpowers",
+    "qc-test-plan-matrix",
+    "qc-regression-checklist",
+    "qc-api-contract-audit",
+    "tdd",
+    "test-driven-development",
+    "systematic-debugging",
+    "debug",
+    "verify",
+    "storefront-load-test",
+    "storefront-seo-audit",
+    "storefront-uiux-a11y",
+    "storefront-visual-cwv",
+    "planning-with-files",
+    "learn"
+  ],
+  "agents": [
+    "qc-quality-engineer.md",
+    "qa-verification-debugger.md"
+  ],
+  "artifacts": [
+    "io-qa-report-template.md",
+    "io-prd-template.md",
+    "investigation-template.md",
+    "cnow-antifacts.md"
+  ]
+}

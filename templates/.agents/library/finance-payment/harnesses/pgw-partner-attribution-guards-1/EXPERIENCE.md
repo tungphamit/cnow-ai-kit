@@ -1,0 +1,12 @@
+# Experience — pgw-partner-attribution-guards-1
+
+## Metadata
+- domain: finance-payment
+- task: Gắn Nhà Cung Cấp Tài Chính (`partnerId`) Cho Cấu Hình PGW & Giao Dịch Đa Cổng (`IO-5562`)
+- repos: core, ecom-iam, ecom-finance, ecom-ecommerce, ecom-admin
+- date: 2026-11-18
+
+## Summary
+- **cue**: Khi mở rộng cấu hình đa cổng thanh toán (`OnePay`, `Payoo`, `TCB Ecom`, `CyberSource`, `VA`, `MSB`) và bảng/chi tiết giao dịch để gắn Nhà cung cấp tài chính (`Partner` `isFinancialPartner = true` dùng chung đa pháp nhân) qua trường `partnerId` trên `core`, `ecom-iam`, `ecom-finance`, `ecom-ecommerce` và `ecom-admin`, hoặc khi sửa giao dịch chưa tất toán trên Order Detail.
+- **lesson**: (1) Dropdown `partnerId` cấu hình PGW chỉ lọc `isFinancialPartner = true` **không** lọc theo `legalEntityCodes`; query DTO phía `ecom-iam` phải dùng `@Transform` strict (`value === true || value === 'true'`) thay cho `@Type(() => Boolean)`; (2) Phân tách rạch ròi `partnerId` (NCC tài chính) và `providerId` (`PaymentProvider._id` trên giao dịch PGW vs `Partner._id` trên giao dịch thủ công cũ): cả FE (`PaymentComponent` `editingOriginalPgwProviderId`) và BE (`PaymentTransactionService.updatePayment` + `preservePgwProviderId: existingIsPgw`) **cấm ghi đè `providerId = null`** khi sửa giao dịch PGW chưa `SUCCESS` (OnePay `WAIT_TO_CONFIRM`/`FAILED`/`ONLINE`, Payoo `INITIAL`, TCB `PROCESSING`) để không làm gãy IPN `findById(trans.providerId)` & reconcile; (3) Kiểm tra `isObjectIdOrHexString` trước mọi `BaseRepository.findById`/`$in` sang `Partner`/`PaymentProvider` (trả `400` khi ghi, bỏ qua phần tử non-24-hex khi enrich chuỗi `direct partnerId -> PaymentProvider.partnerId -> legacy manual providerId -> PAY_DEBT entity`); (4) Trên `ecom-admin`, chia sẻ pure helper ở model (`formatPaymentPartnerLabel`, `resolvePaymentPartnerDisplay`) và luôn chạy `pnpm run build:uat` (`aot: true`) cả khi chỉ sửa `.ts` vì `eslint` có thể lọt `TS2393`.
+- **evidence**: Bản vá 2 lớp (FE + BE) trong `IO-5562` chặn mất `providerId` trên OnePay/PGW và chặn `CastError` 500; `pnpm run build:uat` bắt sống `TS2393` trùng `getPartnerDisplay` lọt qua `eslint`; sau khi rà soát Clean Code comment, 5/5 worktrees (`core` ESLint + `tsc`, `ecom-iam` 4/4 + ESLint + `nest build`, `ecom-finance` 22/22 + ESLint + `nest build`, `ecom-ecommerce` 2/2 + ESLint + `nest build`, `ecom-admin` i18n + ESLint + `build:uat` `32.785s`) đạt `exit 0`; `check-harness2-surface.py` (`16838/24000 chars`) & `check-governance.sh` PASS.

@@ -1,0 +1,44 @@
+{
+  "name": "cnow-ai-kit",
+  "version": "2.0.0",
+  "description": "Chuẩn AI Governance, Skills, Rules, Harness² & Kho Kiến Thức đa vai trò (BA, UI/UX, TechLead, Dev, QC, DevOps) cho Claude Code, Gemini Antigravity, VS Code & Cursor",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:tungphamit/cnow-ai-kit.git"
+  },
+  "bin": {
+    "cnow-ai-kit": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "profiles/",
+    "models/",
+    "kit-extensions/",
+    "templates/",
+    "docs/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "sync:from-cnow": "node scripts/sync-from-cnow.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "cnow",
+    "claude-code",
+    "antigravity",
+    "gemini",
+    "vscode",
+    "cursor",
+    "harness2",
+    "ai-agents",
+    "skills",
+    "rules"
+  ]
+}

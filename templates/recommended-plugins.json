@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "description": "Danh sách Plugins & MCP Servers khuyến nghị cho đội ngũ kỹ thuật Cnow trên Gemini Antigravity và Claude Code.",
+  "bundled": [
+    {
+      "name": "cnow-engineering-suite",
+      "type": "local-plugin",
+      "path": ".agents/plugins/cnow-engineering-suite",
+      "purpose": "Plugin nội bộ Cnow kèm cnow-workspace-doctor & Git/Governance Guardrails (đã tích hợp sẵn)"
+    }
+  ],
+  "plugins": [
+    {
+      "name": "context7",
+      "priority": "recommended",
+      "purpose": "Tra cứu tài liệu phiên bản mới nhất của NestJS, Angular, Next.js, Mongoose, Tailwind",
+      "antigravity": "Cài plugin 'context7' từ Antigravity Marketplace",
+      "claude": "claude mcp add context7 -- npx -y @upstash/context7-mcp"
+    },
+    {
+      "name": "chrome-devtools",
+      "priority": "recommended",
+      "purpose": "Debug UI, kiểm tra Core Web Vitals (LCP/CLS/INP), accessibility và network request trên Storefront/Admin",
+      "antigravity": "Cài plugin 'chrome-devtools-plugin' từ Antigravity Marketplace",
+      "claude": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest"
+    },
+    {
+      "name": "figma",
+      "priority": "recommended",
+      "purpose": "Đọc thiết kế Figma (get_design_context, tokens, screenshot) để dựng UI Storefront & Admin Portal",
+      "antigravity": "Cài plugin 'figma' từ Antigravity Marketplace và đăng nhập tài khoản Figma",
+      "claude": "claude mcp add --transport http figma https://mcp.figma.com/mcp"
+    },
+    {
+      "name": "gitlab",
+      "priority": "recommended",
+      "purpose": "Xem Merge Request, Pipeline CI/CD, diff và review code trực tiếp trên GitLab Cnow",
+      "antigravity": "Cấu hình MCP server 'gitlab' trong ~/.gemini/config/mcp_config.json",
+      "claude": "claude mcp add gitlab -- npx -y @zereight/mcp-gitlab"
+    },
+    {
+      "name": "stitch",
+      "priority": "optional",
+      "purpose": "Thiết kế mockup UI và sinh màn hình chuẩn Design System trước khi code frontend",
+      "antigravity": "Cấu hình StitchMCP trong Antigravity MCP config",
+      "claude": "Kết nối Stitch MCP server theo hướng dẫn tài khoản Google Stitch"
+    },
+    {
+      "name": "atlassian-twg-cli",
+      "priority": "optional",
+      "purpose": "Tra cứu Jira tickets, Confluence PRD/ADR và đồng bộ ngữ cảnh nghiệp vụ",
+      "antigravity": "Cài plugin 'atlassian-twg-cli' và đăng nhập Atlassian",
+      "claude": "Cài đặt Atlassian MCP server hoặc twg CLI"
+    },
+    {
+      "name": "modern-web-guidance",
+      "priority": "optional",
+      "purpose": "Cẩm nang Web Platform hiện đại (HTML/CSS/CWV/a11y) cho team Frontend",
+      "antigravity": "Cài plugin 'modern-web-guidance-plugin' từ Antigravity Marketplace",
+      "claude": "Tham khảo trực tiếp qua các skills storefront-* đã cài sẵn"
+    }
+  ]
+}

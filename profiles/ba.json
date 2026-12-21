@@ -1,0 +1,41 @@
+{
+  "id": "ba",
+  "name": "Business Analyst / Product Owner",
+  "shortName": "BA / PO",
+  "description": "Phân tích yêu cầu, phản biện giả định, chuẩn hóa thuật ngữ domain Cnow và xuất PRD + Acceptance Criteria chuẩn IO-XXXX-prd.md.",
+  "handoffArtifact": "IO-XXXX-prd.md",
+  "rules": [
+    "cnow-governance-ssot.md",
+    "cnow-cart-checkout-rules.md",
+    "cnow-logistics-rules.md",
+    "cnow-marketplace-rules.md",
+    "cnow-version-engine-rules.md",
+    "cnow-agent-handoff.md"
+  ],
+  "skills": [
+    "using-superpowers",
+    "brainstorm",
+    "brainstorming",
+    "domain-model",
+    "planning-with-files",
+    "ba-prd-spec",
+    "ba-acceptance-criteria",
+    "ba-cnow-domain-glossary",
+    "payment-gateway-finance",
+    "invoice-vat-engineering",
+    "wms-logistics-engineering",
+    "crm-domain-implementation",
+    "marketplace-lazada-shopee-tiktok",
+    "dashboard-analytics-delivery",
+    "learn"
+  ],
+  "agents": [
+    "ba-business-analyst.md",
+    "cnow-architect.md"
+  ],
+  "artifacts": [
+    "io-prd-template.md",
+    "task-brief-template.md",
+    "handoff-template.md"
+  ]
+}

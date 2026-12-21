@@ -1,0 +1,12 @@
+{
+  "id": "techlead",
+  "name": "Tech Lead / Systems Architect",
+  "shortName": "TechLead",
+  "description": "Toàn bộ tri thức kiến trúc 20 repos, Design It Twice, ADR, Code Review 5 chiều, Harness² Surface c1..c8, Git Governance và quản trị chuẩn chung.",
+  "handoffArtifact": "IO-XXXX-plan.md",
+  "includeAll": true,
+  "rules": ["*"],
+  "skills": ["*"],
+  "agents": ["*"],
+  "artifacts": ["*"]
+}

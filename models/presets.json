@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "defaultPreset": "auto",
+  "presets": {
+    "auto": {
+      "label": "Auto / Inherit (Khuyến nghị mặc định)",
+      "vendor": "multi",
+      "description": "Giữ model: inherit để mọi subagent kế thừa trực tiếp model người dùng đang chọn trong Claude Code hoặc Antigravity.",
+      "defaultAgentModel": "inherit",
+      "claudeModel": "inherit",
+      "geminiModel": "inherit",
+      "agentOverrides": {}
+    },
+    "hybrid": {
+      "label": "Hybrid (Tối ưu chất lượng & chi phí)",
+      "vendor": "multi",
+      "description": "Dùng model mạnh (opus/pro) cho Kiến trúc & Review; dùng model cân bằng/nhanh (sonnet/flash) cho Implement, QA & Docs.",
+      "defaultAgentModel": "inherit",
+      "claudeModel": "sonnet",
+      "geminiModel": "pro",
+      "agentOverrides": {
+        "cnow-architect": { "claude": "opus", "gemini": "pro" },
+        "code-reviewer": { "claude": "opus", "gemini": "pro" },
+        "backend-microservice-engineer": { "claude": "sonnet", "gemini": "pro" },
+        "admin-portal-engineer": { "claude": "sonnet", "gemini": "pro" },
+        "storefront-web-engineer": { "claude": "sonnet", "gemini": "pro" },
+        "domain-integration-specialist": { "claude": "opus", "gemini": "pro" },
+        "qa-verification-debugger": { "claude": "sonnet", "gemini": "flash" },
+        "ba-business-analyst": { "claude": "sonnet", "gemini": "pro" },
+        "uiux-design-specialist": { "claude": "sonnet", "gemini": "pro" },
+        "qc-quality-engineer": { "claude": "sonnet", "gemini": "flash" },
+        "devops-sre-engineer": { "claude": "sonnet", "gemini": "pro" }
+      }
+    },
+    "claude-opus": {
+      "label": "Claude Opus (Tư duy sâu cho TechLead / Architect)",
+      "vendor": "claude",
+      "description": "Ưu tiên Claude Opus cho toàn bộ subagents khi xử lý kiến trúc đa repo hoặc review rủi ro cao.",
+      "defaultAgentModel": "opus",
+      "claudeModel": "opus",
+      "geminiModel": "pro",
+      "agentOverrides": {}
+    },
+    "claude-sonnet": {
+      "label": "Claude Sonnet (Cân bằng tốc độ & chất lượng)",
+      "vendor": "claude",
+      "description": "Tối ưu cho công việc coding, BA, QC và UI/UX hằng ngày trên Claude Code.",
+      "defaultAgentModel": "sonnet",
+      "claudeModel": "sonnet",
+      "geminiModel": "pro",
+      "agentOverrides": {}
+    },
+    "claude-haiku": {
+      "label": "Claude Haiku (Siêu nhanh, tiết kiệm token)",
+      "vendor": "claude",
+      "description": "Phù hợp cho tra cứu nhanh, tóm tắt tài liệu và kiểm thử nhẹ.",
+      "defaultAgentModel": "haiku",
+      "claudeModel": "haiku",
+      "geminiModel": "flash",
+      "agentOverrides": {}
+    },
+    "gemini-pro": {
+      "label": "Gemini Pro (Toàn diện cho Antigravity)",
+      "vendor": "gemini",
+      "description": "Tối ưu cho phân tích sâu, đa repo và lập kế hoạch kiến trúc trên Gemini Antigravity.",
+      "defaultAgentModel": "pro",
+      "claudeModel": "sonnet",
+      "geminiModel": "pro",
+      "agentOverrides": {}
+    },
+    "gemini-flash": {
+      "label": "Gemini Flash (Nhanh & phản hồi tức thì)",
+      "vendor": "gemini",
+      "description": "Tối ưu tốc độ cho QA, tra cứu nhanh, chạy kiểm toán và tạo tài liệu chuẩn.",
+      "defaultAgentModel": "flash",
+      "claudeModel": "haiku",
+      "geminiModel": "flash",
+      "agentOverrides": {}
+    }
+  }
+}

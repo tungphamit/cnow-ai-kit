@@ -1,0 +1,44 @@
+name: Release Cnow AI Kit (SemVer)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run E2E tests before releasing
+        run: npm test
+
+      - name: Create GitHub Release with auto-generated notes
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## Cài đặt / Nâng cấp cho toàn bộ team IT Cnow
+
+            ```bash
+            # Cài đặt trực quan trên trình duyệt (khuyến nghị cho BA / QC / UIUX)
+            npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} ui
+
+            # Hoặc cài qua CLI theo vai trò & model
+            npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} init --role developer --clients all --model hybrid
+
+            # Nâng cấp từ phiên bản cũ (tự giữ cấu hình & backup file đã sửa tay)
+            npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} upgrade
+            ```

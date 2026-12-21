@@ -1,0 +1,39 @@
+{
+  "id": "devops",
+  "name": "DevOps / SRE Engineer",
+  "shortName": "DevOps / SRE",
+  "description": "Chẩn đoán GitLab CI/CD, vận hành sự cố MongoDB/RabbitMQ/Redis/ErrorLog, quản trị nhánh production pico/nk/main và lập Release Runbook IO-XXXX-release-runbook.md.",
+  "handoffArtifact": "IO-XXXX-release-runbook.md",
+  "rules": [
+    "cnow-governance-ssot.md",
+    "cnow-architecture-reliability-rules.md",
+    "cnow-git-workflow-rules.md",
+    "cnow-engineering-rules.md",
+    "cnow-agent-handoff.md"
+  ],
+  "skills": [
+    "using-superpowers",
+    "devops-ci-cd-gitlab",
+    "devops-incident-runbook",
+    "devops-release-readiness",
+    "cnow-multi-repo",
+    "mongodb-indexing-optimization",
+    "aws-s3-secure-storage",
+    "systematic-debugging",
+    "verify",
+    "git-branch-squash",
+    "squash-branch",
+    "harness2",
+    "learn"
+  ],
+  "agents": [
+    "devops-sre-engineer.md",
+    "qa-verification-debugger.md"
+  ],
+  "artifacts": [
+    "io-release-runbook-template.md",
+    "cross-repo-change-plan-template.md",
+    "investigation-template.md",
+    "cnow-antifacts.md"
+  ]
+}

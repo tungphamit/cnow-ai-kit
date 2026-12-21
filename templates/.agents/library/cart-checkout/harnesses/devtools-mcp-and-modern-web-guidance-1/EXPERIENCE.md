@@ -1,0 +1,9 @@
+# Experience — `devtools-mcp-and-modern-web-guidance-1`
+
+- **cue**: Khi cấu hình, gỡ lỗi hoặc tối ưu giao diện/hiệu năng Web Storefront (`cnow-web`, `ecom-*-web`, `nk-*-web`) và Admin Portal (`ecom-admin`) cần kiểm chứng thực địa trên trình duyệt (LCP/CLS/INP, Lighthouse, Network Mock, giữ session đăng nhập) hoặc tra cứu chuẩn HTML/CSS/JS/a11y hiện đại.
+- **lesson**:
+  1. **Cấu hình chuẩn `chrome-devtools-mcp`** trong `~/.gemini/config/mcp_config.json` dùng đúng cờ CLI đã kiểm chứng qua `npx -y chrome-devtools-mcp@latest --help`: `--autoConnect` (Chrome 144+, yêu cầu bật `chrome://inspect/#remote-debugging` để giữ nguyên session đăng nhập), `--categoryNetworkMocks` (`mock_network` mô phỏng lỗi/timeout API), `--categoryExtensions`, `--workspace={{WORKSPACE_ROOT}}` (lưu ý cờ chính xác là `--workspace`, không phải `--allowedWorkspace`) và `--no-usage-statistics`.
+  2. **`modern-web-guidance` chạy theo mô hình Skill + CLI**, không cần thêm vào `mcp_config.json`: gọi `npx -y modern-web-guidance@latest search "<2-5 word English query>"` → `retrieve "<id>"` trước khi viết UI/CSS/DOM/a11y mới, và chỉ chạy `legacy-scan <path> --json` cho tác vụ rà soát hiện đại hóa tổng thể.
+  3. **Bảo vệ ngân sách Always-On (`0` chars tăng thêm)**: Chỉ tích hợp vào tầng On-Demand (`c6` Skills `nextjs-web-application` / `angular-admin-portal`, `c5` Subagents `storefront-web-engineer` / `admin-portal-engineer` và `Library R`), không phình `AGENTS.md`.
+- **evidence**:
+  - Xác thực trực tiếp trên Chrome `158.0.8127.109`: `chrome-devtools-mcp:list_pages` trả về `1: about:blank [selected]`, `npx -y modern-web-guidance@latest --version` trả về `1.0.4`, `mcp_config.json` parse JSON hợp lệ, và đồng bộ engine `harness2` fast-forward `1cfe254..6868817` với `pytest tests/test_cnow_workflow.py` đạt `4/4 passed`.
