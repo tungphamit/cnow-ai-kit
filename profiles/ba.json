@@ -2,42 +2,33 @@
   "id": "ba",
   "name": "Business Analyst / Product Owner",
   "shortName": "BA / PO",
-  "description": "Phân tích yêu cầu, phản biện giả định, chuẩn hóa thuật ngữ domain Cnow và xuất PRD + Acceptance Criteria chuẩn IO-XXXX-prd.md.",
-  "handoffArtifact": "IO-XXXX-prd.md",
+  "description": "Phỏng vấn phản biện ngược (popup), viết PRD, Business Rules, RBAC, Acceptance Criteria Given-When-Then & Domain Glossary.",
+  "handoffArtifact": "<TICKET-ID>-prd.md",
   "rules": [
-    "cnow-governance-ssot.md",
-    "cnow-cart-checkout-rules.md",
-    "cnow-logistics-rules.md",
-    "cnow-marketplace-rules.md",
-    "cnow-version-engine-rules.md",
-    "cnow-agent-handoff.md"
+    "governance-ssot.md",
+    "spec-driven-development.md",
+    "code-review.md"
   ],
   "skills": [
-    "using-superpowers",
+    "workspace-onboarding",
     "brainstorm",
     "brainstorming",
     "grill-me",
     "grilling",
     "domain-model",
-    "planning-with-files",
     "ba-prd-spec",
     "ba-acceptance-criteria",
-    "ba-cnow-domain-glossary",
-    "payment-gateway-finance",
-    "invoice-vat-engineering",
-    "wms-logistics-engineering",
-    "crm-domain-implementation",
-    "marketplace-lazada-shopee-tiktok",
+    "ba-domain-glossary",
+    "payment-webhook-reliability",
     "dashboard-analytics-delivery",
-    "learn"
+    "learn",
+    "retro"
   ],
   "agents": [
     "ba-business-analyst.md",
-    "cnow-architect.md"
+    "systems-architect.md"
   ],
   "artifacts": [
-    "io-prd-template.md",
-    "task-brief-template.md",
-    "handoff-template.md"
+    "spec-prd-template.md"
   ]
 }

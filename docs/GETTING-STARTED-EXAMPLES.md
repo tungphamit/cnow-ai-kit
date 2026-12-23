@@ -1,171 +1,127 @@
-# Hướng Dẫn Sử Dụng & Ví Dụ Minh Họa Thực Chiến (`cnow-ai-kit v2.1.0`)
+# Hướng Dẫn Sử Dụng & Ví Dụ Minh Họa Thực Chiến (`cnow-ai-kit v3.0.0`)
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-23 (`v3.0.0` — 100% Project-Agnostic Global Engineering Kit)_
 
-Tài liệu này hướng dẫn từng bước cách cài đặt, nâng cấp và áp dụng `cnow-ai-kit v2.1.0` qua **1 ví dụ thực tế xuyên suốt 6 vị trí IT** (`IO-5900: Voucher Flash Sale đa thương hiệu Pico & Nguyễn Kim`) trên cả **Claude Code**, **Gemini Antigravity**, **VS Code** và **Claude Cowork**.
+Tài liệu này hướng dẫn từng bước cách cài đặt trên **bất kỳ dự án phần mềm nào** (Single-Repo, Monorepo hay Multi-Repo), chạy bước **xin quyền & quét workspace tự động**, và áp dụng quy trình **Spec-Driven Development (SDD)** qua ví dụ minh họa **`PROJ-101: Flash Sale Discount Quota`** trên **Gemini Antigravity**, **Claude Code**, **VS Code** và **Cursor**.
 
 ---
 
-## 1. Cài Đặt & Nâng Cấp Nhanh (3 Phút)
+## 1. Cài Đặt & Quét Workspace Lần Đầu (3 Phút)
 
-### 1.1. Cài lần đầu theo vị trí công việc
-Đứng tại thư mục workspace dự án của bạn (VD: `~/cnow`):
+Đứng tại thư mục gốc của bất kỳ dự án nào (VD: `~/projects/my-app`):
 
+### 1.1. Cài đặt kèm Lựa chọn Quét dự án & Nạp dữ liệu
 ```bash
-# Cách dễ nhất (khuyến nghị cho BA / QC / UI-UX): mở giao diện Web cục bộ bấm chọn
-npx github:tungphamit/cnow-ai-kit ui
+# Cách 1 — Cài nhanh 1 dòng (khi chạy trên terminal TTY, tự động hỏi chọn Standard / Deep / Bỏ qua)
+npx github:tungphamit/cnow-ai-kit init --role developer --clients all --model hybrid
 
-# Hoặc chạy Wizard hỏi từng bước trên terminal
+# Cách 2 — Wizard tương tác chọn từng bước (vai trò, AI client, model preset, mức quét Standard/Deep)
 npx github:tungphamit/cnow-ai-kit init --interactive
 
-# Hoặc cài thẳng 1 dòng theo vai trò:
-npx github:tungphamit/cnow-ai-kit init --role ba --clients antigravity,app-bundle
-npx github:tungphamit/cnow-ai-kit init --role uiux --clients antigravity,cursor,app-bundle
-npx github:tungphamit/cnow-ai-kit init --role developer --clients all --model hybrid
-npx github:tungphamit/cnow-ai-kit init --role techlead --clients all --model hybrid
-npx github:tungphamit/cnow-ai-kit init --role qc --clients claude,vscode
-npx github:tungphamit/cnow-ai-kit init --role devops --clients all
+# Cách 3 — Giao diện Web cục bộ (1-click Cài đặt + checkbox chọn quét Standard hoặc Deep ở Bước 4)
+npx github:tungphamit/cnow-ai-kit ui
+
+# Cờ điều khiển nhanh:
+npx github:tungphamit/cnow-ai-kit init --role techlead --scan --deep --yes   # Cài + quét sâu tự động
+npx github:tungphamit/cnow-ai-kit init --role developer --no-scan           # Cài nhanh không hỏi quét
 ```
 
-### 1.2. Nâng cấp lên phiên bản mới (VD: `v2.1.0`) an toàn
+### 1.2. Quét lại Workspace bất kỳ lúc nào (Standard hoặc Deep)
 ```bash
-# 1. Kiểm tra bản mới nhất trên GitHub
+npx github:tungphamit/cnow-ai-kit scan
+npx github:tungphamit/cnow-ai-kit scan --deep
+```
+> **Cam kết bảo mật của Workspace Scanner**: Chỉ đọc các file whitelist an toàn (Standard: manifest, version, scripts, README đầu trang, cây thư mục, Docker/CI, git branch; Deep: thêm cấu trúc ORM/Schema & API). **Tuyệt đối bỏ qua** `.env*`, `*.key`, `*.pem`, `secrets*`, `node_modules/`, `dist/`. Kết quả lưu tại `.agents/workspace/workspace-profile.{md,json}`.
+
+### 1.3. Nâng cấp & Kiểm tra sức khỏe
+```bash
 npx github:tungphamit/cnow-ai-kit check-update
-
-# 2. Xem trước những file bạn đã sửa tay (nếu có)
 npx github:tungphamit/cnow-ai-kit diff
-
-# 3. Nâng cấp (tự giữ đúng role/client/model cũ & tự backup file sửa tay vào .cnow-ai-kit-backups/)
-npx github:tungphamit/cnow-ai-kit#v2.1.0 upgrade
-
-# 4. Kiểm tra sức khỏe toàn diện sau nâng cấp
+npx github:tungphamit/cnow-ai-kit upgrade
 npx github:tungphamit/cnow-ai-kit doctor
 ```
 
 ---
 
-## 2. Ví Dụ Minh Họa Đầu-Cuối: Ticket `IO-5900` Qua 6 Vị Trí IT
+## 2. Ví Dụ Minh Họa Đầu-Cuối: Ticket `PROJ-101` Qua Gate 0 + 6 Vị Trí IT
 
-Giả sử công ty cần làm tính năng: **`IO-5900` — Áp mã Voucher Flash Sale theo khung giờ cho cả Pico và Nguyễn Kim**.
+Giả sử dự án cần triển khai tính năng: **`PROJ-101` — Mã giảm giá Flash Sale giới hạn 100 lượt theo khung giờ**.
 
-### Bước 0: Khởi tạo khung Spec 6 Gates theo mã Jira
+### Bước 0: Khởi tạo khung Spec 6 Gates theo mã Ticket của dự án
 ```bash
-npx github:tungphamit/cnow-ai-kit spec init IO-5900
+npx github:tungphamit/cnow-ai-kit spec init PROJ-101
 ```
-Kết quả tự động tạo sẵn thư mục `docs/specs/IO-5900/` gồm 6 file chuẩn nối tiếp nhau:
-- `IO-5900-prd.md` (Gate 1 — BA)
-- `IO-5900-design-spec.md` (Gate 2 — UI/UX)
-- `IO-5900-plan.md` (Gate 3 — TechLead)
-- `IO-5900-handoff.md` (Gate 4 — Developer)
-- `IO-5900-qa-report.md` (Gate 5 — QC)
-- `IO-5900-release-runbook.md` (Gate 6 — DevOps)
+Lệnh tạo sẵn thư mục `docs/specs/PROJ-101/` gồm 6 file chuẩn nối tiếp nhau:
+- `PROJ-101-prd.md` (Gate 1 — BA)
+- `PROJ-101-design-spec.md` (Gate 2 — UI/UX)
+- `PROJ-101-plan.md` (Gate 3 — TechLead)
+- `PROJ-101-handoff.md` (Gate 4 — Developer)
+- `PROJ-101-qa-report.md` (Gate 5 — QC)
+- `PROJ-101-release-runbook.md` (Gate 6 — DevOps)
 
 ---
 
-### Bước 1 — Gate 0 (Phỏng vấn ngược) & BA / PO xuất PRD
-**Nguyên tắc Gate 0 (áp dụng cho mọi vị trí, không chỉ BA)**: Khi yêu cầu còn thiếu thông tin, AI **không tự đoán** mà sẽ hỏi ngược theo cây quyết định kèm phương án khuyến nghị trước khi chốt giải pháp & lập kế hoạch:
+### Bước 1 — Gate 0 (Popup Phỏng vấn Ngược) & BA / PO xuất PRD
+Khi nhận yêu cầu còn điểm mở, AI **không tự suy diễn** mà mở **popup câu hỏi trực quan** (`ask_question` trên Antigravity / `AskUserQuestion` trên Claude Code) kèm lựa chọn `(Recommended)` ở đầu:
 
-> **Ví dụ AI phỏng vấn ngược khi nhận yêu cầu *"Làm Voucher Flash Sale giới hạn 100 lượt"*:**
-> - *Câu 1 (Phạm vi thương hiệu)*: Áp dụng cho (A — Recommended) Cả Pico & Nguyễn Kim với hạn mức tách biệt theo thương hiệu, hay (B) Dùng chung 100 lượt toàn hệ thống?
-> - *Câu 2 (Xung đột khuyến mãi)*: Có được cộng dồn với Voucher tầng sản phẩm hiện tại không? *(Recommended: Không cộng dồn, ưu tiên mức giảm lớn hơn theo luật Smart Voucher Override)*.
-> - *Câu 3 (Hủy đơn hoàn lượt)*: Khi đơn hủy sau khi đặt, có hoàn lại lượt voucher không? *(Recommended: Chỉ hoàn nếu hủy trước bước xuất kho trong khung giờ Flash Sale)*.
-> - *Câu 4 (Chốt phương án kỹ thuật)*: Chọn Phương án A (Redis atomic `DECR` + Lock `SET NX PX` — chịu tải cao) hay Phương án B (Check DB trực tiếp — rủi ro vượt lượt khi 2 người bấm cùng lúc)? *(Recommended: Phương án A)*.
+> **Ví dụ AI hỏi ngược qua Popup trước khi chốt PRD & Plan:**
+> - **Q1 (Phạm vi áp dụng)**: Hạn mức 100 lượt tính theo `(Recommended) Từng chiến dịch/tenant độc lập` hay `Toàn hệ thống dùng chung`?
+> - **Q2 (Xung đột khuyến mãi)**: `(Recommended) Không cộng dồn, tự chọn mức giảm tốt nhất` hay `Cho phép cộng dồn nhiều mã`?
+> - **Q3 (Hủy đơn hoàn lượt)**: `(Recommended) Hoàn lượt tự động khi hủy trước khi giao vận trong khung giờ` hay `Không hoàn lượt`?
+> - **Q4 (Kiến trúc chống vượt hạn mức)**: `(Recommended) Atomic counter + Distributed Lock trên Redis` hay `Kiểm tra trực tiếp DB (có rủi ro race condition)`?
 
-Chỉ sau khi người yêu cầu xác nhận các phương án trên, AI mới lập kế hoạch đầy đủ và điền vào `docs/specs/IO-5900/IO-5900-prd.md`!
-
-**Prompt nhập vào Antigravity / Claude Cowork:**
-> *"Dùng agent `ba-business-analyst`, skill `grill-me` và `ba-prd-spec`. Yêu cầu: làm Voucher Flash Sale giới hạn 100 lượt/khung giờ cho Pico và Nguyễn Kim. Hãy phỏng vấn ngược tôi để làm rõ các điểm biên (xung đột voucher tầng khác, hủy đơn hoàn lượt, quyền Admin) trước khi điền vào `docs/specs/IO-5900/IO-5900-prd.md`."*
-
-**Ví dụ đầu ra chuẩn trong `IO-5900-prd.md`:**
-```markdown
-## 4. Quy tắc nghiệp vụ (Business Rules)
-- **BR-01**: Voucher Flash Sale có giới hạn tổng lượt dùng (`maxUsage = 100`) theo khung giờ, đếm tách biệt theo thương hiệu (`Pico` vs `Nguyễn Kim`).
-- **BR-02**: Khi đơn hàng hủy trước bước xuất kho, lượt sử dụng voucher tự động hoàn lại trong vòng 60 giây.
-
-## 6. Acceptance Criteria (Given – When – Then)
-- **AC-01**: Given voucher `FLASH100` còn 1 lượt trên Pico, When 2 khách bấm đặt hàng cùng lúc, Then chỉ 1 đơn áp dụng thành công, đơn còn lại nhận thông báo tiếng Việt: "Mã giảm giá đã hết lượt sử dụng".
-```
+Sau khi người dùng bấm chọn trên popup, AI hoàn thiện `docs/specs/PROJ-101/PROJ-101-prd.md` với đủ `BR-xx` và `AC-xx` dạng `Given-When-Then`.
 
 ---
 
-### Bước 2 — UI / UX Designer: Chuẩn hóa 5 trạng thái UI & Tokens
-**Prompt nhập vào Antigravity / Cursor:**
-> *"Đọc `docs/specs/IO-5900/IO-5900-prd.md`. Dùng agent `uiux-design-specialist` và skill `uiux-design-spec-handoff` để hoàn thiện `docs/specs/IO-5900/IO-5900-design-spec.md` (Admin dùng Ng-Zorro 18 Drawer 720px; Storefront dùng Mobile-First cho Pico & Nguyễn Kim, đủ 5 trạng thái UI và WCAG 2.1 AA)."*
-
-**Ví dụ đầu ra chuẩn trong `IO-5900-design-spec.md`:**
-- **Default**: Badge đếm ngược khung giờ + thanh tiến độ lượt còn lại (`Còn 12/100 lượt`).
-- **Empty**: Ẩn khối Flash Sale khi ngoài khung giờ, không để khoảng trắng gây CLS.
-- **Loading**: Skeleton cố định chiều cao `72px` chống nhảy layout.
-- **Error**: Toast/inline tiếng Việt rõ lý do (`"Mã giảm giá đã hết lượt sử dụng"`), giữ nguyên giỏ hàng.
-- **Permission Denied**: Ẩn nút "Tạo Flash Sale" trên `ecom-admin` khi thiếu quyền `Perm.MARKETING_VOUCHER_CREATE`.
+### Bước 2 — UI / UX Designer: Chuẩn hóa 5 trạng thái UI & WCAG 2.1 AA
+**Prompt mẫu:**
+> *"Đọc `docs/specs/PROJ-101/PROJ-101-prd.md` và `.agents/workspace/workspace-profile.md`. Dùng agent `uiux-design-specialist` và skill `uiux-design-spec-handoff` hoàn thiện `docs/specs/PROJ-101/PROJ-101-design-spec.md` với đủ 5 trạng thái UI (Empty, Loading, Success, Error, Disabled/Read-only) và chuẩn WCAG 2.1 AA."*
 
 ---
 
 ### Bước 3 — TechLead: Thiết kế 2 phương án & lập Plan có Global Constraints
-**Prompt nhập vào Claude Code / Antigravity:**
-> *"Đọc `IO-5900-prd.md` và `IO-5900-design-spec.md`. Dùng agent `cnow-architect`, tra `.agents/library/cart-checkout/INDEX.md` và dùng skill `write-plan` để lập `docs/specs/IO-5900/IO-5900-plan.md` (Design It Twice + Trade-off Matrix + Deepening 4 lỗi biên + Bite-Sized Tasks theo đường dẫn file)."*
-
-**Ví dụ điểm nhấn trong `IO-5900-plan.md`:**
-- **Kế thừa Experience Library**: Áp dụng ngay bài học `flash-sale-counter-1` — dùng Redis atomic `DECR` / Lua script + Redis Lock `SET NX PX` (release trong `finally`) chống overselling lượt voucher khi 2 khách đặt đồng thời (`AC-01`).
-- **Phân rã theo lớp**: `core` (DTO) → `ecom-marketing` (Consumer/Service) → `ecom-ecommerce` (Checkout) → `ecom-admin` & `cnow-web`.
-- **Closing Checks**: `nest build`, `tsc --noUnusedLocals`, `npx eslint <changed-ts>` (`ecom-admin`), `pnpm run test` (`cnow-web`).
+**Prompt mẫu:**
+> *"Đọc `PROJ-101-prd.md`, `PROJ-101-design-spec.md` và `.agents/workspace/workspace-profile.md`. Dùng agent `systems-architect`, tra `.agents/library/` và skill `write-plan` lập `docs/specs/PROJ-101/PROJ-101-plan.md` (Design It Twice + Trade-off Matrix + Bite-Sized Tasks + Closing Checks theo đúng scripts của dự án)."*
 
 ---
 
 ### Bước 4 — Developer: Worktree cô lập → TDD → Review 5 chiều → Finish Branch
-**Prompt nhập vào Claude Code / Antigravity:**
-> *"Dùng skill `worktree` tạo worktree `feat/IO-5900-flash-sale-voucher` từ nhánh gốc `pico` (backend/admin) và `main` (`cnow-web`). Sau đó đọc `docs/specs/IO-5900/IO-5900-plan.md`, dùng `execute-plan` và `tdd` triển khai từng task, tự rà soát bằng `code-review`, chạy closing checks và điền `docs/specs/IO-5900/IO-5900-handoff.md`."*
-
-**Ví dụ đầu ra khi hoàn tất (`finish-branch` v7.1.0):**
-- Toàn bộ build/test/eslint PASS (`exit 0`).
-- Các *deferred findings* (nếu có) được ghi rõ vào mục `Open risks` trong `IO-5900-handoff.md`.
-- Nếu trong worktree còn file nháp chưa commit (`scratch/`), AI liệt kê rõ và **hỏi xác nhận** trước khi dọn worktree.
+**Prompt mẫu:**
+> *"Dùng skill `worktree` tạo nhánh làm việc cô lập `feat/PROJ-101-flash-sale-quota` từ nhánh mặc định trong `workspace-profile.md`. Sau đó đọc `PROJ-101-plan.md`, dùng `execute-plan` và `tdd` triển khai từng task, tự rà soát bằng `code-review`, chạy build/lint/test xác thực và điền `docs/specs/PROJ-101/PROJ-101-handoff.md`."*
 
 ---
 
 ### Bước 5 — QC / QA: Ma trận Test Case Happy/Unhappy Path & Audit API
-**Prompt nhập vào Claude Code / Antigravity:**
-> *"Đọc `IO-5900-prd.md` và `IO-5900-handoff.md`. Dùng agent `qc-quality-engineer`, skill `qc-test-plan-matrix` và `qc-api-contract-audit` để tạo ma trận test case ánh xạ 1-1 `AC-01..N` + Unhappy Path (2 request song song, RBAC 403, hết hạn khung giờ) vào `docs/specs/IO-5900/IO-5900-qa-report.md`."*
+**Prompt mẫu:**
+> *"Đọc `PROJ-101-prd.md` và `PROJ-101-handoff.md`. Dùng agent `qa-debugger`, skill `qc-test-plan-matrix` và `qc-api-contract-audit` lập ma trận test case ánh xạ 1-1 `AC-xx` + Unhappy Path (2 request đồng thời, RBAC 403, hết hạn khung giờ) vào `docs/specs/PROJ-101/PROJ-101-qa-report.md`."*
 
-**Ví dụ kiểm tra tiến độ 6 Gates bất kỳ lúc nào:**
+Kiểm tra nhanh tiến độ 6 Gates:
 ```bash
-npx github:tungphamit/cnow-ai-kit spec status IO-5900
-# Output:
-# SDD 6-Gate Status — IO-5900 (5/6 READY, 1 DRAFT)
-#   Gate 1 [READY]   BA / PO       → docs/specs/IO-5900/IO-5900-prd.md
-#   Gate 2 [READY]   UI / UX       → docs/specs/IO-5900/IO-5900-design-spec.md
-#   Gate 3 [READY]   TechLead      → docs/specs/IO-5900/IO-5900-plan.md
-#   Gate 4 [READY]   Developer     → docs/specs/IO-5900/IO-5900-handoff.md
-#   Gate 5 [READY]   QC / QA       → docs/specs/IO-5900/IO-5900-qa-report.md
-#   Gate 6 [DRAFT]   DevOps / SRE  → docs/specs/IO-5900/IO-5900-release-runbook.md
+npx github:tungphamit/cnow-ai-kit spec status PROJ-101
 ```
 
 ---
 
-### Bước 6 — DevOps / SRE: Go-Live Runbook & Đóng góp Bài học (`/retro` + `contribute`)
-**Prompt nhập vào Antigravity / Claude Code:**
-> *"Đọc `IO-5900-handoff.md` và `IO-5900-qa-report.md`. Dùng agent `devops-sre-engineer` và skill `devops-release-readiness` hoàn thiện `docs/specs/IO-5900/IO-5900-release-runbook.md` (thứ tự deploy `core` → index background → `ecom-*` → Frontend, rollback < 10 phút)."*
+### Bước 6 — DevOps / SRE: Release Runbook & Ghi nhận Bài học Cục bộ
+**Prompt mẫu:**
+> *"Đọc `PROJ-101-handoff.md` và `PROJ-101-qa-report.md`. Dùng agent `devops-sre-engineer` và skill `devops-release-readiness` hoàn thiện `docs/specs/PROJ-101/PROJ-101-release-runbook.md` (thứ tự deploy, biến môi trường, smoke test và kế hoạch rollback)."*
 
-Sau khi Go-Live, cả team rút kinh nghiệm và đóng góp ngược vào kho chung:
-```bash
-# Chạy /retro hoặc mở Web UI tab "4. Đóng góp Bài học", sau đó tạo PR về GitHub:
-npx github:tungphamit/cnow-ai-kit contribute --push --title "docs(library): add flash sale voucher race-condition guard"
-```
+Sau khi release, chạy `/learn` hoặc `/retro` để ghi bài học thực chiến vào `.agents/library/<domain>/` của dự án hiện tại.
 
 ---
 
-## 3. Ví Dụ Dùng Cnow MCP Server Trên Claude Code & Antigravity
+## 3. Kết Nối MCP Server (`cnow-ai-kit mcp`) Trên Claude Code & Antigravity
 
-### Kết nối 1 lần duy nhất
 - **Claude Code**:
   ```bash
-  claude mcp add cnow -- npx -y github:tungphamit/cnow-ai-kit mcp
+  claude mcp add global-kit -- npx -y github:tungphamit/cnow-ai-kit mcp
   ```
 - **Gemini Antigravity** (thêm vào `~/.gemini/config/mcp_config.json`):
   ```json
   {
     "mcpServers": {
-      "cnow": {
+      "global-kit": {
         "command": "npx",
         "args": ["-y", "github:tungphamit/cnow-ai-kit", "mcp"]
       }
@@ -173,24 +129,21 @@ npx github:tungphamit/cnow-ai-kit contribute --push --title "docs(library): add 
   }
   ```
 
-### Ví dụ hội thoại thực tế khi đã cắm MCP
-- *"Kiểm tra repo `nk-desktop-web` dùng nhánh production nào và tech stack gì?"* → AI tự gọi `cnow_get_repo_info` → trả lời chính xác nhánh `nk`, Next.js 13 Pages Router.
-- *"Tìm giúp tôi các rule và bài học cũ liên quan đến thanh toán Payoo hoặc Redis lock"* → AI tự gọi `cnow_search_knowledge` → trả đúng đường dẫn trong `.agents/library/finance-payment/`.
-- *"Ticket `IO-5900` hiện đã qua được những Gate nào rồi?"* → AI tự gọi `cnow_check_spec_gates` → báo ngay `5/6 READY`, thiếu Gate 6 DevOps.
+### 4 MCP Tools động phục vụ mọi dự án
+1. `workspace_get_profile`: Trả về cấu trúc repo, ngôn ngữ, framework, package version & lệnh build/test đã quét từ `.agents/workspace/workspace-profile.json` (nếu chưa quét, trả kèm phạm vi quét an toàn để xin quyền).
+2. `kit_search_knowledge`: Tìm nhanh trong `.agents/{skills,rules,library,artifacts}` của workspace hiện tại.
+3. `kit_check_spec_gates`: Kiểm tra tiến độ 6 Gates SDD cho bất kỳ mã ticket nào (`PROJ-101`, `FEAT-42`...).
+4. `kit_list_roles`: Liệt kê 6 vai trò IT (`ba`, `uiux`, `techlead`, `developer`, `qc`, `devops`) và bộ skills/agents tương ứng.
 
 ---
 
-## 4. Mẹo Dùng Nhanh 4 Tình Huống Hằng Ngày
+## 4. Mẹo Dùng Nhanh Hằng Ngày
 
-1. **Sửa lỗi nhỏ 1–5 dòng (không cần viết 6 file Spec)**:
-   - Nhắn rõ: *"Sửa nhanh lỗi chính tả nút thanh toán ở `cart-summary.component.html`, dùng Small Fix Fast-Path: hiện diff trước để tôi duyệt rồi sửa luôn."*
-2. **Đổi Model AI tối ưu chi phí mà không phải sửa tay từng file Agent**:
+1. **Chỉnh sửa thuần cơ học 1–5 dòng (0 điểm mơ hồ)**: Nêu rõ yêu cầu nguyên văn để AI hiện diff ngắn gọn, xác thực build/test rồi bàn giao mà không cần viết 6 file Spec.
+2. **Đổi Model AI Preset nhanh**:
    ```bash
-   npx github:tungphamit/cnow-ai-kit model set hybrid         # Opus/Pro cho Architect & Reviewer, Sonnet/Flash cho coding/QA
-   npx github:tungphamit/cnow-ai-kit model set claude-sonnet  # Toàn bộ dùng Claude Sonnet
-   npx github:tungphamit/cnow-ai-kit model set gemini-pro     # Toàn bộ dùng Gemini Pro
+   npx github:tungphamit/cnow-ai-kit model set hybrid
+   npx github:tungphamit/cnow-ai-kit model set claude-sonnet
+   npx github:tungphamit/cnow-ai-kit model set gemini-pro
    ```
-3. **Chẩn đoán khi AI bỏ qua skill hoặc hook không chạy**:
-   - Gọi skill `diagnosing-superpowers` hoặc chạy `npx github:tungphamit/cnow-ai-kit doctor`.
-4. **Phản tư cuối tuần / sau khi xử lý sự cố lớn**:
-   - Gọi `/retro` để AI phân loại điểm cần khóa bằng **cơ chế tự động (hook/script/lint)** vs **quy tắc đánh giá (rule/skill)**, rồi đẩy PR cập nhật chuẩn chung cho toàn công ty.
+3. **Chẩn đoán sự cố cấu hình/governance**: Chạy `npx github:tungphamit/cnow-ai-kit doctor` hoặc gọi skill `diagnosing-superpowers`.

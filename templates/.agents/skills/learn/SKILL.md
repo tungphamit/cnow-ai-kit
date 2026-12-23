@@ -1,21 +1,17 @@
 ---
 name: learn
-description: "Quy trình ghi nhận bài học kinh nghiệm, phân loại mechanical check vs judgement rule (mattpocock retro v1.3.2) và chuẩn hóa vào Harness² Experience Library."
+description: "Quy trình ghi nhận bài học kinh nghiệm của dự án hiện tại, phân loại mechanical check vs judgement rule và chuẩn hóa vào Harness² Experience Library (.agents/library/)."
 ---
 
-# Quy Trình Ghi Nhận Kiến Thức & Bài Học (Learn + Retro v1.3.2 + Harness²)
+# Quy Trình Ghi Nhận Bài Học Kinh Nghiệm (Learn + Retro + Harness²)
 
-_Last updated: 2026-12-23 (v2 — Tích hợp `mattpocock/skills@v1.3.2` `retro` & `writing-for-agents`: Mechanical Check ưu tiên hơn Prose, Pruning No-ops)_
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Experience Capture)_
 
-1. **Xác định bài học & Phân loại theo chiều Harness² (`INV` vs `DOM`)**:
-   - **Chiều `INV` (Ưu tiên cho lỗi cơ học — Mechanical Violations)**: Nếu lỗi có thể chặn tự động bằng quy tắc cú pháp/API/build/test, ưu tiên tạo kiểm tra tất định (ESLint rule, `tsc` flag, script `.agents/scripts/` `c7`, benchmark task trong `harness2/benchmarks/cnow.py`, hoặc hook `.agents/hooks/hooks.json` `c8`) thay vì chỉ viết thêm quy tắc văn xuôi.
-   - **Chiều `DOM` (Tri thức Nghiệp vụ & Phán đoán — Judgement Calls)**: Chuẩn hóa vào `.agents/skills/*/SKILL.md` (`c6`), `.agents/artifacts/cnow-antifacts.md`, hoặc `.agents/rules/*.md` (`c3`).
-2. **Đối chiếu SSOT, Ngân sách Always-On & Pruning (`writing-for-agents v1.3.2`)**:
-   - Đảm bảo 1 nguồn sự thật duy nhất (không lặp cùng một quy tắc ở nhiều file), ưu tiên đặt chi tiết vào `SKILL.md` (On-Demand) thay vì làm phình `AGENTS.md` (Always-On $\le 24,000$ chars).
-   - Loại bỏ câu hướng dẫn thừa (*no-ops* không thay đổi hành vi mặc định) và ưu tiên diễn đạt tích cực (nêu hành vi cần làm thay vì chỉ liệt kê điều cấm).
-3. **Cập nhật Governance & Thư viện Kinh nghiệm Đệ quy (`.agents/library/`)**:
-   - Nếu là quy tắc kỹ thuật toàn hệ thống: cập nhật `.agents/rules/cnow-engineering-rules.md`.
-   - Nếu là anti-pattern cần tránh: bổ sung vào `.agents/artifacts/cnow-antifacts.md`.
-   - Nếu là bài học thực nghiệm theo miền nghiệp vụ (`finance-payment`, `marketplace`, `inventory-wms`, `cart-checkout`, `admin-portal`, `git-governance`): cập nhật `EXPERIENCE.md` (đủ 3 trường `cue`, `lesson`, `evidence`) + `harness/` và đăng ký vào `INDEX.md` trong `.agents/library/<domain>/`.
-4. **Kiểm tra tính nhất quán**:
-   - Chạy `python3 .agents/scripts/check-harness2-surface.py` và `bash .agents/scripts/check-governance.sh`.
+1. **Phân loại theo chiều Harness² (`INV` vs `DOM`)**:
+   - **Chiều `INV` (Ưu tiên cho lỗi cơ học)**: Nếu lỗi có thể ngăn chặn tất định (cú pháp, API cấm, thiếu lint/typecheck), ưu tiên tạo automated check (ESLint/linter rule, CI step, unit invariant test, script `.agents/scripts/` `c7`, hook `c8`).
+   - **Chiều `DOM` (Tri thức nghiệp vụ & Phán đoán)**: Chuẩn hóa vào `.agents/library/<domain>/`, `.agents/skills/*/SKILL.md` (`c6`), hoặc `.agents/artifacts/anti-patterns.md`.
+2. **Bảo vệ SSOT & Ngân sách Always-On ($\le 24,000$ chars)**:
+   - Không lặp quy tắc ở nhiều file; loại bỏ câu hướng dẫn thừa (*no-ops*); ưu tiên đặt chi tiết vào On-Demand `SKILL.md` và `.agents/library/` thay vì làm phình `AGENTS.md`.
+3. **Lưu Bài Học Dự Án (`.agents/library/<domain>/`)**:
+   - Chọn miền phù hợp (`backend`, `frontend`, `database`, `security-integration`, `testing-qa`, `devops-git`), tạo `harnesses/<lesson-slug>/EXPERIENCE.md` (đủ `- **cue**:`, `- **lesson**:`, `- **evidence**:`) + `harness/README.md`, và đăng ký vào `<domain>/INDEX.md`.
+4. **Kiểm toán**: Chạy `python3 .agents/scripts/check-harness2-surface.py && bash .agents/scripts/check-governance.sh`.

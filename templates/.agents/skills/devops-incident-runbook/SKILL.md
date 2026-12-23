@@ -1,21 +1,18 @@
 ---
 name: devops-incident-runbook
-description: "Sổ tay phản ứng nhanh sự cố production Cnow: HTTP 500, RabbitMQ DLQ/Poison Pill, kẹt Redis Lock, MongoDB slow query/COLLSCAN và rollback khẩn cấp."
-upstream_source: "SRE Incident Response & Runbook Packs"
-version: "2.0.0"
-role: "devops"
+role: devops
+description: "Quy trình ứng cứu sự cố Production (Incident Response & Post-Mortem Runbook): khoanh vùng tác động, giảm thiểu thiệt hại, thu thập bằng chứng có redaction và ngăn tái diễn (Project-Agnostic)."
 ---
 
-# DevOps/SRE Production Incident Runbook (Cnow)
+# DevOps Incident Response & Post-Mortem Runbook (Project-Agnostic)
 
-_Last updated: 2026-12-21 (v2.0.0)_
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Incident Response)_
 
-## 1. Nguyên tắc Triage 5 phút (Stabilize First, Root Cause Second)
-1. **Xác định phạm vi ảnh hưởng**: Brand nào (`Pico` / `Nguyễn Kim` / `Admin`), microservice nào, bắt đầu từ thời điểm deploy nào.
-2. **Kiểm tra 4 điểm nóng hạ tầng Cnow**:
-   - **MongoDB**: Kiểm tra `currentOp` / slow query (> 500ms) xem có `COLLSCAN` do unanchored RegExp hoặc thiếu index mới không.
-   - **RabbitMQ**: Kiểm tra queue backlog tăng vọt hoặc message rơi vào DLQ (Poison Pill / non-recoverable error gây vòng lặp retry).
-   - **Redis**: Kiểm tra memory usage, connection pool hoặc key lock bị kẹt thiếu TTL (`lock:*`).
-   - **Application ErrorLog**: Tra cứu collection `errorLog` (tự ghi bởi `RequestLoggerMiddleware` cho mọi HTTP 500) theo `traceId` / endpoint.
-3. **Quyết định Rollback**: Nếu lỗi nghiêm trọng trên luồng thanh toán/đặt hàng/tồn kho không thể hotfix trong 10 phút → thực hiện rollback về image/tag ổn định trước đó.
-4. **Post-Mortem & Harness² Reflection**: Sau khi khắc phục, ghi nhận bài học (`cue / lesson / evidence`) vào `.agents/library/` và mở PR đóng góp lên `cnow-ai-kit`.
+1. **Ổn định trước, tối ưu sau (Mitigate First)**:
+   - Xác định mức độ nghiêm trọng (P0/P1/P2), phạm vi ảnh hưởng (blast radius) và mốc thời gian bắt đầu (timeline).
+   - Ưu tiên phương án giảm thiểu nhanh nhất (rollback bản deploy gần nhất, tắt feature flag, tạm dừng consumer gây bão hòa) và thông báo rõ trạng thái.
+2. **Thu thập bằng chứng có Redaction**:
+   - Gom log lỗi, metrics (CPU/RAM/Latency/Error rate/Queue lag), trace ID, và diff commit gần nhất; che mọi secret/PII bằng `<REDACTED>`.
+3. **Post-Mortem Không Đổ Lỗi (Blameless RCA) & Phòng Ngừa**:
+   - Lập báo cáo gồm: *Tác động thực tế, Dòng thời gian, Nguyên nhân gốc rễ 3 lớp, Hành động khắc phục ngay & dài hạn*.
+   - Đưa bài học vào `.agents/library/<domain>/` qua `/learn` hoặc tạo automated guardrail (`INV`) qua `/retro` để lỗi không thể tái diễn.

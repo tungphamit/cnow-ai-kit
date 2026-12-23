@@ -22,22 +22,33 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run E2E tests before releasing
-        run: npm test
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Zero-Leak Global Audit & E2E tests before releasing
+        run: |
+          npm run audit:global
+          npm test
+          python3 templates/.agents/tests/test-agy-hook-guard.py
 
       - name: Create GitHub Release with auto-generated notes
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           body: |
-            ## Cài đặt / Nâng cấp cho toàn bộ team IT Cnow
+            ## Cài đặt / Nâng cấp Global AI Engineering Kit
 
             ```bash
-            # Cài đặt trực quan trên trình duyệt (khuyến nghị cho BA / QC / UIUX)
+            # Cài đặt trực quan trên trình duyệt (1-click Cài đặt + Chọn quét dự án Standard/Deep)
             npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} ui
 
-            # Hoặc cài qua CLI theo vai trò & model
+            # Hoặc cài qua CLI theo vai trò (tự động hỏi lựa chọn quét dự án trên terminal)
             npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} init --role developer --clients all --model hybrid
+
+            # Quét lại workspace bất kỳ lúc nào (thêm --deep để quét cấu trúc ORM/Schema & API)
+            npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} scan --deep
 
             # Nâng cấp từ phiên bản cũ (tự giữ cấu hình & backup file đã sửa tay)
             npx github:tungphamit/cnow-ai-kit#${{ github.ref_name }} upgrade

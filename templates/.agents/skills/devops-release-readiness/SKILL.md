@@ -1,23 +1,16 @@
 ---
 name: devops-release-readiness
-description: "Checklist nghiệm thu sẵn sàng phát hành (Go-Live Readiness) đa repo theo nhánh production pico, nk và main của Cnow."
-upstream_source: "SRE Release Engineering Standards"
-version: "2.0.0"
-role: "devops"
+role: devops
+description: "Lập Release & Rollback Runbook (SDD Gate 6): thứ tự triển khai đa service, biến môi trường, DB migration zero-downtime, smoke test sau deploy và kế hoạch rollback (Project-Agnostic)."
 ---
 
-# DevOps Multi-Repo Release Readiness (Cnow)
+# DevOps Release Readiness & Rollback Runbook (SDD Gate 6 — Project-Agnostic)
 
-_Last updated: 2026-12-21 (v2.0.0)_
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Release Readiness)_
 
-## 1. Xác thực nhánh Production chuẩn
-- `core`, `ecom-admin`, 11 `ecom-*`, `ecom-*-web`: phát hành từ nhánh **`pico`**.
-- `nk-desktop-web`, `nk-mobile-web`: phát hành từ nhánh **`nk`**.
-- `cnow-web`, `ecom-env-web`: phát hành từ nhánh **`main`**.
-
-## 2. Checklist bắt buộc trong `IO-XXXX-release-runbook.md`
-Dùng template `.agents/artifacts/io-release-runbook-template.md`:
-1. **Thứ tự deploy liên repo**: `core` → DB Index/Migration (tạo index dạng `background` trước khi deploy code đọc) → Microservices Producer/Consumer → Frontend (`ecom-admin`, Storefronts).
-2. **Biến môi trường & Secrets**: Liệt kê chính xác key mới cần thêm trên từng môi trường (không ghi giá trị thật vào tài liệu).
-3. **Backward Compatibility**: Đảm bảo code mới chạy an toàn với dữ liệu cũ trong quá trình rolling update.
-4. **Kế hoạch Rollback & Giám sát sau deploy (15–30 phút)**: Lệnh/tag rollback rõ ràng + các chỉ số cần theo dõi (Error rate 5xx, RabbitMQ queue depth, MongoDB CPU/latency).
+1. Đọc `.agents/workspace/workspace-profile.md`, `<TICKET-ID>-handoff.md` và `<TICKET-ID>-qa-report.md` để xác nhận toàn bộ cổng trước đã PASS.
+2. Lập tài liệu theo `.agents/artifacts/spec-release-runbook-template.md` tại `docs/specs/<TICKET-ID>/<TICKET-ID>-release-runbook.md`:
+   - **Thứ tự deploy chuẩn**: Shared package/contract & DB migration tương thích ngược $\rightarrow$ Backend/Workers $\rightarrow$ Frontend/Clients.
+   - **Biến môi trường & Secrets**: Liệt kê tên biến mới/thay đổi và nơi cấu hình (không ghi giá trị bí mật).
+   - **Kịch bản Smoke Test & Monitoring**: Endpoint kiểm tra sau deploy, ngưỡng cảnh báo error rate / latency / queue DLQ.
+   - **Kế hoạch Rollback**: Các bước hạ phiên bản an toàn và lưu ý tương thích dữ liệu nếu cần quay lui.

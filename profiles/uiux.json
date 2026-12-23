@@ -1,37 +1,32 @@
 {
   "id": "uiux",
-  "name": "UI/UX Designer",
+  "name": "UI / UX Designer",
   "shortName": "UI / UX",
-  "description": "Thiết kế hệ thống giao diện đa thương hiệu Pico/Nguyễn Kim & Admin Portal Ng-Zorro 18, kiểm định WCAG 2.1 AA và bàn giao IO-XXXX-design-spec.md.",
-  "handoffArtifact": "IO-XXXX-design-spec.md",
+  "description": "Design System Tokens, Responsive Mobile-First, 5 trạng thái UI, WCAG 2.1 AA, Web Quality & Design Spec Handoff.",
+  "handoffArtifact": "<TICKET-ID>-design-spec.md",
   "rules": [
-    "cnow-governance-ssot.md",
-    "cnow-cart-checkout-rules.md",
-    "cnow-agent-handoff.md"
+    "governance-ssot.md",
+    "spec-driven-development.md",
+    "code-review.md"
   ],
   "skills": [
-    "using-superpowers",
+    "workspace-onboarding",
     "brainstorm",
     "brainstorming",
     "grill-me",
     "grilling",
     "ui-ux-pro-max",
     "uiux-design-spec-handoff",
-    "storefront-uiux-a11y",
-    "storefront-visual-cwv",
-    "angular-admin-portal",
-    "nextjs-web-application",
-    "dashboard-analytics-delivery",
-    "learn"
+    "frontend-web-engineering",
+    "web-quality-audit",
+    "learn",
+    "retro"
   ],
   "agents": [
     "uiux-design-specialist.md",
-    "storefront-web-engineer.md",
-    "admin-portal-engineer.md"
+    "frontend-engineer.md"
   ],
   "artifacts": [
-    "io-design-spec-template.md",
-    "io-prd-template.md",
-    "handoff-template.md"
+    "spec-design-template.md"
   ]
 }

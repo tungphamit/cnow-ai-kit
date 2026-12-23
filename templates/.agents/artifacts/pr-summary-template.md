@@ -1,19 +1,11 @@
-## Tóm tắt Thay đổi (PR Summary)
-- **Mã Jira**: `<Jira Code>`
-- **Nhánh**: `feat/tungpt/<jira>` hoặc `fix/tungpt/<jira>` (Checkout từ `pico`)
-- **Các Repo ảnh hưởng**: `<core, ecom-*>`
+# PR / MR Summary — {{TICKET_ID}}
 
-### 1. Nội dung thay đổi
-- Liệt kê các thay đổi cốt lõi.
+## Tóm tắt thay đổi
+- Mô tả trực quan ngắn gọn (luồng xử lý / bảng / sơ đồ Mermaid nếu cần).
 
-### 2. Bằng chứng Xác thực (Build & Test)
-```bash
-# Bằng chứng build thành công trên các repo
-pnpm run build (hoặc npm run build)
-```
+## Bằng chứng kiểm chứng (Before / After)
+- Build / Typecheck / Lint / Unit & Integration tests: PASS.
 
-### 3. Checklist An toàn
-- [ ] Tuân thủ `cnow-engineering-rules.md`
-- [ ] Không vi phạm 32 Antifacts
-- [ ] Đã kiểm tra `.lean()` trên các truy vấn đọc Mongoose 7
-- [ ] Đã kiểm tra regex có neo `^`
+## Đánh giá rủi ro phát hành (Blast Radius & Rollback)
+- Loại thay đổi: Two-way door (dễ rollback) hay One-way door (schema/data).
+- Deferred findings / điểm cần lưu ý: ...

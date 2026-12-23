@@ -5,6 +5,13 @@ description: "You MUST use this before any creative work - creating features, bu
 
 # Brainstorming
 
+> [!IMPORTANT]
+> **GLOBAL HARD OVERRIDE (Bắt buộc Phỏng vấn Ngược & Lập Kế Hoạch Đầy Đủ)**:
+> Để ngăn AI tự đoán sai khi thiếu thông tin, **KHÔNG áp dụng** các đường tắt sau của upstream `v7.1.0`:
+> 1. **KHÔNG** tự điền mặc định rồi chạy thẳng ("build right away with obvious defaults" hay "If I were designing this myself... run with it") khi còn bất kỳ quyết định nghiệp vụ/kỹ thuật nào chưa chốt.
+> 2. **KHÔNG** bỏ qua thiết kế và kế hoạch triển khai (`write-plan`) cho các thay đổi có chạm logic/API/DB/UI nhiều bước.
+> 3. Chỉ miễn phỏng vấn & kế hoạch khi yêu cầu **thuần cơ học, tường minh 100%, 0 điểm mơ hồ** (typo, đổi text/màu cố định). Mọi trường hợp còn thiếu thông tin **BẮT BUỘC phỏng vấn ngược qua popup (`ask_question` / `AskUserQuestion`) theo `grilling` frontier** (`.agents/skills/grilling/SKILL.md`) đến khi frontier rỗng $\rightarrow$ chốt phương án $\rightarrow$ chốt kế hoạch triển khai đầy đủ (`.agents/skills/write-plan/SKILL.md`) trước khi viết code.
+
 You are very good at building. You build what you believe your human
 partner wants, and that belief is usually thinner than it feels. This
 skill is for finding out what they actually want, and why, before

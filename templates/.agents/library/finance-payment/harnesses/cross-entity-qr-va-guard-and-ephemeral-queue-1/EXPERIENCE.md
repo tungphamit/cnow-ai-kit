@@ -1,8 +1,0 @@
-# Experience — `cross-entity-qr-va-guard-and-ephemeral-queue-1`
-
-- **cue**: Khi xử lý sinh QR Virtual Account (`POST /payment/link`, `OrderInfoService`), xác thực `VerifyVA`/`IPN` của cổng thanh toán (`MSB`, `TCB`), điều tra sự cố gạch nợ chéo pháp nhân (`NK` $\rightarrow$ `MSB PICO`), cấu hình broadcast cache invalidation qua RabbitMQ trên nhiều pod, đối soát Payoo có giao dịch chuyển khoản, hoặc sắp xếp route tĩnh trước `:id` trong `ecom-finance`.
-- **lesson**:
-  1. **Phòng thủ 3 lớp đa pháp nhân QR/VA**: Sinh QR luôn lấy pháp nhân theo đơn hàng (`order.legalEntityCode`); chỉ dùng `staffBranch.code` khi cùng pháp nhân, ngược lại chuyển sang `order.branchCode` đã xác minh `paymentDetail` hợp lệ (tránh vừa rẽ dòng tiền đơn `NK` sang `MSB PICO`, vừa tránh TCB từ chối `"Tài khoản không đúng"`). Tại `processVerifyVa` và `processIpn`, bắt buộc tách `singleId`, đối chiếu `order.legalEntityCode` khớp pháp nhân cổng và lọc `paymentDetail` theo `branchSegment`.
-  2. **Observability & Broadcast Queue**: API stateless `/payment/link` phải ghi `PaymentGatewayLog`/audit log có `userId`; consumer vô hiệu hóa cache RAM đa pod (TCB ephemeral key) phải dùng **ephemeral auto-delete queue** theo từng pod thay vì dùng chung 1 durable queue cố định.
-  3. **Payoo Reconcile & NestJS Route Ordering**: Bỏ qua giao dịch chuyển khoản (`transfer tx`) và bảo toàn `partnerId` khi đối soát Payoo; đặt route tĩnh (`stream-export`) trước route động `:id` trong Controller.
-- **evidence**: Phân tích sự cố P0 đơn `SB2B2612143597` (`97,000,000 đ` ngày `17/12/2026`), hotfix `1062399b` (`ecom-finance`), `aef0c619` (`payoo-reconcile`) và `6d0d79e9` (`stream-export`).

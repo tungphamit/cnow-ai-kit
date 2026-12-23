@@ -1,2 +1,0 @@
-- Never run `git checkout -b feat/tungpt/<new-jira>` directly from a dirty or non-production feature branch.
-- Always extract working tree patch (`git diff HEAD`), checkout from `origin/pico` (`git checkout -B feat/tungpt/<new-jira> origin/pico`), re-apply patch, and verify `git rev-list --count origin/pico..HEAD == 0`.

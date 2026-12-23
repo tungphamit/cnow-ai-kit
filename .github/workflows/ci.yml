@@ -1,4 +1,4 @@
-name: Cnow AI Kit CI (Hybrid Governance Gate)
+name: Cnow AI Kit CI (Global Governance Gate)
 
 on:
   pull_request:
@@ -23,23 +23,21 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Scan templates for leaked secrets or personal paths
-        run: |
-          if grep -rnE "(/Users/[a-zA-Z0-9._-]+/cnow|(^|[^a-zA-Z0-9_-])sk-(proj-|ant-|[A-Za-z0-9]{24,})|(^|[^a-zA-Z0-9_-])gh[pousr]_[A-Za-z0-9_]{20,}|(^|[^a-zA-Z0-9_-])glpat-[A-Za-z0-9_-]{20,}|(^|[^a-zA-Z0-9_-])AIza[0-9A-Za-z_-]{35})" templates/ profiles/ models/ kit-extensions/; then
-            echo "::error::Phát hiện rò rỉ đường dẫn cá nhân hoặc secret!"
-            exit 1
-          fi
-          echo "Security & path leak scan: CLEAN"
+      - name: Zero-Leak Global Audit (project-agnostic & secrets check)
+        run: npm run audit:global
 
-      - name: Run full E2E CLI & Multi-Role test suite
+      - name: Run full E2E CLI, Workspace Scanner & Multi-Role test suite
         run: npm test
+
+      - name: Run Safety Hook unit tests
+        run: python3 templates/.agents/tests/test-agy-hook-guard.py
 
       - name: Verify CLI doctor across all 6 IT roles
         run: |
           for role in ba uiux developer techlead qc devops; do
             TMP_DIR=$(mktemp -d)
             echo "=== Testing role: $role ==="
-            node bin/cli.mjs init --role "$role" --clients all --model hybrid --dir "$TMP_DIR"
+            node bin/cli.mjs init --role "$role" --clients all --model hybrid --no-scan --dir "$TMP_DIR"
             node bin/cli.mjs doctor --dir "$TMP_DIR"
             rm -rf "$TMP_DIR"
           done

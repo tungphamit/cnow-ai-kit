@@ -171,9 +171,9 @@ Khi nhận bất kỳ yêu cầu thiết kế mới, làm lại (revamp) hoặc 
 
 ---
 
-## Cnow Core Frontend Engineering & Styling Standards
+## Core Frontend Engineering & Styling Standards
 
-Tài liệu này xác lập quy chuẩn kỹ thuật và nghệ thuật xây dựng giao diện người dùng trên toàn bộ hệ sinh thái Storefronts (`ecom-desktop-web`, `ecom-mobile-web`, `nk-desktop-web`, `nk-mobile-web`, `cnow-web`), Cổng quản trị (`ecom-admin`) và Kho vận (`ecom-warehouse-*`):
+Tài liệu này xác lập quy chuẩn kỹ thuật và nghệ thuật xây dựng giao diện người dùng (Web Storefront, SaaS App, Admin Portal, Mobile Web):
 
 ### 1. Bốn Trụ Cột Trải Nghiệm Frontend Xuất Sắc
 1. **Ấn tượng Thị giác Độc bản (Visual WOW Factor)**:
@@ -186,9 +186,9 @@ Tài liệu này xác lập quy chuẩn kỹ thuật và nghệ thuật xây d�
    - Tối ưu Largest Contentful Paint (LCP < 2.5s): định dạng WebP, lazy load ảnh ngoài màn hình đầu, thuộc tính `fetchpriority="high"` cho hero banner.
    - Triệt tiêu Cumulative Layout Shift (CLS < 0.1): luôn khai báo `width`/`height` hoặc `aspect-ratio` cố định cho khung ảnh/banner.
 4. **Đa Ngôn Ngữ & Toàn Vẹn Nội Dung**:
-   - 100% text tĩnh phải đi qua hệ thống dịch `TranslateService` (`vi.json`, `en.json`). Tuyệt đối không hardcode text tiếng Việt/Anh trực tiếp trong JSX/HTML.
+   - Nếu dự án bật i18n, 100% text tĩnh phải đi qua hệ thống dịch của dự án (không hardcode text rời rạc).
 
-### 2. Kỹ Thuật Styling Với Tailwind CSS v3 (Mobile-First)
+### 2. Kỹ Thuật Styling Với Tailwind CSS / Utility-First (Mobile-First)
 - **Triết lý Mobile-First nghiêm ngặt**:
   - Viết class mặc định cho màn hình di động nhỏ nhất trước:
     ```html

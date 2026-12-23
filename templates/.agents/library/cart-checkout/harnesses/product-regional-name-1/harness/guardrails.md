@@ -1,2 +1,0 @@
-- Always preserve `,names` in `ProductRepository` projection when `name` is requested, and strip `names` after resolving `product.name` via `ProductNameHelper.applyResolvedName(product, saleRegion, 'vi', true)`.
-- Enforce 3-tier priority (`names[saleRegion]` -> `entityOverrides[legalEntityCode]` -> base `name`) in `PriceManagementService.buildProductData` and 4-tier priority (`e.productName` -> `names[saleRegion]` -> `entityOverrides` -> base `name`) in `ProductBundleService`.

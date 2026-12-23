@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createWebUiServer } from '../lib/web-ui.mjs';
 import { handleMcpRequest } from '../lib/mcp-server.mjs';
+import { runGlobalAudit } from '../scripts/audit-global.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,18 +20,24 @@ function runCli(args, cwd) {
   });
 }
 
-describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
+describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E', () => {
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cnow-ai-kit-v2-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'global-ai-kit-v3-test-'));
   });
 
   afterEach(() => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('init --role techlead --clients all --model hybrid cài đầy đủ 4 IDE, ánh xạ model đúng và pass doctor', () => {
+  it('audit:global xác nhận 0 rò rỉ thông tin đặc thù dự án cũ, đường dẫn cá nhân hay secret', () => {
+    const res = runGlobalAudit();
+    assert.equal(res.ok, true, JSON.stringify(res.violations, null, 2));
+    assert.ok(res.scannedFiles >= 100);
+  });
+
+  it('init --role techlead --clients all --model hybrid cài đặt trung lập 100%, ánh xạ model đúng và pass doctor', () => {
     fs.mkdirSync(path.join(tmpDir, '.claude'), { recursive: true });
     fs.writeFileSync(
       path.join(tmpDir, '.claude', 'settings.json'),
@@ -44,56 +51,58 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     );
     assert.equal(initRes.status, 0, initRes.stderr || initRes.stdout);
 
-    // 4 IDE adapters + Canonical SSOT
+    // 4 IDE adapters + Canonical SSOT (tên file trung lập 100%)
     assert.ok(fs.existsSync(path.join(tmpDir, 'AGENTS.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'GEMINI.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'CLAUDE.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'CURSOR.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, '.github', 'copilot-instructions.md')));
-    assert.ok(fs.existsSync(path.join(tmpDir, '.cursor', 'rules', 'cnow-core.mdc')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.cursor', 'rules', 'global-core.mdc')));
     assert.ok(fs.existsSync(path.join(tmpDir, '.vscode', 'extensions.json')));
 
-    // Kiểm tra chuẩn hóa tên pico-* -> cnow-*
-    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'cnow-engineering-rules.md')));
-    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'cnow-multi-repo', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'artifacts', 'cnow-antifacts.md')));
-    assert.ok(!fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'pico-engineering-rules.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'engineering-rules.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'governance-ssot.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'backend-api-engineering', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'artifacts', 'anti-patterns.md')));
+    assert.ok(!fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'cnow-engineering-rules.md')));
 
-    // Kiểm tra tối ưu CLAUDE.md (XML structure) & ánh xạ model hybrid
+    // Kiểm tra tối ưu CLAUDE.md (XML + First-Run Discovery) & ánh xạ model hybrid
     const claudeMd = fs.readFileSync(path.join(tmpDir, 'CLAUDE.md'), 'utf8');
-    assert.ok(claudeMd.includes('<cnow_context>'));
+    assert.ok(claudeMd.includes('<workspace_context>'));
+    assert.ok(claudeMd.includes('workspace-profile.md'));
     assert.ok(!claudeMd.includes('{{WORKSPACE_ROOT}}'));
 
     const claudeArchitect = fs.readFileSync(
-      path.join(tmpDir, '.claude', 'agents', 'cnow-architect.md'),
+      path.join(tmpDir, '.claude', 'agents', 'systems-architect.md'),
       'utf8',
     );
     assert.match(claudeArchitect, /^model:\s*opus$/m);
 
     const geminiArchitect = fs.readFileSync(
-      path.join(tmpDir, '.agents', 'agents', 'cnow-architect.md'),
+      path.join(tmpDir, '.agents', 'agents', 'systems-architect.md'),
       'utf8',
     );
     assert.match(geminiArchitect, /^model:\s*pro$/m);
 
-    // Kiểm tra .claude/settings.json giữ nguyên permissions của user + có hooks
+    // Giữ nguyên permissions riêng của user + gắn hooks
     const claudeSettings = JSON.parse(
       fs.readFileSync(path.join(tmpDir, '.claude', 'settings.json'), 'utf8'),
     );
     assert.deepEqual(claudeSettings.permissions, { allow: ['Bash(git status:*)'] });
     assert.equal(claudeSettings.hooks.PreToolUse.length, 1);
 
-    // Chạy doctor phải PASS 100%
+    // Doctor PASS 100% (kể cả khi chưa scan, chỉ cảnh báo gợi ý scan)
     const docRes = runCli(['doctor', '--dir', tmpDir], tmpDir);
     assert.equal(docRes.status, 0, docRes.stdout + docRes.stderr);
     assert.match(docRes.stdout, /DOCTOR OK/);
 
-    // Kiểm chứng hook chặn git push --force origin pico
+    // Hook chặn force push lên main
     const hookRes = spawnSync(
       'python3',
       [path.join(tmpDir, '.agents', 'scripts', 'agy-hook-guard.py'), 'claude-pre-tool'],
       {
-        input: JSON.stringify({ tool_input: { command: 'git push --force origin pico' } }),
+        input: JSON.stringify({ tool_input: { command: 'git push --force origin main' } }),
         encoding: 'utf8',
       },
     );
@@ -101,7 +110,130 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     assert.equal(JSON.parse(hookRes.stdout.trim()).decision, 'block');
   });
 
-  it('lọc đúng tài sản theo từng vai trò (ba, qc, uiux, devops) và xuất App Bundle cho Claude Projects / Gemini Gems', () => {
+  it('Workspace Scanner hỗ trợ Standard & Deep Scan (README, topDirs, Prisma/ORM, API/OpenAPI) và tuyệt đối bỏ qua .env/secrets', () => {
+    // Dựng giả lập 1 workspace dự án hoàn toàn mới (không phải Cnow) gồm 3 sub-projects + ORM/API + file .env bí mật
+    const apiDir = path.join(tmpDir, 'billing-api');
+    const webDir = path.join(tmpDir, 'portal-web');
+    const mlDir = path.join(tmpDir, 'analytics-py');
+    fs.mkdirSync(path.join(apiDir, 'prisma'), { recursive: true });
+    fs.mkdirSync(path.join(apiDir, 'src', 'billing'), { recursive: true });
+    fs.mkdirSync(path.join(webDir, 'app'), { recursive: true });
+    fs.mkdirSync(path.join(mlDir, 'routers'), { recursive: true });
+
+    fs.writeFileSync(
+      path.join(apiDir, 'package.json'),
+      JSON.stringify({
+        name: 'billing-api',
+        description: 'Core subscription billing API',
+        engines: { node: '>=22' },
+        scripts: { build: 'tsc', test: 'vitest run' },
+        dependencies: { fastify: '^5.1.0', prisma: '^6.2.0', ioredis: '^5.4.1' },
+        devDependencies: { typescript: '^5.7.0', vitest: '^3.0.0' },
+      }),
+    );
+    fs.writeFileSync(path.join(apiDir, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+    fs.writeFileSync(
+      path.join(apiDir, 'prisma', 'schema.prisma'),
+      'datasource db {\n  provider = "postgresql"\n}\nmodel User {\n  id Int @id\n}\nmodel Invoice {\n  id Int @id\n}\n',
+    );
+    fs.writeFileSync(
+      path.join(apiDir, 'src', 'billing', 'billing.controller.ts'),
+      "@Controller('billing')\nexport class BillingController {}\n",
+    );
+    fs.writeFileSync(path.join(apiDir, 'openapi.yaml'), 'openapi: 3.1.0\ninfo:\n  title: Billing API\n');
+    fs.writeFileSync(path.join(apiDir, '.env'), 'SECRET_API_KEY=SUPER_TOP_SECRET_VALUE_999\n');
+    fs.writeFileSync(path.join(apiDir, '.env.production'), 'DB_PASSWORD=ULTRA_SECRET_PROD_PASS_888\n');
+
+    fs.writeFileSync(
+      path.join(webDir, 'package.json'),
+      JSON.stringify({
+        name: 'portal-web',
+        scripts: { dev: 'next dev', build: 'next build', lint: 'eslint .' },
+        dependencies: { next: '^15.2.0', react: '^19.0.0', tailwindcss: '^4.0.0' },
+      }),
+    );
+    fs.writeFileSync(path.join(webDir, 'README.md'), '# Portal Web\nCustomer self-service dashboard.\n');
+    fs.writeFileSync(path.join(webDir, 'Dockerfile'), 'FROM node:22-alpine\n');
+
+    fs.writeFileSync(
+      path.join(mlDir, 'pyproject.toml'),
+      '[project]\nname = "analytics-py"\nrequires-python = ">=3.12"\ndependencies = ["fastapi>=0.115.0", "pydantic>=2.9.0"]\n',
+    );
+    fs.writeFileSync(path.join(mlDir, '.python-version'), '3.12.4\n');
+    fs.writeFileSync(
+      path.join(mlDir, 'models.py'),
+      'from sqlalchemy.orm import DeclarativeBase\nclass AnalyticsEvent(DeclarativeBase):\n    pass\n',
+    );
+    fs.writeFileSync(path.join(mlDir, 'routers', 'metrics_router.py'), '# metrics router\n');
+
+    // Chạy init --no-scan xác minh KHÔNG tạo workspace-profile
+    const noScanRes = runCli(
+      ['init', '--role', 'developer', '--clients', 'antigravity', '--no-scan', '--dir', tmpDir],
+      tmpDir,
+    );
+    assert.equal(noScanRes.status, 0, noScanRes.stderr || noScanRes.stdout);
+    const profileJsonPath = path.join(tmpDir, '.agents', 'workspace', 'workspace-profile.json');
+    const profileMdPath = path.join(tmpDir, '.agents', 'workspace', 'workspace-profile.md');
+    assert.ok(!fs.existsSync(profileJsonPath));
+
+    // Chạy init --scan --deep --yes (mô phỏng người dùng cấp quyền quét sâu)
+    const initScan = runCli(
+      ['init', '--role', 'developer', '--clients', 'antigravity', '--scan', '--deep', '--yes', '--dir', tmpDir],
+      tmpDir,
+    );
+    assert.equal(initScan.status, 0, initScan.stderr || initScan.stdout);
+
+    assert.ok(fs.existsSync(profileJsonPath));
+    assert.ok(fs.existsSync(profileMdPath));
+
+    const profile = JSON.parse(fs.readFileSync(profileJsonPath, 'utf8'));
+    assert.equal(profile.workspaceType, 'multi-repo');
+    assert.equal(profile.scanMode, 'deep');
+    assert.equal(profile.summary.projectCount, 3);
+    assert.ok(profile.summary.languages.includes('TypeScript'));
+    assert.ok(profile.summary.languages.includes('Python'));
+    assert.ok(profile.summary.frameworks.includes('Fastify'));
+    assert.ok(profile.summary.frameworks.includes('Next.js'));
+    assert.ok(profile.summary.frameworks.includes('FastAPI'));
+    assert.ok(profile.summary.orms.includes('Prisma'));
+    assert.ok(profile.summary.orms.includes('SQLAlchemy'));
+    assert.ok(profile.summary.apiStyles.includes('OpenAPI / REST'));
+    assert.ok(profile.summary.apiStyles.includes('App Router (File-based)'));
+
+    const apiProj = profile.projects.find((p) => p.name === 'billing-api');
+    assert.equal(apiProj.description, 'Core subscription billing API');
+    assert.ok(apiProj.topDirs.includes('prisma'));
+    assert.ok(apiProj.topDirs.includes('src'));
+    assert.ok(apiProj.architecture.dbProviders.includes('postgresql'));
+    assert.ok(apiProj.architecture.models.includes('User'));
+    assert.ok(apiProj.architecture.models.includes('Invoice'));
+    assert.ok(apiProj.architecture.apiSpecs.includes('openapi.yaml'));
+    assert.ok(apiProj.architecture.apiEndpoints.some((e) => e.includes('BillingController')));
+
+    const webProj = profile.projects.find((p) => p.name === 'portal-web');
+    assert.match(webProj.description, /Portal Web/);
+
+    // Xác minh tuyệt đối KHÔNG đọc hay rò rỉ nội dung file .env / .env.production
+    const rawJson = fs.readFileSync(profileJsonPath, 'utf8');
+    const rawMd = fs.readFileSync(profileMdPath, 'utf8');
+    assert.ok(!rawJson.includes('SUPER_TOP_SECRET_VALUE_999'));
+    assert.ok(!rawMd.includes('SUPER_TOP_SECRET_VALUE_999'));
+    assert.ok(!rawJson.includes('ULTRA_SECRET_PROD_PASS_888'));
+    assert.ok(!rawMd.includes('ULTRA_SECRET_PROD_PASS_888'));
+    assert.ok(rawMd.includes('^5.1.0'));
+    assert.ok(rawMd.includes('>=0.115.0'));
+    assert.ok(rawMd.includes('Kiến Trúc Dữ Liệu (ORM/Schema) & API Surface'));
+
+    // Chạy check-governance.sh trực tiếp trên dự án mới phải PASS 100%
+    const govRes = spawnSync('bash', [path.join(tmpDir, '.agents', 'scripts', 'check-governance.sh')], {
+      cwd: tmpDir,
+      encoding: 'utf8',
+    });
+    assert.equal(govRes.status, 0, govRes.stdout + govRes.stderr);
+    assert.match(govRes.stdout, /GOVERNANCE OK/);
+  });
+
+  it('lọc đúng tài sản theo vai trò (ba, qc) và xuất App Bundle trung lập cho Claude Projects / Gemini Gems', () => {
     const baDir = path.join(tmpDir, 'ba-ws');
     const qcDir = path.join(tmpDir, 'qc-ws');
     fs.mkdirSync(baDir, { recursive: true });
@@ -113,18 +245,18 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     );
     assert.equal(rBa.status, 0, rBa.stderr || rBa.stdout);
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prd-spec', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grill-me', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-domain-glossary', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'agents', 'ba-business-analyst.md')));
-    assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'nestjs-microservice-delivery')));
-    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.1.0', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.1.0', '02-CNOW-SKILLS-BUNDLE.md')));
+    assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.0.0', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.0.0', '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qc-test-plan-matrix', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'retro', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qc-quality-engineer.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qa-debugger.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
   });
 
@@ -134,7 +266,6 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
       0,
     );
 
-    // User sửa tay 1 file managed
     const targetFile = path.join(tmpDir, '.agents', 'rules', 'code-review.md');
     const customNote = '\n<!-- custom local note -->\n';
     fs.appendFileSync(targetFile, customNote, 'utf8');
@@ -143,18 +274,20 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     assert.equal(diffRes.status, 0);
     assert.match(diffRes.stdout, /code-review\.md/);
 
-    // Upgrade sẽ backup bản đã sửa tay trước khi ghi đè
     const upgRes = runCli(['upgrade', '--dir', tmpDir], tmpDir);
     assert.equal(upgRes.status, 0);
     assert.ok(!fs.readFileSync(targetFile, 'utf8').includes('custom local note'));
 
-    // Rollback khôi phục lại bản có custom local note
     const rbRes = runCli(['rollback', '--dir', tmpDir], tmpDir);
     assert.equal(rbRes.status, 0);
     assert.ok(fs.readFileSync(targetFile, 'utf8').includes('custom local note'));
   });
 
-  it('Local Web UI server phục vụ API /api/state, /api/knowledge, /api/install và /api/contribute-experience', async () => {
+  it('Local Web UI server phục vụ /api/state, /api/scan-preview, /api/scan (bắt buộc consent), /api/install và /api/contribute-experience', async () => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify({ name: 'demo-saas', dependencies: { express: '^4.21.0' } }),
+    );
     const server = createWebUiServer(tmpDir);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address();
@@ -165,11 +298,45 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
       assert.equal(stateRes.status, 200);
       const stateJson = await stateRes.json();
       assert.equal(Object.keys(stateJson.profiles).length, 6);
+      assert.equal(stateJson.workspaceProfile, null);
+
+      // Chặn scan nếu thiếu consentGranted: true
+      const deniedScan = await fetch(`${base}/api/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consentGranted: false }),
+      });
+      assert.equal(deniedScan.status, 400);
+
+      // Cho phép scan khi có consentGranted: true
+      const okScan = await fetch(`${base}/api/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consentGranted: true, ticketPrefix: 'SAAS' }),
+      });
+      assert.equal(okScan.status, 200);
+      const scanJson = await okScan.json();
+      assert.equal(scanJson.ok, true);
+      assert.equal(scanJson.profile.workspaceName, 'demo-saas');
+      assert.equal(scanJson.profile.conventions.ticketPrefix, 'SAAS');
 
       const knowRes = await fetch(`${base}/api/knowledge`);
       const knowJson = await knowRes.json();
-      assert.ok(knowJson.skills.length >= 50);
+      assert.ok(knowJson.skills.length >= 40);
 
+      // Chặn 1-click install+scan nếu thiếu consentGranted
+      const deniedInstallScan = await fetch(`${base}/api/install`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roles: ['devops'],
+          clients: ['antigravity'],
+          scan: { enabled: true, consentGranted: false },
+        }),
+      });
+      assert.equal(deniedInstallScan.status, 400);
+
+      // Cho phép 1-click install + deep scan khi consentGranted: true
       const installRes = await fetch(`${base}/api/install`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -178,17 +345,21 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
           clients: ['antigravity', 'vscode'],
           model: 'gemini-pro',
           includeHooks: true,
+          scan: { enabled: true, consentGranted: true, deep: true, ticketPrefix: 'OPS' },
         }),
       });
       const installJson = await installRes.json();
       assert.equal(installJson.ok, true);
+      assert.equal(installJson.scanSkipped, false);
+      assert.equal(installJson.workspaceProfile.scanMode, 'deep');
+      assert.equal(installJson.workspaceProfile.conventions.ticketPrefix, 'OPS');
       assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'devops-incident-runbook', 'SKILL.md')));
 
       const expRes = await fetch(`${base}/api/contribute-experience`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          domain: 'git-governance',
+          domain: 'devops-git',
           taskSlug: 'test-contrib-case-1',
           cue: 'Khi gặp lỗi test đóng góp',
           lesson: 'Luôn kiểm tra đủ 3 trường cue/lesson/evidence',
@@ -199,7 +370,7 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
       assert.equal(expJson.ok, true);
       assert.ok(
         fs.existsSync(
-          path.join(tmpDir, '.agents', 'library', 'git-governance', 'harnesses', 'test-contrib-case-1', 'EXPERIENCE.md'),
+          path.join(tmpDir, '.agents', 'library', 'devops-git', 'harnesses', 'test-contrib-case-1', 'EXPERIENCE.md'),
         ),
       );
     } finally {
@@ -229,58 +400,67 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     assert.deepEqual(remainingSettings, { permissions: { allow: ['Read'] } });
   });
 
-  it('spec init & spec status tạo đủ 6 SDD Gates theo mã Jira và phát hiện READY khi điền đủ nội dung', () => {
-    const initSpec = runCli(['spec', 'init', 'IO-5818', '--dir', tmpDir], tmpDir);
+  it('spec init & spec status hoạt động với mã ticket bất kỳ (VD: PROJ-101) và nhận diện READY khi điền đủ nội dung', () => {
+    const initSpec = runCli(['spec', 'init', 'PROJ-101', '--dir', tmpDir], tmpDir);
     assert.equal(initSpec.status, 0, initSpec.stderr || initSpec.stdout);
-    assert.ok(fs.existsSync(path.join(tmpDir, 'docs', 'specs', 'IO-5818', 'IO-5818-prd.md')));
-    assert.ok(fs.existsSync(path.join(tmpDir, 'docs', 'specs', 'IO-5818', 'IO-5818-release-runbook.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, 'docs', 'specs', 'PROJ-101', 'PROJ-101-prd.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, 'docs', 'specs', 'PROJ-101', 'PROJ-101-release-runbook.md')));
 
-    const statusDraft = runCli(['spec', 'status', 'IO-5818', '--dir', tmpDir], tmpDir);
+    const statusDraft = runCli(['spec', 'status', 'PROJ-101', '--dir', tmpDir], tmpDir);
     assert.equal(statusDraft.status, 0);
     assert.match(statusDraft.stdout, /0\/6 READY/);
 
-    // Điền nội dung thực cho Gate 1 (bỏ placeholder <Tên>)
-    const prdPath = path.join(tmpDir, 'docs', 'specs', 'IO-5818', 'IO-5818-prd.md');
+    const prdPath = path.join(tmpDir, 'docs', 'specs', 'PROJ-101', 'PROJ-101-prd.md');
     const updatedPrd = fs
       .readFileSync(prdPath, 'utf8')
-      .replaceAll('<Tên tính năng>', 'Lucky Wheel V2')
-      .replaceAll('<Tên>', 'BA Cnow');
+      .replaceAll('<Tên Tính Năng / Yêu Cầu>', 'Order Webhook Sync')
+      .replaceAll('...', 'Đã chốt chi tiết');
     fs.writeFileSync(prdPath, updatedPrd, 'utf8');
 
-    const statusOneReady = runCli(['spec', 'status', 'IO-5818', '--dir', tmpDir], tmpDir);
+    const statusOneReady = runCli(['spec', 'status', 'PROJ-101', '--dir', tmpDir], tmpDir);
     assert.equal(statusOneReady.status, 0);
     assert.match(statusOneReady.stdout, /1\/6 READY/);
   });
 
-  it('Cnow MCP Server (stdio JSON-RPC) xử lý initialize, tools/list và cả 4 read-only tools chuẩn xác', () => {
+  it('MCP Server đọc động workspace-profile (nhắc scan nếu chưa quét, trả dữ liệu sau khi quét) và phục vụ đủ 4 tools', () => {
     const initRes = handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize' }, tmpDir);
     assert.equal(initRes.result.serverInfo.name, 'cnow-ai-kit-mcp');
 
     const listRes = handleMcpRequest({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, tmpDir);
     assert.equal(listRes.result.tools.length, 4);
 
-    const repoRes = handleMcpRequest(
-      {
-        jsonrpc: '2.0',
-        id: 3,
-        method: 'tools/call',
-        params: { name: 'cnow_get_repo_info', arguments: { repoName: 'nk-desktop-web' } },
-      },
+    // Trước khi scan -> scanned: false + scanPreview
+    const beforeScan = handleMcpRequest(
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'workspace_get_profile', arguments: {} } },
       tmpDir,
     );
-    const repoData = JSON.parse(repoRes.result.content[0].text);
-    assert.equal(repoData[0].branch, 'nk');
+    const beforeData = JSON.parse(beforeScan.result.content[0].text);
+    assert.equal(beforeData.scanned, false);
+    assert.ok(Array.isArray(beforeData.scanPreview.allowedFiles));
+
+    // Sau khi scan một repo Go -> đọc động trả về đúng stack Go
+    fs.writeFileSync(path.join(tmpDir, 'go.mod'), 'module example.com/orders\n\ngo 1.23\nrequire github.com/gin-gonic/gin v1.10.0\n');
+    assert.equal(runCli(['scan', '--yes', '--dir', tmpDir], tmpDir).status, 0);
+
+    const afterScan = handleMcpRequest(
+      { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'workspace_get_profile', arguments: {} } },
+      tmpDir,
+    );
+    const afterData = JSON.parse(afterScan.result.content[0].text);
+    assert.equal(afterData.workspaceType, 'single-repo');
+    assert.ok(afterData.summary.languages.includes('Go'));
+    assert.ok(afterData.summary.frameworks.includes('Gin'));
 
     const searchRes = handleMcpRequest(
       {
         jsonrpc: '2.0',
-        id: 4,
+        id: 5,
         method: 'tools/call',
-        params: { name: 'cnow_search_knowledge', arguments: { query: 'spec-driven' } },
+        params: { name: 'kit_search_knowledge', arguments: { query: 'workspace-onboarding' } },
       },
       tmpDir,
     );
-    const hits = JSON.parse(searchRes.result.content[0].text);
-    assert.ok(hits.length > 0);
+    const searchData = JSON.parse(searchRes.result.content[0].text);
+    assert.ok(searchData.hits.length > 0);
   });
 });

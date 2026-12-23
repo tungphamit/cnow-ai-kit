@@ -1,17 +1,15 @@
 ---
 name: domain-model
-description: "Quy trình thiết kế mô hình domain (Domain Modeling), xây dựng Ngôn ngữ chung (Ubiquitous Language CONTEXT.md), lập hồ sơ quyết định kiến trúc (ADR) và bảo vệ ranh giới module kết hợp Harness²."
+description: "Quy trình thiết kế mô hình domain (Domain Modeling), xây dựng Ngôn ngữ chung (Ubiquitous Language GLOSSARY.md / CONTEXT.md), lập hồ sơ quyết định kiến trúc (ADR) và bảo vệ ranh giới module."
 ---
 
-# Thiết Kế Mô Hình Domain, ADR & Bảo Vệ Ranh Giới Module
+# Thiết Kế Mô Hình Domain, Glossary & ADR (Project-Agnostic)
 
-_Last updated: 2026-10-30 (v1 — Chuyển đổi từ `.agents/workflows/domain-model.md` sang Antigravity Skill)_
+_Last updated: 2026-12-23 (v3.0 — Domain Modeling, Ubiquitous Language & ADR)_
 
-Invoke the `.agents/skills/codebase-design-review/SKILL.md` skill and follow it exactly as presented to you:
+Đọc và tuân thủ `.agents/skills/codebase-design-review/SKILL.md`:
 
-1. **Khảo sát Ngôn ngữ chung & Experience Library (`R`)**:
-   - Kiểm tra/khởi tạo `docs/architecture/domains/<domain-name>/CONTEXT.md`.
-   - Đối chiếu `.agents/library/<domain>/INDEX.md` để đảm bảo các bất biến nghiệp vụ đã học (`cue` / `lesson`) được phản ánh vào mô hình domain.
-2. **Design It Twice (`INV` + `DOM`)**: Phác thảo ít nhất 2 phương án kiến trúc độc lập kèm bảng *Trade-off Matrix*, chỉ rõ tác động lên hợp đồng `core` và bề mặt `c1..c8`.
-3. **Deepening (Đào sâu 4 kịch bản lỗi biên)**: Phân tích Network timeout/Circuit Breaker, Race condition/Redis lock, MongoDB Standalone consistency, và Null/undefined fallback.
-4. **Zero Cross-Domain Write & Dependency Cruiser**: Lập hồ sơ `docs/architecture/adr/ADR-XXXX-<slug>.md`, quét ranh giới tĩnh bằng `npx depcruise` và cập nhật bài học mới vào `.agents/library/<domain>/` nếu có.
+1. **Xây dựng Ngôn ngữ chung (`GLOSSARY.md` / `CONTEXT.md`)**: Định nghĩa thống nhất các thực thể nghiệp vụ, trạng thái vòng đời, bất biến (invariants) và ranh giới sở hữu dữ liệu (Bounded Context) để BA, TechLead, Dev, QC và AI Agent dùng chung một bộ thuật ngữ.
+2. **Thiết kế Deep Modules & Seams**: Thiết kế module có giao diện nhỏ, ẩn độ phức tạp bên trong, đặt seam rõ ràng để kiểm thử hành vi qua giao diện công khai.
+3. **Lập Hồ Sơ Quyết Định Kiến Trúc (`docs/architecture/adr/ADR-XXXX.md`)**: Ghi rõ 5 phần (*Context, Options Considered / Design It Twice, Decision, Consequences / Trade-offs, Verification*).
+4. **Bảo vệ ranh giới**: Cấm circular dependency và Zero Cross-Domain DB Write.

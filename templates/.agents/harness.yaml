@@ -1,35 +1,38 @@
 # ==============================================================================
-# Cnow Workspace Harness² Manifest (c1..c8 Editable Surface Specification)
-# Reference: https://github.com/google-research/harness2 (arXiv:2610.14224)
+# Global Workspace Harness² Manifest (c1..c8 Editable Surface Specification)
+# Reference: https://github.com/google-research/harness2
 # ==============================================================================
-name: cnow_multi_brand_harness
-version: "2.2.0"
-upstream_commit: "6868817"
-workspace_root: {{WORKSPACE_ROOT}}
-engine_root: {{WORKSPACE_ROOT}}/harness2
+name: global_engineering_harness
+version: "3.0.0"
+workspace_root: "{{WORKSPACE_ROOT}}"
 
-# 8 Thành phần cốt lõi của Harness (c1..c8) theo chuẩn Google Research Harness²
+# 8 Thành phần cốt lõi của Harness (c1..c8)
 components:
-  system_prompt: AGENTS.md                                      # c1 — Hợp đồng vận hành tổng thể & Bản đồ 20 repos (Always-On)
-  context_policy: .agents/rules/cnow-governance-ssot.md         # c2 — Chính sách Progressive Disclosure & Chống Rule Drift
-  long_term_memory: .agents/rules/                              # c3 — Bộ quy tắc kỹ thuật & kiến trúc bền vững theo domain
+  system_prompt: AGENTS.md                                      # c1 — Hợp đồng vận hành tổng thể (Always-On)
+  context_policy: .agents/rules/governance-ssot.md              # c2 — Chính sách Progressive Disclosure & Chống Rule Drift
+  long_term_memory: .agents/rules/                              # c3 — Bộ quy tắc kỹ thuật & kiến trúc phổ quát
   tool_guidance: .agents/AGENTS.md                              # c4 — Bảng ánh xạ công cụ & Mô hình thực thi đơn luồng
-  sub_agents_dir: .agents/agents/                               # c5 — 7 Subagents chuyên biệt chạy trong ngữ cảnh cô lập
+  sub_agents_dir: .agents/agents/                               # c5 — 9 Subagents chuyên biệt theo 6 vị trí IT
   guardrails: .agents/rules/code-review.md                      # c6a — Cổng kiểm soát 5 chiều bắt buộc trước khi bàn giao
-  skills_dir: .agents/skills/                                   # c6b — 40 Skills tự chứa nạp theo điều kiện (On-Demand, gồm superpowers v7.1.0 & mattpocock v1.3.2)
+  skills_dir: .agents/skills/                                   # c6b — Global Skills tự chứa nạp theo điều kiện (On-Demand)
   scripts_dir: .agents/scripts/                                 # c7 — Các script kiểm toán tất định (Deterministic Helpers)
   hooks_file: .agents/hooks/hooks.json                          # c8 — Lifecycle Hooks can thiệp trực tiếp trong Tool Loop
+
+# Hồ sơ tri thức workspace được sinh sau khi người dùng cấp quyền quét lần đầu
+workspace_memory:
+  profile_markdown: .agents/workspace/workspace-profile.md
+  profile_json: .agents/workspace/workspace-profile.json
 
 # Thư viện kinh nghiệm đệ quy cấp Harnessing (Persistent Experience Library R)
 experience_library:
   root_dir: .agents/library
   domains:
-    - finance-payment
-    - marketplace
-    - inventory-wms
-    - cart-checkout
-    - admin-portal
-    - git-governance
+    - backend
+    - frontend
+    - database
+    - security-integration
+    - testing-qa
+    - devops-git
   required_experience_fields:
     - cue
     - lesson
@@ -45,7 +48,6 @@ surface_caps:
   require_skill_trigger_in_always_on: true
   require_script_refs_exist: true
 
-# Thứ tự lắp ghép ngữ cảnh chuẩn (Compose Order)
 compose_order:
   - system_prompt
   - guardrails

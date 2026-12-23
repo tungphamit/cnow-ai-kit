@@ -23,29 +23,31 @@ import { runContribute } from '../lib/contributor.mjs';
 import { loadAllProfiles } from '../lib/profile-composer.mjs';
 import { initSpecWorkspace, printSpecStatus } from '../lib/spec-manager.mjs';
 import { startMcpStdioServer } from '../lib/mcp-server.mjs';
+import { runInteractiveWorkspaceScan } from '../lib/workspace-scanner.mjs';
 
 function printHelp() {
   console.log(`
 ${COLORS.bold}${KIT_NAME} v${KIT_VERSION}${COLORS.reset}
-Chuẩn AI Governance, Skills, Rules, Harness² & Kho Kiến Thức cho toàn bộ 6 vị trí IT tại Cnow.
+Chuẩn AI Governance Global (Project-Agnostic), Skills, Rules, Harness² & Workspace Auto-Discovery cho 6 vị trí IT.
 Hỗ trợ ${COLORS.cyan}Claude Code, Gemini Antigravity, VS Code, Cursor & App Bundle (Claude Projects / Gemini Gems)${COLORS.reset}.
 
 ${COLORS.bold}Cách dùng:${COLORS.reset}
   npx github:${KIT_GITHUB_REPO} <command> [options]
 
 ${COLORS.bold}Commands:${COLORS.reset}
-  init          Cài đặt theo vai trò, nền tảng AI và model preset (thêm -i để mở Wizard)
-  ui            Mở Local Web UI trực quan trên trình duyệt (rất tiện cho BA / QC / UIUX)
-  wizard        Mở Interactive CLI Wizard chọn từng bước trên terminal
+  init          Cài đặt theo vai trò/AI tool/model (tự hỏi lựa chọn quét dự án khi chạy terminal; hỗ trợ --scan, --deep, --no-scan)
+  scan          Xin quyền & quét workspace (Standard hoặc --deep thêm ORM/Schema & API) để nạp hồ sơ ghi nhớ dự án
+  ui            Mở Local Web UI trực quan trên trình duyệt (1-click cài đặt + chọn quét dự án & nạp dữ liệu)
+  wizard        Mở Interactive CLI Wizard chọn từng bước trên terminal (kèm bước xin quyền quét workspace)
   update        Cập nhật lên phiên bản hiện tại (alias: upgrade) — giữ nguyên role/client/model cũ
   check-update  Kiểm tra bản phát hành mới nhất (SemVer tags) trên GitHub
   diff          Xem các file đã chỉnh sửa cục bộ & kiến thức mới tạo chưa đóng góp
   rollback      Khôi phục file đã sửa tay từ bản sao lưu trước lần upgrade gần nhất
   model         Quản lý Model AI Preset (model list | model set <preset>)
   contribute    Kiểm toán & mở Pull Request đóng góp bài học/skill mới lên GitHub
-  spec          Quản lý quy trình SDD theo Jira (spec init IO-XXXX | spec status IO-XXXX)
-  mcp           Chạy Cnow Read-Only MCP Server (stdio JSON-RPC cho Claude Code & Antigravity)
-  doctor        Kiểm tra sức khỏe cài đặt, Harness² c1..c8 và danh sách MCP/Plugins khuyến nghị
+  spec          Quản lý quy trình SDD theo mã Ticket (spec init PROJ-101 | spec status PROJ-101)
+  mcp           Chạy Workspace Read-Only MCP Server (stdio JSON-RPC cho Claude Code & Antigravity)
+  doctor        Kiểm tra sức khỏe cài đặt, hồ sơ workspace, Harness² c1..c8 và danh sách MCP/Plugins khuyến nghị
   list          Liệt kê 6 Role Profiles, Skills, Rules, Subagents & Experience Domains
   uninstall     Gỡ sạch các file do ${KIT_NAME} quản lý (bảo toàn cấu hình riêng của user)
 
@@ -55,6 +57,10 @@ ${COLORS.bold}Options:${COLORS.reset}
   --model <auto|hybrid|claude-opus|claude-sonnet|claude-haiku|gemini-pro|gemini-flash>
   --dir <path>                 Thư mục workspace đích (mặc định: thư mục hiện tại)
   -i, --interactive            Chạy Interactive Wizard khi dùng lệnh init
+  --scan                       Bắt buộc chạy bước hỏi/quét dự án & nạp dữ liệu sau khi init
+  --no-scan                    Bỏ qua hoàn toàn bước hỏi quét dự án sau khi init
+  --deep                       Bật chế độ quét sâu (thêm cấu trúc ORM/Schema & Kiến trúc API, vẫn bỏ qua .env/secrets)
+  -y, --yes                    Xác nhận cấp quyền quét workspace không hỏi lại (dùng cho CI/non-interactive)
   --port <number>              Cổng cho lệnh ui (mặc định: 4310)
   --no-open                    Không tự mở trình duyệt khi chạy lệnh ui
   --push                       Tự động push nhánh & mở PR khi chạy contribute
@@ -80,10 +86,14 @@ function parseArgs(argv) {
     dryRun: false,
     includeHooks: true,
     interactive: false,
+    runScan: false,
+    noScan: false,
+    deep: false,
+    autoConsent: false,
     port: 4310,
     autoOpen: true,
     pushPr: false,
-    title: 'docs: contribute new cnow knowledge',
+    title: 'docs: contribute new engineering knowledge',
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -93,6 +103,10 @@ function parseArgs(argv) {
     if (token === '--dry-run') { opts.dryRun = true; continue; }
     if (token === '--no-hooks') { opts.includeHooks = false; continue; }
     if (token === '-i' || token === '--interactive') { opts.interactive = true; continue; }
+    if (token === '--scan') { opts.runScan = true; continue; }
+    if (token === '--no-scan') { opts.noScan = true; continue; }
+    if (token === '--deep') { opts.deep = true; continue; }
+    if (token === '-y' || token === '--yes') { opts.autoConsent = true; continue; }
     if (token === '--no-open') { opts.autoOpen = false; continue; }
     if (token === '--push') { opts.pushPr = true; continue; }
 
@@ -150,7 +164,7 @@ function listAssets() {
     ? fs.readdirSync(libraryDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
     : [];
 
-  console.log(`${COLORS.bold}${KIT_NAME} v${KIT_VERSION} — Danh mục chuẩn chung toàn khối IT Cnow${COLORS.reset}\n`);
+  console.log(`${COLORS.bold}${KIT_NAME} v${KIT_VERSION} — Danh mục Global Project-Agnostic AI Engineering Kit${COLORS.reset}\n`);
   console.log(`${COLORS.cyan}6 Role Profiles:${COLORS.reset}`);
   for (const p of Object.values(profiles)) {
     console.log(`  - ${p.id.padEnd(10)} (${p.shortName}) → Artifact: ${p.handoffArtifact}`);
@@ -184,11 +198,32 @@ async function main() {
       case 'ui':
         await startWebUi(opts.dir, { port: opts.port, autoOpen: opts.autoOpen });
         return;
+      case 'scan':
+        await runInteractiveWorkspaceScan(opts.dir, {
+          dryRun: opts.dryRun,
+          autoConsent: opts.autoConsent,
+          deep: opts.deep,
+        });
+        return;
       case 'init':
         if (opts.interactive) {
           await runInteractiveWizard(opts.dir);
         } else {
           installKit(opts.dir, { ...opts, isUpdate: false });
+          if (!opts.noScan) {
+            if (opts.runScan) {
+              await runInteractiveWorkspaceScan(opts.dir, {
+                dryRun: opts.dryRun,
+                autoConsent: opts.autoConsent,
+                deep: opts.deep,
+              });
+            } else if (process.stdin.isTTY && !opts.dryRun) {
+              await runInteractiveWorkspaceScan(opts.dir, {
+                dryRun: opts.dryRun,
+                deep: opts.deep,
+              });
+            }
+          }
         }
         return;
       case 'update':
@@ -220,7 +255,7 @@ async function main() {
         } else if (action === 'status' && jiraId) {
           printSpecStatus(opts.dir, jiraId);
         } else {
-          console.error(`${COLORS.red}✗ Cách dùng: spec init <IO-XXXX> [--role <role>] | spec status <IO-XXXX>${COLORS.reset}`);
+          console.error(`${COLORS.red}✗ Cách dùng: spec init <TICKET-ID> [--role <role>] | spec status <TICKET-ID>${COLORS.reset}`);
           process.exitCode = 1;
         }
         return;

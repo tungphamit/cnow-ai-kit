@@ -1,5 +1,5 @@
 {
-  "cnow-git-safety-gate": {
+  "global-git-safety-gate": {
     "enabled": true,
     "PreToolUse": [
       {
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "cnow-governance-post-check": {
+  "global-governance-post-check": {
     "enabled": true,
     "PostToolUse": [
       {

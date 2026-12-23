@@ -1,32 +1,19 @@
 ---
 name: dashboard-analytics-delivery
-description: "Sử dụng cho phát triển các tính năng bảng điều khiển và phân tích (KPI, biểu đồ, bộ lọc, xu hướng doanh thu/đơn hàng) trên tầng admin và microservices của Cnow (ecom-admin, ecom-finance, ecom-ecommerce, ecom-worker)."
+description: "Kỹ thuật xây dựng Dashboard, KPI, Biểu đồ và Báo cáo Phân tích hiệu năng cao: tách Global Statistic khỏi Paginate, lọc thời gian nhất quán kiểu dữ liệu và xuất dữ liệu lớn an toàn (Project-Agnostic)."
 ---
 
-# Phát triển Bảng Điều khiển & Phân tích (Dashboard Analytics Delivery)
-_Last updated: 2026-08-27 (v2 — Tiêu chuẩn Dashboard & Analytics Pico)_
+# Dashboard & Analytics Delivery (Global Technical Skill)
 
-## Khi nào cần sử dụng
-- Xây dựng các thẻ KPI, biểu đồ xu hướng doanh thu, đơn hàng và các trang thống kê có bộ lọc trong `ecom-admin`.
-- Thiết kế các MongoDB Aggregation Pipeline tối ưu trong `ecom-finance`, `ecom-ecommerce`, `ecom-worker`.
-- Điều tra các vấn đề suy giảm hiệu năng của dashboard / biểu đồ phân tích.
-- Cấu hình phân quyền truy cập dashboard theo từng vai trò.
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Analytics & Reporting Patterns)_
 
-## Quy trình làm việc (Workflow)
-1. Định nghĩa ngữ nghĩa của KPI và câu truy vấn nguồn gốc (source-of-truth query - dùng collection nào, trường nào).
-2. Đảm bảo các truy vấn tổng hợp (aggregate query) được phân trang và đánh compound index đầy đủ (đặc biệt là dữ liệu đơn hàng/doanh thu theo ngày).
-3. Bắt buộc dùng `.lean()` và cấu trúc dữ liệu ổn định phù hợp cho các chart component (ECharts / Chart.js / Ant Design Charts).
-4. Thêm đầy đủ các trạng thái loading (skeleton/spinner), error, và empty trên giao diện UI.
-5. Xác thực các con số thống kê với dữ liệu mẫu và các khoảng biên thời gian.
+## 1. Tách Biệt API Thống Kê Toàn Cục & API Phân Trang
+- **Không** tính KPI tổng hợp toàn cục bên trong endpoint danh sách phân trang (`GET /api/<resource>?page=1&limit=20`).
+- Tách thành 2 endpoint độc lập:
+  1. `GET /api/<resource>`: bảng dữ liệu phân trang (dùng projection/lean, index theo bộ lọc).
+  2. `GET /api/<resource>/statistic`: tổng hợp KPI toàn tập dữ liệu (bỏ `page`/`limit`, tái sử dụng đúng điều kiện lọc chung, áp cache TTL ngắn khi phù hợp).
 
-## Quy tắc Hiệu năng & Múi giờ
-- **Múi giờ**: Luôn lưu trữ và truy vấn backend theo chuẩn **UTC**, chỉ convert sang múi giờ hiển thị (`GMT+7`) ở frontend.
-- **Biên thời gian**: Làm rõ khoảng thời gian bao gồm (inclusive: `gte / lte`) để không bị sót đơn hàng cuối ngày.
-- **Tránh N+1 queries**: Gom nhóm trước bằng `$group` / `$facet` hoặc in-memory map lookup thay vì query lặp trong vòng for.
-- **Định dạng số/tiền tệ**: Thống nhất hợp đồng format `VND` và số nguyên/thập phân trước khi trả về client.
-
-## Các lệnh nhanh (Quick Commands)
-```bash
-rg -n "dashboard|statistic|summary|chart|aggregate|kpi|finance" src
-pnpm run build
-```
+## 2. An Toàn Bộ Lọc Thời Gian, Kiểu Dữ Liệu & Xuất Báo Cáo Lớn
+- Kiểm tra kiểu trường thời gian thực tế trong DB (Unix timestamp số vs `Date`/`TIMESTAMPTZ`) và múi giờ nghiệp vụ nhất quán trước khi xây dựng `$match`/`WHERE` (tránh lệch ngày biên 00:00).
+- Luôn đặt giới hạn khoảng thời gian mặc định hoặc tối đa cho báo cáo nặng; sử dụng bảng tổng hợp định kỳ (pre-aggregation / materialized view) thay vì quét bảng giao dịch thô hàng triệu dòng theo thời gian thực.
+- Mọi thao tác xuất file Excel/CSV lớn đẩy sang job nền streaming lên Object Storage để tránh timeout và OOM.

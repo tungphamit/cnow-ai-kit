@@ -1,42 +1,42 @@
 {
-  "version": "1.0.0",
-  "description": "Danh sách Plugins & MCP Servers khuyến nghị cho đội ngũ kỹ thuật Cnow trên Gemini Antigravity và Claude Code.",
+  "version": "3.0.0",
+  "description": "Danh sách Plugins & MCP Servers phổ quát khuyến nghị trên Gemini Antigravity và Claude Code (100% Project-Agnostic).",
   "bundled": [
     {
-      "name": "cnow-engineering-suite",
+      "name": "global-engineering-suite",
       "type": "local-plugin",
-      "path": ".agents/plugins/cnow-engineering-suite",
-      "purpose": "Plugin nội bộ Cnow kèm cnow-workspace-doctor & Git/Governance Guardrails (đã tích hợp sẵn)"
+      "path": ".agents/plugins/global-engineering-suite",
+      "purpose": "Plugin nội bộ kèm workspace-doctor & Git/Governance Guardrails (đã tích hợp sẵn)"
     }
   ],
   "plugins": [
     {
       "name": "context7",
       "priority": "recommended",
-      "purpose": "Tra cứu tài liệu phiên bản mới nhất của NestJS, Angular, Next.js, Mongoose, Tailwind",
+      "purpose": "Tra cứu tài liệu chính thức theo phiên bản thực tế của các thư viện/framework phát hiện trong workspace",
       "antigravity": "Cài plugin 'context7' từ Antigravity Marketplace",
       "claude": "claude mcp add context7 -- npx -y @upstash/context7-mcp"
     },
     {
       "name": "chrome-devtools",
       "priority": "recommended",
-      "purpose": "Debug UI, kiểm tra Core Web Vitals (LCP/CLS/INP), accessibility và network request trên Storefront/Admin",
+      "purpose": "Debug UI, đo Core Web Vitals (LCP/CLS/INP), accessibility (WCAG) và network request trên ứng dụng Web",
       "antigravity": "Cài plugin 'chrome-devtools-plugin' từ Antigravity Marketplace",
       "claude": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest"
     },
     {
       "name": "figma",
       "priority": "recommended",
-      "purpose": "Đọc thiết kế Figma (get_design_context, tokens, screenshot) để dựng UI Storefront & Admin Portal",
+      "purpose": "Đọc thiết kế Figma (get_design_context, tokens, screenshot) để triển khai giao diện chuẩn Design System",
       "antigravity": "Cài plugin 'figma' từ Antigravity Marketplace và đăng nhập tài khoản Figma",
       "claude": "claude mcp add --transport http figma https://mcp.figma.com/mcp"
     },
     {
-      "name": "gitlab",
+      "name": "git-host-mcp",
       "priority": "recommended",
-      "purpose": "Xem Merge Request, Pipeline CI/CD, diff và review code trực tiếp trên GitLab Cnow",
-      "antigravity": "Cấu hình MCP server 'gitlab' trong ~/.gemini/config/mcp_config.json",
-      "claude": "claude mcp add gitlab -- npx -y @zereight/mcp-gitlab"
+      "purpose": "Xem Pull/Merge Request, Pipeline CI/CD, diff và review code trực tiếp trên GitHub hoặc GitLab của dự án",
+      "antigravity": "Cấu hình MCP server 'github' hoặc 'gitlab' trong ~/.gemini/config/mcp_config.json",
+      "claude": "Cài đặt GitHub MCP hoặc GitLab MCP tương ứng với nền tảng Git của dự án"
     },
     {
       "name": "stitch",
@@ -46,18 +46,18 @@
       "claude": "Kết nối Stitch MCP server theo hướng dẫn tài khoản Google Stitch"
     },
     {
-      "name": "atlassian-twg-cli",
+      "name": "issue-tracker-mcp",
       "priority": "optional",
-      "purpose": "Tra cứu Jira tickets, Confluence PRD/ADR và đồng bộ ngữ cảnh nghiệp vụ",
-      "antigravity": "Cài plugin 'atlassian-twg-cli' và đăng nhập Atlassian",
-      "claude": "Cài đặt Atlassian MCP server hoặc twg CLI"
+      "purpose": "Tra cứu Issue/Ticket (Jira, Linear, GitHub Issues) và tài liệu PRD/ADR của dự án",
+      "antigravity": "Cài plugin issue-tracker tương ứng từ Antigravity Marketplace",
+      "claude": "Cài đặt MCP server cho hệ thống quản lý ticket của dự án"
     },
     {
       "name": "modern-web-guidance",
       "priority": "optional",
       "purpose": "Cẩm nang Web Platform hiện đại (HTML/CSS/CWV/a11y) cho team Frontend",
       "antigravity": "Cài plugin 'modern-web-guidance-plugin' từ Antigravity Marketplace",
-      "claude": "Tham khảo trực tiếp qua các skills storefront-* đã cài sẵn"
+      "claude": "Tham khảo trực tiếp qua skill web-quality-audit đã cài sẵn"
     }
   ]
 }

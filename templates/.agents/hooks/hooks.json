@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if echo \"$TOOL_INPUT\" | grep -Eq '\\.agents/(rules|skills|agents|harness\\.yaml)'; then bash {{WORKSPACE_ROOT}}/.agents/scripts/check-governance.sh >/dev/null 2>&1 || echo '{\"decision\":\"block\",\"reason\":\"Cnow Governance Drift: Chạy bash .agents/scripts/check-governance.sh để kiểm tra lỗi.\"}'; fi"
+            "command": "if echo \"$TOOL_INPUT\" | grep -Eq '\\.agents/(rules|skills|agents|harness\\.yaml)'; then bash {{WORKSPACE_ROOT}}/.agents/scripts/check-governance.sh >/dev/null 2>&1 || echo '{\"decision\":\"block\",\"reason\":\"Governance Drift: Chạy bash .agents/scripts/check-governance.sh để kiểm tra lỗi.\"}'; fi"
           }
         ]
       }

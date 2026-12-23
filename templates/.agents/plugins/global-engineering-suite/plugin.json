@@ -1,0 +1,7 @@
+{
+  "name": "global-engineering-suite",
+  "version": "3.0.0",
+  "description": "Project-Agnostic Global Engineering Suite (Harness² c1..c8, First-Run Workspace Discovery & Interactive Grilling)",
+  "skills": ["skills/workspace-doctor"],
+  "hooks": "hooks.json"
+}

@@ -1,142 +1,106 @@
-# cnow-ai-kit (v2.1)
+# cnow-ai-kit (v3.0 — Project-Agnostic Global AI Engineering Kit)
 
-**Chuẩn AI Governance, Skills, Rules, Subagents, Harness² (`c1..c8` + Experience Library) & Kho Kiến Thức Sống** cho toàn bộ **6 vị trí IT tại Cnow** (`BA/PO`, `UI/UX`, `TechLead`, `Developer`, `QC/QA`, `DevOps/SRE`).
+**Bộ Global AI Governance, Skills, Rules, Subagents, Harness² (`c1..c8` + Experience Library) & First-Run Workspace Auto-Discovery** cho toàn bộ **6 vị trí IT** (`BA/PO`, `UI/UX`, `TechLead`, `Developer`, `QC/QA`, `DevOps/SRE`) — **100% độc lập với dự án**, cài được ngay sang bất kỳ codebase mới nào (Node/TypeScript, Python, Go, Rust, Java, PHP; Single-Repo, Monorepo hoặc Multi-Repo).
 
-> **Tài liệu đọc nhanh cho nhân sự mới:**
-> - **[Hướng dẫn sử dụng & Ví dụ minh họa thực chiến (`IO-5900` qua 6 vị trí)](./docs/GETTING-STARTED-EXAMPLES.md)**
-> - **[Playbook chuyển đổi từ Vibe Coding sang Spec-Driven Development (SDD)](./docs/SPEC-DRIVEN-PLAYBOOK.md)**
-> - **[Danh mục các bộ Skill GitHub nổi tiếng & Lý do lựa chọn](./docs/SKILL-CATALOG.md)**
+- **Zero Project Leakage**: Không chứa tên thương hiệu, đối tác cụ thể, phiên bản package cứng hay mã lỗi nội bộ của dự án cũ (được khóa tự động bằng `npm run audit:global`).
+- **First-Run Consent & Workspace Auto-Discovery**: Lần đầu chạy (qua CLI `scan`/`wizard` hoặc khi AI Agent vào phiên mới), hệ thống **phỏng vấn xin quyền truy cập rõ ràng** (cam kết bỏ qua `.env*`/secrets) rồi quét toàn bộ dự án trong workspace để tự động nạp package, version, runtime, scripts và nhánh Git vào `.agents/workspace/workspace-profile.{md,json}`.
+- **Interactive Mandatory Grilling (Popup UX)**: Khi thiếu thông tin hoặc còn quyết định mở, AI **không tự đoán mặc định** mà mở popup hỏi đáp trực quan (`ask_question` trên Antigravity / `AskUserQuestion` trên Claude Code, gắn sẵn `(Recommended)`) để chốt phương án rõ ràng và kế hoạch triển khai đầy đủ trước khi code.
 
-Chạy trực tiếp bằng `npx` từ GitHub (`git@github.com:tungphamit/cnow-ai-kit.git`) — **zero-dependency**, tối ưu riêng cho **Claude Code** (XML/concise + model mapping), **Gemini Antigravity** (Harness² `c1..c8` + `file:///`), **VS Code (Copilot)**, **Cursor** và **App Bundle** (Claude Projects / Gemini Gems).
+Chạy trực tiếp bằng `npx` từ GitHub (`git@github.com:tungphamit/cnow-ai-kit.git`) — **zero-dependency**, hỗ trợ **Gemini Antigravity**, **Claude Code**, **VS Code (Copilot)**, **Cursor** và **App Bundle** (Claude Projects / Gemini Gems).
 
 ---
 
-## 1. Cài đặt nhanh cho từng vị trí IT
+## 1. Cài Đặt & Quét Workspace Lần Đầu
 
-Yêu cầu: **Node.js >= 18**, **Python 3**, **Git**, **Bash** (khuyến nghị thêm `ripgrep`).
+Yêu cầu: **Node.js >= 18**, **Python 3**, **Git**, **Bash**.
 
-### Cách 1: Giao diện Web cục bộ trực quan (Khuyến nghị cho BA / QC / UI-UX)
-```bash
-npx github:tungphamit/cnow-ai-kit ui
-```
-Mở trình duyệt tại `http://127.0.0.1:4310` với 4 tab: **Cài đặt theo Vai trò**, **Phiên bản & Diff**, **Tra cứu Kho Kiến thức**, và **Đóng góp Bài học Harness²**.
+### Cách 1: Interactive Wizard (Cài đặt + Xin quyền quét workspace ngay)
 
-### Cách 2: Interactive CLI Wizard
 ```bash
 npx github:tungphamit/cnow-ai-kit init --interactive
 ```
 
-### Cách 3: Lệnh CLI trực tiếp theo vai trò, công cụ & model AI
+### Cách 2: Lệnh CLI trực tiếp (tự động hỏi lựa chọn quét trên terminal)
+
 ```bash
-# Developer (Backend / Frontend) dùng cả Claude & Antigravity với model Hybrid
+# Cài bộ kỹ năng theo vai trò — khi chạy trên terminal (TTY), hệ thống sẽ tự hỏi lựa chọn quét dự án:
+#   [1] Quét tiêu chuẩn (Recommended): Manifest, version, scripts, Git, README & cây thư mục
+#   [2] Quét sâu (Deep): Thêm cấu trúc ORM/Schema & Kiến trúc API
+#   [3] Bỏ qua lúc này
 npx github:tungphamit/cnow-ai-kit init --role developer --clients all --model hybrid
 
-# BA / PO xuất gói App Bundle để kéo thả vào Claude Projects / Gemini Gems + dùng trên Antigravity
-npx github:tungphamit/cnow-ai-kit init --role ba --clients antigravity,app-bundle --model claude-sonnet
+# Bỏ qua bước hỏi quét khi không cần:
+npx github:tungphamit/cnow-ai-kit init --role developer --no-scan
 
-# QC / QA cài bộ Test Matrix, Unhappy Path, API Audit & 4 Storefront Audit skills
-npx github:tungphamit/cnow-ai-kit init --role qc --clients claude,vscode --model hybrid
-
-# UI/UX Designer cài Design System, WCAG 2.1 AA & Handoff Spec
-npx github:tungphamit/cnow-ai-kit init --role uiux --clients antigravity,cursor,app-bundle
-
-# DevOps / SRE cài GitLab CI/CD Diagnosis, Incident Runbook & Release Readiness
-npx github:tungphamit/cnow-ai-kit init --role devops --clients all
-
-# TechLead cài trọn bộ 51 Skills, 13 Rules, 11 Subagents & Harness² c1..c8
-npx github:tungphamit/cnow-ai-kit init --role techlead --clients all --model hybrid
+# Quét tự động trong CI/non-interactive (hoặc quét sâu thêm ORM/Schema & API):
+npx github:tungphamit/cnow-ai-kit init --role techlead --scan --deep --yes
+npx github:tungphamit/cnow-ai-kit scan --deep
 ```
 
-> **Lưu ý Private Repo**: Nếu repo ở chế độ private, dùng dạng SSH:
-> `npx git+ssh://git@github.com/tungphamit/cnow-ai-kit.git init --role developer`
-
----
-
-## 2. Chuẩn hóa 6 Vị trí IT & Spec-Driven Development (SDD)
-
-Toàn bộ đội ngũ làm việc theo quy trình **Spec-Driven Development** (bỏ *Vibe Coding*), xem hướng dẫn chi tiết cách vận hành và prompt mẫu cho từng vị trí/agent tại **[`docs/SPEC-DRIVEN-PLAYBOOK.md`](./docs/SPEC-DRIVEN-PLAYBOOK.md)**.
-
-Mọi vị trí xuất tài liệu theo cùng một schema gắn mã Jira `IO-XXXX` để AI của vị trí tiếp theo đọc hiểu nối tiếp:
-
-| Vai trò (`--role`) | Artifact đầu ra chuẩn | Trọng tâm hỗ trợ AI |
-| :--- | :--- | :--- |
-| **`ba`** | `IO-XXXX-prd.md` | Phản biện giả định (`/office-hours`), PRD, Business Rules, RBAC, AC `Given-When-Then` |
-| **`uiux`** | `IO-XXXX-design-spec.md` | Design Tokens (Pico/NK/Ng-Zorro 18), 5 trạng thái UI, WCAG 2.1 AA, Mobile-First |
-| **`techlead`** | `IO-XXXX-plan.md` & `ADR-XXXX.md` | Truy vết E2E 20 repos, Design It Twice, Trade-off Matrix, Review 5 chiều, Harness² |
-| **`developer`** | `IO-XXXX-handoff.md` | Clean Code NestJS/Angular/Next.js, `.lean()`, BSON Number, Redis Lock, TDD, Build/Test |
-| **`qc`** | `IO-XXXX-qa-report.md` | Test Matrix Happy/Unhappy Path, API/HMAC/RBAC Audit, Regression Pico/NK, Storefront Audit |
-| **`devops`** | `IO-XXXX-release-runbook.md` | GitLab CI/CD Diagnosis, Incident Runbook (MongoDB/RabbitMQ/Redis), Release `pico`/`nk`/`main` |
-
----
-
-## 3. Quản lý Phiên bản, Model AI & Đóng góp Kiến thức 2 Chiều
+### Cách 3: Giao diện Web cục bộ trực quan (1-click Cài đặt + Chọn quét & nạp dữ liệu)
 
 ```bash
-# Kiểm tra bản phát hành mới nhất (SemVer tags) trên GitHub
-npx github:tungphamit/cnow-ai-kit check-update
+npx github:tungphamit/cnow-ai-kit ui
+```
 
-# Nâng cấp theo phiên bản cụ thể (tự backup file đã sửa tay vào .cnow-ai-kit-backups/)
-npx github:tungphamit/cnow-ai-kit#v2.0.0 upgrade
+---
 
-# Xem file đã chỉnh sửa cục bộ & bài học/skill mới tạo chưa đóng góp
-npx github:tungphamit/cnow-ai-kit diff
+## 2. Cơ Chế Xin Quyền & Khởi Tạo Tri Thức Dự Án
 
-# Khôi phục bản sao lưu trước lần upgrade gần nhất
-npx github:tungphamit/cnow-ai-kit rollback
+Khi chạy `init` (trên terminal), `scan` hoặc khi AI Agent mở phiên đầu trên workspace chưa có `.agents/workspace/workspace-profile.md`:
 
-# Đổi Model AI Preset áp dụng cho toàn bộ Subagents (auto | hybrid | claude-opus | claude-sonnet | gemini-pro | gemini-flash)
-npx github:tungphamit/cnow-ai-kit model list
-npx github:tungphamit/cnow-ai-kit model set hybrid
+1. **Xin quyền minh bạch & chọn mức quét**: Hiển thị rõ thư mục sẽ quét (độ sâu tối đa 2) và cho chọn **Standard** (manifest, package/version, scripts, Git, mô tả `README.md`, cây thư mục chính) hoặc **Deep** (quét thêm cấu trúc **ORM/Schema** như `schema.prisma`, `*.schema.ts`, `*.entity.ts`, `models.py` & **Kiến trúc API** như `openapi/swagger`, `*.graphql`, `*.proto`, `*.controller.ts`, `routes/`, `app/`/`pages/`). Cam kết **tuyệt đối không đọc `.env*`, khóa bí mật, `node_modules/`, `dist/`, `.next/`**.
+2. **Tự động nhận diện cấu trúc**: Phân loại **Single-Repo**, **Monorepo** (`pnpm-workspace.yaml`/`workspaces`/`turbo.json`) hoặc **Multi-Repo** và trích xuất phiên bản package/framework/scripts thực tế.
+3. **Ghi nhớ On-Demand**: Lưu vào `.agents/workspace/workspace-profile.{md,json}` (không làm phình `AGENTS.md` Always-On) và khởi tạo 6 miền `.agents/library/` rỗng (`backend`, `frontend`, `database`, `security-integration`, `testing-qa`, `devops-git`) để tích lũy bài học riêng của chính dự án đó qua `/learn` và `/retro`.
 
-# Kiểm toán & tự động tạo nhánh + Pull Request đóng góp bài học/skill mới về GitHub
-npx github:tungphamit/cnow-ai-kit contribute --push --title "docs(library): add payoo timeout lesson"
+---
 
-# Kiểm tra sức khỏe workspace, Harness² c1..c8 & Plugins/MCP khuyến nghị
+## 3. Chuẩn Hóa 6 Vị Trí IT & Spec-Driven Development (SDD 6 Gates)
+
+| Vai trò (`--role`) | Artifact chuẩn (`docs/specs/<TICKET-ID>/`) | Trọng tâm hỗ trợ AI                                                                     |
+| :----------------- | :----------------------------------------- | :-------------------------------------------------------------------------------------- |
+| **`ba`**           | `<TICKET-ID>-prd.md`                       | Phỏng vấn ngược popup, PRD, Business Rules, RBAC, AC `Given-When-Then`, Domain Glossary |
+| **`uiux`**         | `<TICKET-ID>-design-spec.md`               | Design Tokens, 5 trạng thái UI, Responsive Mobile-First, WCAG 2.1 AA, Web Quality       |
+| **`techlead`**     | `<TICKET-ID>-plan.md` & `ADR-XXXX.md`      | Truy vết E2E, Design It Twice, Trade-off Matrix, Review 5 chiều, Harness² `c1..c8`      |
+| **`developer`**    | `<TICKET-ID>-handoff.md`                   | Backend/Frontend/DB/S3/Payment patterns phổ quát, TDD, Debug 4 pha, Git Worktree        |
+| **`qc`**           | `<TICKET-ID>-qa-report.md`                 | Test Matrix Happy/Unhappy/Concurrency, API/Security Audit, Web Quality 4 trụ cột        |
+| **`devops`**       | `<TICKET-ID>-release-runbook.md`           | CI/CD Diagnosis, Incident Runbook, Release & Rollback Runbook                           |
+
+---
+
+## 4. Các Lệnh Quản Trị & Kiểm Chứng
+
+```bash
+# Quét lại workspace sau khi thêm repo mới hoặc nâng cấp package
+npx github:tungphamit/cnow-ai-kit scan
+
+# Kiểm tra sức khỏe workspace, hồ sơ dự án & bề mặt Harness² c1..c8
 npx github:tungphamit/cnow-ai-kit doctor
 
-# Khởi tạo bộ Spec SDD 6 Gates theo mã Jira & kiểm tra tiến độ Gate
-npx github:tungphamit/cnow-ai-kit spec init IO-5818
-npx github:tungphamit/cnow-ai-kit spec status IO-5818
+# Khởi tạo 6 Gates SDD cho bất kỳ mã ticket nào & xem tiến độ
+npx github:tungphamit/cnow-ai-kit spec init PROJ-101
+npx github:tungphamit/cnow-ai-kit spec status PROJ-101
 
-# Cắm Cnow Read-Only MCP Server trực tiếp vào Claude Code hoặc Gemini Antigravity
-claude mcp add cnow -- npx -y github:tungphamit/cnow-ai-kit mcp
+# Cắm Read-Only MCP Server (đọc động workspace-profile, tìm kiếm global skills, check spec gates)
+claude mcp add workspace-kit -- npx -y github:tungphamit/cnow-ai-kit mcp
 
-# Gỡ sạch các file do kit quản lý (giữ nguyên cấu hình riêng trong .claude/settings.json)
+# Quản lý phiên bản, model preset & gỡ cài đặt an toàn
+npx github:tungphamit/cnow-ai-kit check-update
+npx github:tungphamit/cnow-ai-kit diff
+npx github:tungphamit/cnow-ai-kit model set hybrid
 npx github:tungphamit/cnow-ai-kit uninstall
 ```
 
 ---
 
-## 4. Các Bộ Skill GitHub Nổi Tiếng Đã Tích Hợp & Lý Do Chọn
-
-Xem phân tích chi tiết đầy đủ tại [`docs/SKILL-CATALOG.md`](./docs/SKILL-CATALOG.md).
-
-| Nguồn GitHub nổi tiếng | Skills tiêu biểu trong kit | Lý do chọn cho đội ngũ Cnow |
-| :--- | :--- | :--- |
-| **`obra/superpowers`** | `brainstorm`, `write-plan`, `execute-plan`, `systematic-debugging`, `tdd`, `verify`, `code-review`, `worktree` | Cưỡng chế kỷ luật SDLC, debug 4 pha, bằng chứng build/test thật & cô lập Git Worktree |
-| **`google-research/harness2`** | `harness2`, `learn`, `cnow-workspace-doctor`, Experience Library 6 domains (`c1..c8`) | Kiểm soát ngân sách ngữ cảnh Always-On ($\le 24,000$ chars) & tích lũy bài học thực chiến |
-| **`nextlevelbuilder/ui-ux-pro-max-skill`** | `ui-ux-pro-max`, `uiux-design-spec-handoff` | Hệ thống thiết kế & WCAG 2.1 AA đồng nhất cho Pico, Nguyễn Kim và Admin Portal |
-| **`OthmanAdi/planning-with-files`** | `planning-with-files` | Lưu kế hoạch/phát hiện/tiến độ bằng file cho các tác vụ chạm nhiều repo |
-| **`graphify`** | `graphify` | Lập đồ thị quan hệ 20 repos, truy vết nhanh & tiết kiệm 60–80% token đọc code |
-| **`anthropics/skills` & `garrytan/gstack`** | Chuẩn mở `SKILL.md`, `ba-prd-spec`, `ba-acceptance-criteria`, `qc-api-contract-audit` | 1 SSOT tương thích Claude & Gemini + phản biện giả định nghiệp vụ ngay từ khâu PRD |
-| **`mattpocock/skills` & `addyosmani/agent-skills`** | `cnow-engineering-rules`, 4 `storefront-*` audit skills, `qc-test-plan-matrix` | Sửa code tối thiểu (*Minimal File Footprint*), strict TypeScript & Web Quality CWV |
-
----
-
-## 5. Quy trình Đồng bộ & Phát hành (Maintainer)
+## 5. Kiểm Toán & Phát Hành (Maintainer)
 
 ```bash
-cd /Users/tungpham/cnow-ai-kit
+cd <path-to-cnow-ai-kit>
 
-# 1. Đồng bộ mới nhất từ ~/cnow + tự đổi tên pico-* -> cnow-* + merge kit-extensions + quét bảo mật
-npm run sync:from-cnow
+# 1. Quét Zero-Leak đảm bảo 0 từ khóa đặc thù dự án cũ / đường dẫn cá nhân / secrets
+npm run audit:global
 
-# 2. Chạy toàn bộ E2E test (6 roles, 5 clients, model mapping, diff/rollback, web-ui API)
+# 2. Chạy toàn bộ E2E tests (Scanner, Consent, Audit, 6 roles, 5 clients, Web UI, MCP)
 npm test
-
-# 3. Commit, gắn SemVer tag và push để GitHub Actions tự động phát hành Release
-git add .
-git commit -m "chore(release): v2.0.0 multi-role multi-client cnow-ai-kit"
-git tag v2.0.0
-git push origin main --tags
 ```

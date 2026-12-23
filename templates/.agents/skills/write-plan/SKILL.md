@@ -1,22 +1,21 @@
 ---
 name: write-plan
-description: "Lập kế hoạch triển khai chi tiết từng bước nhỏ (Bite-Sized Planning Protocol) theo chuẩn superpowers v7.1.0 và Harness² Library."
+description: "Lập kế hoạch triển khai chi tiết đầy đủ (Bite-Sized Planning Protocol) sau khi đã phỏng vấn ngược chốt phương án rõ ràng, theo chuẩn superpowers v7.1.0 và Harness² Library."
 ---
 
-# Lập Kế Hoạch Chi Tiết Từng Bước Nhỏ (Bite-Sized Planning + Superpowers v7.1.0 + Harness²)
+# Lập Kế Hoạch Triển Khai Đầy Đủ (Bite-Sized Planning + Pre-Plan Gate)
 
-_Last updated: 2026-12-23 (v2 — Đồng bộ `obra/superpowers@v7.1.0`: định danh file theo path, nhúng Goal/Constraints mỗi task & chuẩn commit Cnow)_
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Bite-Sized Planning)_
 
-Đọc và tuân thủ `.agents/skills/single-flow-task-execution/SKILL.md` (Bite-Sized Planning Protocol):
+Đọc và tuân thủ `.agents/skills/single-flow-task-execution/SKILL.md`:
 
-1. **Nạp Bài học Domain & Ràng buộc Toàn cục (`Harness² Library` + `v7.1.0`)**:
-   - Tra cứu `.agents/library/<domain>/INDEX.md` của các miền nghiệp vụ liên quan và đưa các ràng buộc (`lesson`) vào phần **Global Constraints** ở đầu kế hoạch cũng như trong brief của từng Task (tránh implementer bỏ sót yêu cầu nằm phía trên Task 1).
-   - **Định danh file theo đường dẫn (`path`)** thay vì khóa cứng theo số dòng (vì số dòng sẽ bị lệch sau khi các task trước chỉnh sửa).
-2. **Phân rã Bite-Sized Tasks (2–5 phút/bước) & Đóng gói Check Cuối**:
-   - Mỗi task tuân thủ chu trình `Chốt seam & viết test/probe (RED) -> Xác nhận fail -> Triển khai tối thiểu (GREEN) -> Xác nhận pass -> Review 2 cổng`.
-   - Khai báo rõ **Closing Checks** ở cuối kế hoạch (build, unit test, `tsc --noUnusedLocals`, `eslint` cho `ecom-admin`) để bước thực thi đọc và chạy đầy đủ trước final review.
-   - Nếu kế hoạch có bước commit, dùng đúng chuẩn commit message Cnow (`<ID task> <type>: <description>`), không copy cứng tiền tố `feat:`.
-3. **Bảo vệ Ngân sách Ngữ cảnh (`c1..c8` Surface)**:
-   - Mọi cập nhật tri thức/quy trình cho Agent ưu tiên đặt vào `.agents/skills/*/SKILL.md` (`c6`), `.agents/scripts/*` (`c7`), hoặc `.agents/library/<domain>/` (`R`) thay vì làm phình `AGENTS.md` (Always-On $\le 24,000$ chars).
-4. **Lưu Kế hoạch & Cập nhật Live Tracker**:
-   - Lưu vào `docs/plans/YYYY-MM-DD-<feature-name>-plan.md` và cập nhật bảng `docs/plans/task.md`.
+0. **Pre-Plan Completeness Gate**:
+   - Kiểm tra xem toàn bộ quyết định nghiệp vụ, điều kiện biên, phạm vi module/repo, contract/API, phân quyền và phương án kiến trúc đã chốt rõ qua phỏng vấn ngược chưa. Nếu phát hiện còn giả định ngầm, dừng lại mở popup phỏng vấn bổ sung (`.agents/skills/grilling/SKILL.md`) trước khi khóa kế hoạch.
+1. **Nạp Ngữ Cảnh Dự Án & Ràng Buộc Toàn Cục**:
+   - Đọc `.agents/workspace/workspace-profile.md` (để lấy chính xác lệnh build/test/lint và cấu trúc repo hiện tại) và `.agents/library/<domain>/INDEX.md` để đưa ràng buộc (`lesson`) vào **Global Constraints** của từng Task.
+   - Định danh file theo đường dẫn (`path`), không khóa cứng theo số dòng dễ lệch sau các task trước.
+2. **Phân Rã Bite-Sized Tasks & Closing Checks**:
+   - Mỗi task nêu rõ: Files (`path`), Constraints, Test/Probe RED $\rightarrow$ Code tối thiểu GREEN $\rightarrow$ Xác nhận pass $\rightarrow$ Review 2 cổng (Spec Compliance $\rightarrow$ Code Quality).
+   - Khai báo rõ **Closing Checks** ở cuối kế hoạch (toàn bộ lệnh build, typecheck, lint, test của từng module/repo thay đổi và rủi ro rollback).
+3. **Lưu Kế Hoạch & Trình Duyệt**:
+   - Lưu vào `docs/plans/YYYY-MM-DD-<feature-name>-plan.md` (hoặc `docs/specs/<TICKET-ID>/<TICKET-ID>-plan.md`), cập nhật `docs/plans/task.md`, và **chờ người dùng phê duyệt kế hoạch trước khi viết code**.

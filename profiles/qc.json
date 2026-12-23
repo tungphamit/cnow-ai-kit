@@ -1,45 +1,37 @@
 {
   "id": "qc",
-  "name": "QC / QA Engineer",
+  "name": "Quality Control / QA Engineer",
   "shortName": "QC / QA",
-  "description": "Lập Test Plan Happy/Unhappy Path theo rủi ro, kiểm toán API/RBAC/HMAC, kiểm thử hồi quy đa thương hiệu Pico/NK và audit Storefront SEO/CWV/a11y/Load Test.",
-  "handoffArtifact": "IO-XXXX-qa-report.md",
+  "description": "Test Plan Matrix (Happy/Unhappy/Concurrency/RBAC), API Contract Audit, Web Quality 4 trụ cột & Regression Checklist.",
+  "handoffArtifact": "<TICKET-ID>-qa-report.md",
   "rules": [
-    "cnow-testing-rules.md",
-    "cnow-cart-checkout-rules.md",
-    "cnow-logistics-rules.md",
-    "cnow-marketplace-rules.md",
-    "code-review.md",
-    "cnow-agent-handoff.md"
+    "governance-ssot.md",
+    "spec-driven-development.md",
+    "testing-rules.md",
+    "code-review.md"
   ],
   "skills": [
-    "using-superpowers",
+    "workspace-onboarding",
     "grill-me",
     "grilling",
     "qc-test-plan-matrix",
-    "qc-regression-checklist",
     "qc-api-contract-audit",
+    "qc-regression-checklist",
+    "web-quality-audit",
     "tdd",
     "test-driven-development",
-    "systematic-debugging",
     "debug",
+    "systematic-debugging",
     "verify",
-    "storefront-load-test",
-    "storefront-seo-audit",
-    "storefront-uiux-a11y",
-    "storefront-visual-cwv",
-    "planning-with-files",
-    "retro",
-    "learn"
+    "learn",
+    "retro"
   ],
   "agents": [
-    "qc-quality-engineer.md",
-    "qa-verification-debugger.md"
+    "qa-debugger.md",
+    "code-reviewer.md"
   ],
   "artifacts": [
-    "io-qa-report-template.md",
-    "io-prd-template.md",
-    "investigation-template.md",
-    "cnow-antifacts.md"
+    "anti-patterns.md",
+    "spec-qa-report-template.md"
   ]
 }

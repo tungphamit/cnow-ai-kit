@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "defaultPreset": "auto",
   "presets": {
     "auto": {
@@ -19,23 +19,21 @@
       "claudeModel": "sonnet",
       "geminiModel": "pro",
       "agentOverrides": {
-        "cnow-architect": { "claude": "opus", "gemini": "pro" },
+        "systems-architect": { "claude": "opus", "gemini": "pro" },
         "code-reviewer": { "claude": "opus", "gemini": "pro" },
-        "backend-microservice-engineer": { "claude": "sonnet", "gemini": "pro" },
-        "admin-portal-engineer": { "claude": "sonnet", "gemini": "pro" },
-        "storefront-web-engineer": { "claude": "sonnet", "gemini": "pro" },
-        "domain-integration-specialist": { "claude": "opus", "gemini": "pro" },
-        "qa-verification-debugger": { "claude": "sonnet", "gemini": "flash" },
+        "backend-engineer": { "claude": "sonnet", "gemini": "pro" },
+        "frontend-engineer": { "claude": "sonnet", "gemini": "pro" },
+        "integration-specialist": { "claude": "opus", "gemini": "pro" },
+        "qa-debugger": { "claude": "sonnet", "gemini": "flash" },
         "ba-business-analyst": { "claude": "sonnet", "gemini": "pro" },
         "uiux-design-specialist": { "claude": "sonnet", "gemini": "pro" },
-        "qc-quality-engineer": { "claude": "sonnet", "gemini": "flash" },
         "devops-sre-engineer": { "claude": "sonnet", "gemini": "pro" }
       }
     },
     "claude-opus": {
-      "label": "Claude Opus (Tư duy sâu cho TechLead / Architect)",
+      "label": "Claude Opus (Tư duy sâu cho Architect / TechLead)",
       "vendor": "claude",
-      "description": "Ưu tiên Claude Opus cho toàn bộ subagents khi xử lý kiến trúc đa repo hoặc review rủi ro cao.",
+      "description": "Ưu tiên Claude Opus cho toàn bộ subagents khi xử lý kiến trúc phức tạp hoặc review rủi ro cao.",
       "defaultAgentModel": "opus",
       "claudeModel": "opus",
       "geminiModel": "pro",

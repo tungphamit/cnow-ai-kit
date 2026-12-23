@@ -1,0 +1,21 @@
+# Quy Trình Spec-Driven Development (SDD) — 6 Cổng Chất Lượng Cho 6 Vị Trí IT
+
+_Last updated: 2026-12-23 (v3.0 — Project-Agnostic SDD 6 Gates + Interactive Popup Gate 0)_
+
+Toàn bộ đội ngũ vận hành theo **Spec-Driven Development (SDD)**: mọi thay đổi có quy mô đều đi qua các cổng hồ sơ chuẩn tại `docs/specs/<TICKET-ID>/` để các vị trí và AI Agent kế tiếp đọc nối tiếp không mất ngữ cảnh.
+
+## Chuỗi 6 Cổng Bắt Buộc
+
+| Cổng | Vị trí chủ trì | Artifact chuẩn tại `docs/specs/<TICKET-ID>/` | Điều kiện qua cổng |
+| :--- | :--- | :--- | :--- |
+| **Gate 0 — Phỏng vấn ngược** | Mọi vị trí + AI | Bảng quyết định đã chốt (hoặc `workspace-profile.md` nếu lần đầu) | Frontier rỗng: không còn giả định ngầm, đã ưu tiên hỏi bằng popup `ask_question`/`AskUserQuestion` kèm `(Recommended)`. |
+| **Gate 1 — Yêu cầu (PRD)** | `BA / PO` | `<TICKET-ID>-prd.md` | Rõ mục tiêu, phạm vi, non-goals, business rules, quyền hạn, AC `Given-When-Then` và edge cases. |
+| **Gate 2 — Thiết kế UI/UX** | `UI/UX` | `<TICKET-ID>-design-spec.md` | Đủ 5 trạng thái UI (Empty/Loading/Success/Error/Disabled), responsive, WCAG 2.1 AA, tokens & mockup. |
+| **Gate 3 — Kiến trúc & Kế hoạch** | `TechLead` | `<TICKET-ID>-plan.md` & `ADR-XXXX.md` | Đã truy vết E2E, có Design It Twice + Trade-off Matrix, phân rã bite-sized tasks & closing checks. |
+| **Gate 4 — Triển khai & Kiểm chứng** | `Developer` | `<TICKET-ID>-handoff.md` | Tuân thủ Minimal File Footprint, TDD, review 5 chiều, build/typecheck/lint/test Exit 0. |
+| **Gate 5 — Đảm bảo Chất lượng** | `QC / QA` | `<TICKET-ID>-qa-report.md` | Phủ test matrix Happy/Unhappy Path, API/Security/RBAC audit & kiểm chứng hồi quy. |
+| **Gate 6 — Phát hành & Vận hành** | `DevOps / SRE` | `<TICKET-ID>-release-runbook.md` | Đủ thứ tự deploy, biến môi trường, kiểm tra health/metrics và kế hoạch rollback. |
+
+## Quy Tắc Cổng Cứng
+- **Không bỏ qua Gate 0** khi yêu cầu còn điểm mơ hồ; **không tự bịa spec** để nhảy thẳng sang viết code.
+- Khởi tạo khung 6 Gates cho bất kỳ mã ticket nào bằng CLI: `npx github:tungphamit/cnow-ai-kit spec init <TICKET-ID>` và kiểm tra tiến độ bằng `spec status <TICKET-ID>`.
