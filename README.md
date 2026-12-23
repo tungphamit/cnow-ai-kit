@@ -62,7 +62,7 @@ Khi chạy `init` (trên terminal), `scan` hoặc khi AI Agent mở phiên đầ
 | **`ba`**           | `<TICKET-ID>-prd.md`                       | Phỏng vấn ngược popup, Product Discovery (OST/Premise Challenge), Story Mapping (INVEST), Prioritization (RICE/WSJF), JTBD, Process Modeling AS-IS/TO-BE, PRD & AC `Given-When-Then` |
 | **`uiux`**         | `<TICKET-ID>-design-spec.md`               | Design Tokens, 5 trạng thái UI, Responsive Mobile-First, WCAG 2.1 AA, Web Quality                                                                                                      |
 | **`techlead`**     | `<TICKET-ID>-plan.md` & `ADR-XXXX.md`      | Truy vết E2E, Design It Twice, Trade-off Matrix, Review 5 chiều, Harness² `c1..c8`                                                                                                     |
-| **`developer`**    | `<TICKET-ID>-handoff.md`                   | Backend/Frontend/DB/S3/Payment patterns phổ quát, TDD, Playwright Webapp Testing, Debug 4 pha, Git Worktree                                                                            |
+| **`developer`**    | `<TICKET-ID>-handoff.md`                   | Brainstorm & Grill-Me làm rõ Jira/message BA-PM-PO (kèm bản nháp hỏi ngược BA/PM/PO), Backend/Frontend/DB/S3/Payment, TDD, Playwright Webapp Testing, Debug 4 pha, Git Worktree        |
 | **`qc`**           | `<TICKET-ID>-qa-report.md`                 | Test Matrix, Exploratory QA (`gstack`/Adversarial Evidence), Playwright E2E + `with_server.py` (`anthropics/skills`), OWASP Top 10 (2025) Security Audit, Bug Triage & Web Quality     |
 | **`devops`**       | `<TICKET-ID>-release-runbook.md`           | CI/CD Diagnosis, Incident Runbook, Release & Rollback Runbook                           |
 

@@ -1,5 +1,10 @@
 # Global AI Kit Changelog
 
+## 3.1.1 (2026-12-23)
+- Bổ sung **Chế độ Developer Requirement Intake (Jira / Message từ BA, PM, PO)** trực tiếp vào `grill-me`, `brainstorm`, 3 Developer Subagents (`backend-engineer`, `frontend-engineer`, `integration-specialist`), `spec-driven-development.md` và SDD Playbook:
+  - Tự khảo sát codebase trước (*Zero Fact Questions*) rồi soi 6 điểm mù nghiệp vụ hay thiếu trong ticket/tin nhắn.
+  - Tách rõ **2 đầu ra**: (1) Popup `ask_question`/`AskUserQuestion` chốt quyết định kỹ thuật (*Design It Twice*) với Developer và (2) Bản nháp câu hỏi nghiệp vụ gắn `[BLOCKING]`/`[NON-BLOCKING]` kèm phương án `(Đề xuất)` A/B để Developer copy-paste gửi thẳng lên Jira/Chat cho BA, PM, PO xác nhận trước khi lập plan & viết code.
+
 ## 3.1.0 (2026-12-23)
 - Bổ sung **10 Global Skills nổi tiếng từ cộng đồng GitHub (đối chiếu trực tiếp từ nguồn gốc & chuẩn hóa Tiếng Việt 100% Project-Agnostic)** nâng tổng số lên **57 Global Skills**:
   - **5 QC / QA Skills**: `webapp-testing` (`anthropics/skills` kèm script `scripts/with_server.py`), `qa-exploratory-testing` (`garrytan/gstack` `/qa` + `qualiow` + `petrkindlmann/qa-skills`), `playwright-e2e-automation` (`lackeyjb/playwright-skill` + `petrkindlmann/qa-skills`), `qa-bug-triage-report` (`petrkindlmann/qa-skills` + `gstack`), `qa-security-owasp-audit` (`petrkindlmann/qa-skills` + OWASP Top 10 2025).

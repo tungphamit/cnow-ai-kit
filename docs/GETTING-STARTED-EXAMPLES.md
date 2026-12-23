@@ -86,8 +86,11 @@ Sau khi người dùng bấm chọn trên popup, AI hoàn thiện `docs/specs/PR
 
 ---
 
-### Bước 4 — Developer: Worktree cô lập → TDD → Review 5 chiều → Finish Branch
-**Prompt mẫu:**
+### Bước 4 — Developer: Grill-Me/Brainstorm Yêu cầu Jira → Worktree cô lập → TDD → Review 5 chiều
+**Khi Developer nhận trực tiếp Ticket Jira hoặc tin nhắn ngắn từ BA/PM/PO (chưa có PRD/Plan chi tiết):**
+> *"Dùng skill `grill-me` và `brainstorm` phân tích nội dung Jira / tin nhắn từ PO dưới đây: [dán nội dung]. Kiểm tra code hiện tại trước, sau đó (1) mở popup chốt phương án kỹ thuật với tôi và (2) viết sẵn bản nháp câu hỏi nghiệp vụ (kèm phương án Đề xuất A/B) để tôi gửi lại trên Jira cho BA/PO xác nhận trước khi lập plan."*
+
+**Sau khi BA/PO xác nhận xong các câu `[BLOCKING]` và đã chốt Plan:**
 > *"Dùng skill `worktree` tạo nhánh làm việc cô lập `feat/PROJ-101-flash-sale-quota` từ nhánh mặc định trong `workspace-profile.md`. Sau đó đọc `PROJ-101-plan.md`, dùng `execute-plan` và `tdd` triển khai từng task, tự rà soát bằng `code-review`, chạy build/lint/test xác thực và điền `docs/specs/PROJ-101/PROJ-101-handoff.md`."*
 
 ---

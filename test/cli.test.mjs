@@ -254,8 +254,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.0', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.0', '02-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.1', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.1', '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
@@ -269,6 +269,20 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qa-debugger.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
+
+    // Kiểm tra Developer profile có sẵn grill-me/brainstorm & Gate 0 Jira/BA-PM-PO trong cả 3 Developer subagents
+    const devDir = path.join(tmpDir, 'dev-ws');
+    fs.mkdirSync(devDir, { recursive: true });
+    const rDev = runCli(['init', '--role', 'developer', '--clients', 'antigravity', '--dir', devDir], devDir);
+    assert.equal(rDev.status, 0, rDev.stderr || rDev.stdout);
+    const grillContent = fs.readFileSync(path.join(devDir, '.agents', 'skills', 'grill-me', 'SKILL.md'), 'utf8');
+    assert.match(grillContent, /Developer Intake/);
+    assert.match(grillContent, /\[BLOCKING\]/);
+    for (const agentFile of ['backend-engineer.md', 'frontend-engineer.md', 'integration-specialist.md']) {
+      const ag = fs.readFileSync(path.join(devDir, '.agents', 'agents', agentFile), 'utf8');
+      assert.match(ag, /grill-me/);
+      assert.match(ag, /BA, PM, PO/);
+    }
   });
 
   it('diff phát hiện file đã sửa tay, upgrade tự động backup và rollback khôi phục nguyên vẹn', () => {

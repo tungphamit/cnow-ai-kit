@@ -2,7 +2,7 @@
   "id": "developer",
   "name": "Software Engineer (Backend / Frontend / Fullstack)",
   "shortName": "Developer",
-  "description": "Triển khai Clean Code đa stack (Backend/Frontend/Database/S3/Payment), TDD, Debug 4 pha, Code Review 5 chiều & Git Worktree.",
+  "description": "Phỏng vấn ngược & brainstorm làm rõ ticket Jira/message BA-PM-PO (Gate 0), triển khai Clean Code đa stack (Backend/Frontend/Database/S3/Payment), TDD, Playwright, Debug 4 pha, Code Review 5 chiều & Git Worktree.",
   "handoffArtifact": "<TICKET-ID>-handoff.md",
   "rules": [
     "governance-ssot.md",

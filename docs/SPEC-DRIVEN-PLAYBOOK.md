@@ -71,10 +71,14 @@ flowchart LR
 - **Skills chính**: `codebase-design-review`, `workspace-onboarding`, `brainstorm`, `grill-me`, `write-plan`, `graphify`, `harness2`.
 - **Gate 3**: Rõ hợp đồng chia sẻ (API/DTO/Schema/Queue), đảm bảo *Zero Cross-Domain Write*, đã phân tích *Design It Twice* (2 phương án + Trade-off Matrix) và 4 kịch bản biên (Timeout/Retry, Concurrency/Lock, Consistency, Schema Compatibility).
 
-### Vị trí 4: Developer (Backend / Frontend / Fullstack) — Thực thi Kỷ luật Theo Spec
+### Vị trí 4: Developer (Backend / Frontend / Fullstack) — Làm rõ Yêu cầu & Thực thi Kỷ luật Theo Spec
 - **Cài đặt profile**: `npx github:tungphamit/cnow-ai-kit init --role developer --clients all --model hybrid --scan`
 - **Subagent phụ trách**: `backend-engineer`, `frontend-engineer`, `integration-specialist`, `code-reviewer`.
-- **Skills chính**: `worktree`, `execute-plan`, `tdd`, `systematic-debugging`, `verify`, `code-review`, `finish-branch`, `backend-api-engineering`, `frontend-web-engineering`, `database-indexing-optimization`.
+- **Skills chính**: `brainstorm`, `grill-me`, `grilling`, `write-plan`, `worktree`, `execute-plan`, `tdd`, `webapp-testing`, `playwright-e2e-automation`, `systematic-debugging`, `verify`, `code-review`, `finish-branch`, `backend-api-engineering`, `frontend-web-engineering`, `database-indexing-optimization`.
+- **Bước 0 bắt buộc của Developer (Khi nhận Jira Ticket hoặc Message trực tiếp từ BA / PM / PO)**:
+  1. Dán nội dung Jira / tin nhắn BA-PM-PO và gọi `grill-me` / `brainstorm` — AI tự khảo sát code trước (không hỏi những gì code đã trả lời).
+  2. AI tách rõ **2 đầu ra**: (a) mở popup `ask_question`/`AskUserQuestion` chốt phương án kỹ thuật (*Design It Twice*, phạm vi file, tương thích ngược) với Developer và (b) xuất sẵn **bản nháp câu hỏi nghiệp vụ** (đánh nhãn `[BLOCKING]`/`[NON-BLOCKING]` kèm phương án `(Đề xuất)` A/B) để Developer copy-paste gửi lên Jira/Chat cho BA, PM, PO chốt nhanh.
+  3. Cấm tự suy diễn viết code khi còn câu hỏi `[BLOCKING]` chưa chốt; sau khi chốt xong → lập plan (`write-plan`) rồi mới triển khai.
 - **Gate 4**: Chạy đúng lệnh `build` / `typecheck` / `lint` / `test` phát hiện trong `workspace-profile.md` (100% PASS), 0 vi phạm Anti-pattern, giữ *Minimal File Footprint*, xuất `<TICKET-ID>-handoff.md` đủ 5 mục.
 
 ### Vị trí 5: QC / QA Engineer — Kiểm chứng Theo Ma trận Rủi ro & Hợp đồng
