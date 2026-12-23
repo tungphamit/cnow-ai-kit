@@ -34,7 +34,9 @@ flowchart LR
     G6 -.->|"cnow-ai-kit contribute"| LIB["Harness² Experience Library\n(tungphamit/cnow-ai-kit)"]
 ```
 
-> **Nguyên tắc vàng của SDD**: **Không ai (kể cả AI Agent) được phép nhảy cóc qua Gate.** Nếu Spec đầu vào thiếu `AC-xx`, thiếu trạng thái UI, hoặc thiếu phân tích concurrency → trả ngược về bước trước để bổ sung vào Spec, **không tự đoán trong code**.
+> **Nguyên tắc vàng của SDD (Gate 0 → Gate 6)**:
+> - **Gate 0 (Bắt buộc Phỏng vấn Ngược — `grill-me` / `grilling`)**: Trước khi chốt bất kỳ thiết kế, Spec hay dòng code nào mà yêu cầu còn thiếu ngữ cảnh, **AI BẮT BUỘC dừng lại hỏi ngược người đưa ra yêu cầu** (ưu tiên trắc nghiệm kèm phương án `(Recommended)`) để chốt rõ phương án (*Design It Twice*) và kế hoạch triển khai đầy đủ. **Cấm tự suy diễn âm thầm.**
+> - **Không ai (kể cả AI Agent) được phép nhảy cóc qua Gate.** Nếu Spec đầu vào thiếu `AC-xx`, thiếu trạng thái UI, hoặc thiếu phân tích concurrency → trả ngược về bước trước để bổ sung vào Spec, **không tự đoán trong code**.
 
 ---
 

@@ -177,6 +177,7 @@ def check_experience_library(errors: list[str]) -> None:
         if not exp_files:
             _err(f"Domain '{domain}' chưa có bản ghi EXPERIENCE.md nào", errors)
             continue
+        index_text = index_md.read_text(encoding="utf-8", errors="replace")
         for exp in exp_files:
             content = exp.read_text(encoding="utf-8", errors="replace")
             missing_fields = [
@@ -185,10 +186,13 @@ def check_experience_library(errors: list[str]) -> None:
                 if field not in content
             ]
             harness_subdir = exp.parent / "harness"
+            entry_token = f"harnesses/{exp.parent.name}/"
             if missing_fields:
                 _err(f"{exp.relative_to(ROOT)} thiếu trường bắt buộc: {missing_fields}", errors)
             elif not harness_subdir.is_dir():
                 _err(f"{exp.relative_to(ROOT)} thiếu thư mục snapshot harness/", errors)
+            elif entry_token not in index_text:
+                _err(f"Domain '{domain}' có bài học mồ côi chưa đăng ký trong INDEX.md: {entry_token}", errors)
             else:
                 _pass(f"Domain '{domain}' ({exp.parent.name}): INDEX.md + EXPERIENCE.md + harness/ hợp lệ")
 

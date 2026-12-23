@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"/Users/tungpham/cnow-ai-kit/.agents/scripts/agy-hook-guard.py\" claude-pre-tool"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"/Users/tungpham/cnow-ai-kit/.agents/scripts/agy-hook-guard.py\" post-tool"
+          }
+        ]
+      }
+    ]
+  }
+}

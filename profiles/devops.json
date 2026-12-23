@@ -13,6 +13,8 @@
   ],
   "skills": [
     "using-superpowers",
+    "grill-me",
+    "grilling",
     "devops-ci-cd-gitlab",
     "devops-incident-runbook",
     "devops-release-readiness",
@@ -24,6 +26,7 @@
     "git-branch-squash",
     "squash-branch",
     "harness2",
+    "retro",
     "learn"
   ],
   "agents": [

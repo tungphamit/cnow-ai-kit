@@ -278,6 +278,17 @@ Chi tiết đầy đủ về 4 bộ tài khoản Sandbox MTF (`TESTMERCHANT`, `T
   - Trên trang `/checkout/confirm`, nhận diện callback hoàn tất/hủy cho cả `tcbReturn=1` và `cybersourceReturn=1` (Tránh Anti-pattern #81).
   - **Hợp Đồng Form & Bảng Admin CyberSource (`ecom-admin` $\leftrightarrow$ `ecom-finance`)**: Khi `gateway === 'CYBERSOURCE'` (`serviceType === 'CYBERSOURCE'`), cấu hình phải đồng bộ đầy đủ các trường chuẩn: `profileId`, `accessKey`, `secretKey` (nằm trong `CYBERSOURCE_SECRET_FIELDS`, mã hóa AES-256-GCM + che `[CONFIGURED]` + Safe Preserve khi `PUT`), `cyberIntegrationMode` (`HOSTED_CHECKOUT` / `REST_API`), `hostedCheckoutUrl`, `allowedCardNetworks`, `cyberBranchSplitEnabled`, `billingAddress`, và ép `methods = ['internationalPay']`.
 
+### 12.1. Phòng Thủ 3 Lớp Đa Pháp Nhân Cho QR/VA, Audit Log `/payment/link` & Broadcast Cache Invalidation
+- **Tầng 1 — Sinh QR theo pháp nhân đơn hàng + chi nhánh hợp lệ**:
+  - Luôn lấy `resolvedLegalEntityCode` theo đơn hàng (`order.legalEntityCode` $\rightarrow$ `orderBranch.legalEntityCode`). Nếu `staffBranch.legalEntityCode === resolvedLegalEntityCode` thì giữ `staffBranch.code`; nếu **lệch pháp nhân** (ví dụ nhân viên `HO` của `PICO` thao tác đơn `SC02` của `NK`), **bắt buộc dùng `order.branchCode`** sau khi xác nhận có `paymentDetail` hợp lệ (không dùng `staffBranch` để tránh rẽ dòng tiền đơn `NK` về `MSB PICO`, cũng không ghép `HO` với prefix `M386` gây lỗi TCB `"Tài khoản không đúng"`).
+- **Tầng 2 — Chốt chặn ngân hàng ở `VerifyVA` & `IPN` (MSB & mọi cổng)**:
+  - Cả `processVerifyVa()` và `processIpn()` bắt buộc tách `singleId`, tra cứu đơn hàng và đối chiếu **`order.legalEntityCode` khớp với pháp nhân của cổng** trước khi trả `responseCode: '0'` hoặc đẩy queue gạch nợ.
+  - Khi truy vấn `paymentDetail` theo `serviceId` (như `'PRC'`), bắt buộc lọc kèm `branchSegment` tách từ `vaNumber` để không map nhầm `HO` sang `NT`.
+- **Tầng 3 — Audit Log `/payment/link` & Broadcast Cache Invalidation**:
+  - API stateless tạo QR (`POST /admin/api/payment/link`, `POST /app/api/payment/link`) phải ghi `PaymentGatewayLog` / audit log có `userId` để truy vết dòng tiền.
+  - Consumer vô hiệu hóa cache RAM trên nhiều pod (như TCB ephemeral key invalidation) **bắt buộc dùng ephemeral auto-delete queue** theo từng pod thay vì dùng chung 1 durable queue cố định.
+  - Đối soát Payoo (`payoo-reconcile`) phải bỏ qua giao dịch chuyển khoản (`transfer tx`) và bảo toàn `partnerId`.
+
 ---
 
 ## 13. Checklist Kiểm Định Trước Khi Bàn Giao

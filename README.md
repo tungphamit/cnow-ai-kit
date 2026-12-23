@@ -1,6 +1,11 @@
-# cnow-ai-kit (v2.0)
+# cnow-ai-kit (v2.1)
 
 **Chuẩn AI Governance, Skills, Rules, Subagents, Harness² (`c1..c8` + Experience Library) & Kho Kiến Thức Sống** cho toàn bộ **6 vị trí IT tại Cnow** (`BA/PO`, `UI/UX`, `TechLead`, `Developer`, `QC/QA`, `DevOps/SRE`).
+
+> **Tài liệu đọc nhanh cho nhân sự mới:**
+> - **[Hướng dẫn sử dụng & Ví dụ minh họa thực chiến (`IO-5900` qua 6 vị trí)](./docs/GETTING-STARTED-EXAMPLES.md)**
+> - **[Playbook chuyển đổi từ Vibe Coding sang Spec-Driven Development (SDD)](./docs/SPEC-DRIVEN-PLAYBOOK.md)**
+> - **[Danh mục các bộ Skill GitHub nổi tiếng & Lý do lựa chọn](./docs/SKILL-CATALOG.md)**
 
 Chạy trực tiếp bằng `npx` từ GitHub (`git@github.com:tungphamit/cnow-ai-kit.git`) — **zero-dependency**, tối ưu riêng cho **Claude Code** (XML/concise + model mapping), **Gemini Antigravity** (Harness² `c1..c8` + `file:///`), **VS Code (Copilot)**, **Cursor** và **App Bundle** (Claude Projects / Gemini Gems).
 

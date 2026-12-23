@@ -5,7 +5,7 @@ description: "Cẩm nang toàn diện phát triển Admin Portal Angular trong e
 
 # Portal Admin Angular Toàn Diện (Angular 19 Admin Portal - Pico & Cnow)
 
-_Last updated: 2026-12-15 (v15 — Chống Trùng Cảnh Báo `HttpService`, Phân Giải Tên Mẫu SMS Theo `_id`, Animation-Gated Reveal & TV Stage Scaling)_
+_Last updated: 2026-12-21 (v16 — Flex Chống Tràn `nz-select`, Ảnh Sản Phẩm Đa Pháp Nhân `entityOverrides` & Polling Job Nền Tập Trung)_
 
 Cẩm nang này là nguồn hướng dẫn duy nhất cho việc phát triển, refactor và vận hành các tính năng trong cổng quản trị `ecom-admin`.
 
@@ -134,6 +134,11 @@ Khi nhận bất kỳ yêu cầu revamp hoặc sửa giao diện (UI/UX), trong 
 ### 2.8. Màn Hình Trình Chiếu TV (`lucky-wheel-stage`) & Animation-Gated Reveal
 - **Đồng bộ công bố kết quả theo hoạt ảnh**: Tuyệt đối không cập nhật badge kết quả tại chân vòng quay, popup chúc mừng hay bảng kết quả trực tiếp ngay khi API trả về trong lúc hoạt ảnh quay đang chạy (`spinning`); chỉ chốt dữ liệu hiển thị vào thời điểm hoạt ảnh kết thúc (`onSpinComplete`).
 - **Co giãn khung trình chiếu TV & Popup**: Dùng kích thước logic cố định (`1856×1091`) co giãn đồng tỉ lệ qua CSS `transform: scale(...)` kèm `renderScale` cho màn hình 4K, và giới hạn tỉ lệ popup theo chiều cao viewport (`~76% vh`) để không bị cắt nút trên TV/laptop.
+
+### 2.9. `<nz-select>` Nhãn Dài, Ảnh Sản Phẩm Đa Pháp Nhân & Polling Job Nền Tập Trung
+- **Chống `<nz-select>` đẩy tràn nút thao tác**: KHÔNG bọc `<nz-select>` nhãn dài bên trong `<nz-input-group nzSearch [nzAddOnAfter]>` (vốn dùng `display: table; table-layout: auto` dễ kéo phình vượt `max-width` và đè lên các nút kế bên). Dùng trực tiếp Flex container (`flex items-center`) với `<nz-select class="w-0 min-w-0 flex-1" [nzDropdownMatchSelectWidth]="false" [nzDropdownStyle]="readonlyDropdownStyle">` và nút gắn kèm `class="shrink-0 -ml-px rounded-l-none"` (tránh khai báo object literal `{ ... }` trực tiếp trong template gây re-render CDK overlay).
+- **Auto-fill ảnh sản phẩm catalog đa pháp nhân**: Khi tìm sản phẩm theo SKU trên form, luôn truyền `fields` gồm `thumbnail,images,entityOverrides`; ưu tiên lấy ảnh theo thứ tự `entityOverrides` khớp `legalEntityCode` $\rightarrow$ `product.thumbnail` / `images[0]` $\rightarrow$ override đầu tiên có ảnh, chuẩn hóa URL qua `environment.uploadUrl`.
+- **Chọn đủ 3 cấp `product-cat-bus` & Polling tập trung**: Tải cây ngành hàng kinh doanh bằng `productCatBusService.filter({})` (không truyền `type` cố định để chọn được cả `catBus`/`subCatBus`/`segmentSubCatBus`). Với tác vụ chạy nền (như Quét cấp bù), đặt **1 vòng polling duy nhất** ở component cha (`DetailComponent`), hiển thị banner cảnh báo toàn trang và truyền trạng thái khóa xuống các tab con (tránh trùng polling và khóa đồng bộ thao tác sửa/quay thưởng).
 
 ---
 

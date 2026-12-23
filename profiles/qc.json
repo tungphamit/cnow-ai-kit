@@ -14,6 +14,8 @@
   ],
   "skills": [
     "using-superpowers",
+    "grill-me",
+    "grilling",
     "qc-test-plan-matrix",
     "qc-regression-checklist",
     "qc-api-contract-audit",
@@ -27,6 +29,7 @@
     "storefront-uiux-a11y",
     "storefront-visual-cwv",
     "planning-with-files",
+    "retro",
     "learn"
   ],
   "agents": [

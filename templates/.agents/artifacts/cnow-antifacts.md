@@ -1,5 +1,5 @@
-# Cnow Antifacts (95 Anti-Patterns & Failure Traps)
-_Last updated: 2026-12-15 (v44 — Bổ Sung #94–#95: VietGuys SMS/Admin Alert/Delivery-Log SMS & Bẫy Sự Kiện Đơn Hàng + Cờ One-Shot Cron Nhắc)_
+# Cnow Antifacts (96 Anti-Patterns & Failure Traps)
+_Last updated: 2026-12-21 (v45 — Bổ Sung #96: Sync HTTP Backfill N+1 Gây 504, Khóa Đổi Phạm Vi Khi Đã Có Mã/Đang Quét, `product-cat-bus` & `nz-input-group` Đẩy Tràn `nz-select`)_
 
 "Antifact" là các pattern tạo ra mã nguồn dễ vỡ, thiếu an toàn, hoặc gây sập hệ thống khi chạy tải cao.
 Hãy đối chiếu danh sách này trước khi triển khai để tránh các bẫy lỗi đã biết.
@@ -1088,3 +1088,32 @@ Hãy đối chiếu danh sách này trước khi triển khai để tránh các 
   1. Luôn `await` cập nhật MongoDB xong mới `sendToTopic`; rà soát đủ mọi điểm đổi trạng thái liên quan và chỉ dùng topic không gây tác dụng phụ chéo domain (`Returned`, `Undo`, `UpdatedOrderInfo`).
   2. Ưu tiên `totalRevenue` cho `PARTIAL_RETURNED`/`PARTIAL_COMPLETED`, chỉ kích hoạt mã tại `OrderStatus.COMPLETED`, bọc `evaluateOrderById` bằng Redis lock theo `orderId` (`finally` release) và nạp cả `programId` của các mã `PENDING`/`ACTIVE` hiện có.
   3. Bỏ cổng chặn cứng `remindedAt: { $exists: false }`; kiểm tra kênh/template trước khi lấy Redis lock theo `programId`; tăng `remindRevision` (giữ `remindedDrawAt`) khi sửa lịch quay/thời gian nhắc và dedup nguyên tử trên `ticket.sentTriggers` theo khóa phiên bản lịch (`remindKey` / `rescheduleKey`) kèm guard `$nin` cho chương trình legacy.
+
+## 96. Sync HTTP Backfill N+1 Gây 504, Bỏ Quên Khóa Đổi Phạm Vi Khi Đã Có Mã / Đang Quét, Nhầm `product-cat` Thay `product-cat-bus`, Và `nz-input-group` Đẩy Tràn `<nz-select>` (`ecom-marketing`, `ecom-admin`)
+- **Anti-pattern**:
+  1. *Chạy quét cấp bù hàng chục nghìn đơn đồng bộ trong 1 HTTP `POST`, gọi N+1 `findOne` từng đơn và `.sort({ _id: 1 })` trên tập lọc `createdAt`*: Gây 504 Gateway Timeout (>60s), nghẽn DB và hết hạn Redis lock giữa chừng; không chặn sửa điều kiện sản phẩm/quay thưởng khi đang quét hoặc sau khi đã phát sinh mã dự thưởng.
+  2. *Dùng `ProductCatRepository` / `<cat-filter>` cho ngành hàng kinh doanh hoặc chỉ đối chiếu `_id` thay vì `mappingCode` 3 cấp `catBus`/`subCatBus`/`segmentSubCatBus`*: Chọn sai cây danh mục và không khớp được sản phẩm trên đơn hàng.
+  3. *Bọc `<nz-select>` nhãn dài trong `<nz-input-group nzSearch [nzAddOnAfter]>`*: `display: table` tự kéo giãn đẩy tràn và đè lên các nút thao tác kế bên.
+  4. *Gọi `Promise.allSettled` trên microservice có `tsconfig` target < ES2020*: Pass trên Jest/Node 24 nhưng fail `TS2550` khi `nest build`.
+- **Phòng ngừa**:
+  1. Tách `POST .../backfill` chạy nền trả `{ status: 'running' }` + `GET .../backfill/status` (tự phát hiện mất lock); diệt N+1 bằng 1 query `$in`/batch 500 + keyset `(createdAt, _id)` + heartbeat TTL Redis lock; chặn sửa/quay thưởng khi đang quét (`409 Conflict`) và chặn đổi sản phẩm áp dụng khi đã phát sinh mã (`400 Bad Request` + khóa UI).
+  2. Dùng `ProductCatBusRepository` / `productCatBusService.filter({})` lấy đủ 3 cấp, mở rộng `mappingCode` vào `productCatApplyIds` và đối chiếu case-insensitive trên `catBus`/`subCatBus`/`segmentSubCatBus`.
+  3. Dùng Flex `w-0 min-w-0 flex-1` + `shrink-0` thay `<nz-input-group>` cho `<nz-select>` + nút; dùng `Promise.all` bọc `.then(fulfilled, rejected)` trên repo target < ES2020.
+
+## 97. Sinh QR Chéo Pháp Nhân (`NK` $\rightarrow$ `MSB PICO`), Thiếu Chốt Chặn `VerifyVA`/`IPN`, Thiếu Audit Log `/payment/link` & Dùng Chung Durable Queue Cho Broadcast Invalidation (`core`, `ecom-finance`, `ecom-ecommerce`)
+- **Anti-pattern**:
+  1. *Sinh QR theo `staffBranch.legalEntityCode` + `staffBranch.code` cho mọi đơn hàng (hoặc ép `staffBranch.code` đi cùng `order.legalEntityCode` khác pháp nhân)*: Khi nhân viên chi nhánh `HO` (`PICO`) thao tác đơn `NK`, hệ thống sinh VA `MSB PICO` và gạch nợ chéo pháp nhân, hoặc bị TCB từ chối `"Tài khoản không đúng"` do `HO` không đăng ký trên TCB `NK`.
+  2. *`MsbPaymentService.processVerifyVa` trả mặc định `responseCode: '0'` không kiểm tra đơn hàng, `processIpn` không đối chiếu `order.legalEntityCode` với pháp nhân cổng, và truy vấn `paymentDetail` không lọc `branchSegment`*: Mở cửa cho dòng tiền đơn `NK` chảy vào tài khoản `MSB PICO` và map nhầm `HO` $\rightarrow$ `NT`.
+  3. *API `POST /payment/link` hoàn toàn stateless không ghi log `userId`, hoặc dùng chung 1 durable queue cố định cho broadcast vô hiệu hóa cache RAM giữa các pod*: Mất dấu truy vết khi xảy ra sự cố tài chính, hoặc chỉ 1 pod nhận được message invalidation còn các pod khác giữ key cũ.
+- **Phòng ngừa**:
+  1. Luôn xác định pháp nhân theo đơn hàng (`order.legalEntityCode`); chỉ dùng `staffBranch.code` khi cùng pháp nhân, ngược lại chuyển sang `order.branchCode` đã xác minh `paymentDetail` hợp lệ.
+  2. `processVerifyVa` và `processIpn` bắt buộc tách `singleId`, kiểm tra `order.legalEntityCode` khớp pháp nhân cổng và lọc `paymentDetail` theo `branchSegment`.
+  3. Ghi `PaymentGatewayLog`/audit log cho `/payment/link`, dùng **ephemeral auto-delete queue** cho broadcast invalidation giữa các pod, và đặt route tĩnh (như `stream-export`) trước route `:id` trong NestJS Controller.
+
+## 98. `.forEach(async ...)` Nuốt Lỗi Consumer + Âm Bộ Đếm Flash Sale, Và `Set-Cookie` Trong `middleware.ts` Phá CDN Cache + Popup Cướp LCP/CLS (`ecom-marketing`, `nk-*-web`, `ecom-*-web`)
+- **Anti-pattern**:
+  1. *Dùng `.forEach(async ...)` trong RabbitMQ consumer (`order-created` / `order-canceled`), trừ bộ đếm không atomic, nhầm `=` thay `===` khi đối chiếu `branchCode`, hoặc trừ đơn hủy hôm qua vào `soldQuantity` ngày hôm nay*: Consumer bỏ qua `await` và nuốt lỗi; bộ đếm `soldQuantity` âm (`-1`); copy đè số bán giữa các chi nhánh.
+  2. *`middleware.ts` tự gắn `Set-Cookie: sale-region` cho khách vãng lai, preload ảnh popup `fetchpriority="high"`, mở `<Dialog>` scroll-lock ngay khi load, hoặc truyền `width='0' height='0'` trên `ModuleBanner`*: CDN `BYPASS` 100% HTML cache, ảnh popup cướp Mobile LCP (`>6s`), Desktop CLS bùng nổ (`>0.8`), và `__NEXT_DATA__` phình quá `150 KB`.
+- **Phòng ngừa**:
+  1. Dùng `for ... of` + `await` trong consumer; trừ bộ đếm bằng MongoDB Pipeline Update `$max: [0, { $subtract: [...] }]` kèm guard `order.createdAt < startOfTodayVN` cho rule `EACH_DAY_*`, và cộng bằng `$inc` + `arrayFilters`.
+  2. Không `Set-Cookie` cho khách vãng lai trong `middleware.ts` (trả `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`, tách `private, no-store` khi có `token`); gỡ preload ảnh popup, thêm `scrollbar-gutter: stable`, truyền `priority` + kích thước thực cho banner đầu trang và strip props thừa khỏi `__NEXT_DATA__`.

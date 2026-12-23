@@ -1,30 +1,65 @@
 ---
 name: using-superpowers
-description: "Dùng khi bắt đầu mọi hội thoại — thiết lập quy tắc nạp skill trước mọi hành động/câu hỏi, tuân thủ ưu tiên User Instructions (AGENTS.md/CLAUDE.md/GEMINI.md) trên Claude Code và Gemini Antigravity."
-upstream_source: "obra/superpowers@v7.1.0 (522986d)"
-version: "7.1.0-cnow"
+description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
 ---
 
-# Using Superpowers (Cnow Edition — v7.1.0)
+<SUBAGENT-STOP>
+If you were dispatched as a subagent to execute a specific task, ignore this skill.
+</SUBAGENT-STOP>
 
-_Last updated: 2026-12-21 (v7.1.0-cnow — Adapted from obra/superpowers@v7.1.0)_
+<EXTREMELY-IMPORTANT>
+If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
 
-> **SUBAGENT-STOP**: Nếu bạn đang chạy với vai trò subagent được giao một tác vụ cụ thể, bỏ qua skill này và tập trung hoàn thành tác vụ được giao.
+IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
 
-## 1. Quy tắc Cốt lõi
-- **Nạp skill liên quan TRƯỚC mọi hành động hoặc câu hỏi làm rõ**: Nếu có ít nhất 1% khả năng một skill trong `.agents/skills/` (hoặc `.claude/skills/`) áp dụng cho tác vụ hiện tại, bắt buộc đọc `SKILL.md` đó trước.
-- **Thứ tự ưu tiên skill**:
-  1. **Process Skills trước** (`brainstorming`, `systematic-debugging`, `tdd`, `worktree`) — định hình phương pháp.
-  2. **Domain / Implementation Skills sau** (`nestjs-microservice-delivery`, `angular-admin-portal`, `nextjs-web-application`, `payment-gateway-finance`, `ba-prd-spec`, `qc-test-plan-matrix`, ...).
-- **Trước khi vào Plan Mode**: Nếu chưa brainstorm, bắt buộc chạy `brainstorming` trước.
+This is not negotiable. You cannot rationalize your way out of this.
+</EXTREMELY-IMPORTANT>
 
-## 2. Thứ tự Ưu tiên & Thích ứng Nền tảng (v7.1.0)
-- **User Instructions luôn cao nhất**: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/rules/cnow-*` và yêu cầu trực tiếp của người dùng luôn ưu tiên hơn mặc định của skill.
-- **Tương thích song song**:
-  - **Claude Code**: Đọc skill từ `.claude/skills/<name>/SKILL.md`, giữ `SKILL.md < 20,000 bytes` để không bị cắt sau compaction.
-  - **Gemini Antigravity**: Đọc skill từ `.agents/skills/<name>/SKILL.md`, tuân thủ ngân sách Always-On Harness² ($\le 24,000$ chars).
+## The Rule
 
-## 3. Dấu hiệu Tự biện hộ (Red Flags — DỪNG NGAY)
-- *"Đây chỉ là câu hỏi nhỏ / sửa nhanh 1 dòng"* → Vẫn kiểm tra skill phù hợp trước.
-- *"Để tôi đọc code trước đã rồi mới xem skill"* → Skill chỉ dẫn **cách** đọc code và truy vết đúng.
-- *"Tôi nhớ nội dung skill này rồi"* → Skill luôn được nâng cấp theo Experience Library; phải đọc bản hiện tại.
+**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+
+**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+
+Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+
+## Skill Priority
+
+When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
+
+- "Let's build X" → superpowers:brainstorming first, then implementation skills.
+- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+
+## Red Flags
+
+These thoughts mean STOP—you're rationalizing:
+
+| Thought | Reality |
+|---------|---------|
+| "This is just a simple question" | Questions are tasks. Check for skills. |
+| "I need more context first" | Skill check comes BEFORE clarifying questions. |
+| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
+| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
+| "Let me gather information first" | Skills tell you HOW to gather information. |
+| "This doesn't need a formal skill" | If a skill exists, use it. |
+| "I remember this skill" | Skills evolve. Read current version. |
+| "This doesn't count as a task" | Action = task. Check for skills. |
+| "The skill is overkill" | Simple things become complex. Use it. |
+| "I'll just do this one thing first" | Check BEFORE doing anything. |
+| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
+| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+
+## Platform Adaptation
+
+If your harness appears here, read its reference file for special instructions:
+
+- Claude Code: `references/claude-code-tools.md`
+- Codex: `references/codex-tools.md`
+- Pi: `references/pi-tools.md`
+- Antigravity: `references/antigravity-tools.md`
+- Hermes Agent: `references/hermes-tools.md`
+- Muse: `references/muse-tools.md`
+
+## User Instructions
+
+User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.

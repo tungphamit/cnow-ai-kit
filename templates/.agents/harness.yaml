@@ -3,7 +3,8 @@
 # Reference: https://github.com/google-research/harness2 (arXiv:2610.14224)
 # ==============================================================================
 name: cnow_multi_brand_harness
-version: "2.1.0"
+version: "2.2.0"
+upstream_commit: "6868817"
 workspace_root: {{WORKSPACE_ROOT}}
 engine_root: {{WORKSPACE_ROOT}}/harness2
 
@@ -15,7 +16,7 @@ components:
   tool_guidance: .agents/AGENTS.md                              # c4 — Bảng ánh xạ công cụ & Mô hình thực thi đơn luồng
   sub_agents_dir: .agents/agents/                               # c5 — 7 Subagents chuyên biệt chạy trong ngữ cảnh cô lập
   guardrails: .agents/rules/code-review.md                      # c6a — Cổng kiểm soát 5 chiều bắt buộc trước khi bàn giao
-  skills_dir: .agents/skills/                                   # c6b — 37 Master Skills tự chứa nạp theo điều kiện (On-Demand)
+  skills_dir: .agents/skills/                                   # c6b — 40 Skills tự chứa nạp theo điều kiện (On-Demand, gồm superpowers v7.1.0 & mattpocock v1.3.2)
   scripts_dir: .agents/scripts/                                 # c7 — Các script kiểm toán tất định (Deterministic Helpers)
   hooks_file: .agents/hooks/hooks.json                          # c8 — Lifecycle Hooks can thiệp trực tiếp trong Tool Loop
 

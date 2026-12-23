@@ -1,0 +1,2 @@
+- Always preserve exact output format key=value pairs.
+- When verifying Cnow domain transactions, load the `cnow-domain-guard` skill.

@@ -5,7 +5,7 @@ Each entry is an earlier task in THIS domain whose harness was chosen, stored wi
 ## `harnesses/tcb-reconcile-1/`
 - harness: `harnesses/tcb-reconcile-1/harness/` — 1 skills, 1 scripts; 304 always-on chars
 - why:     `harnesses/tcb-reconcile-1/EXPERIENCE.md`
-- cue:     Khi đối soát giao dịch cổng thanh toán Techcombank Ecom PGW v1.2.5 có cả giao dịch PAYMENT, REFUND, lệch số tiền hoặc gọi API Báo cáo Đối soát V2 qua môi trường UAT tách Host (`api-uat.onemount.dev` cho Payment vs `api-payment-uat.vinid.dev/ecom-gateway/partners/payment/v2/transaction/reconciliation-report` cho Đối soát) và đứng sau Cloudflare Worker (`Error 1101`)
+- cue:     Khi đối soát giao dịch cổng thanh toán Techcombank Ecom PGW v1.2.5 có cả giao dịch PAYMENT, REFUND và lệch số tiền
 
 ## `harnesses/multi-gateway-security-1/`
 - harness: `harnesses/multi-gateway-security-1/` — 2 skills, 30 Jest suites (`217/217` unit + architecture invariant tests)
@@ -62,3 +62,12 @@ Each entry is an earlier task in THIS domain whose harness was chosen, stored wi
 - why:     `harnesses/pgw-partner-attribution-guards-1/EXPERIENCE.md`
 - cue:     Khi gắn Nhà cung cấp tài chính (`partnerId`, `isFinancialPartner = true` không lọc `legalEntityCodes`) cho cấu hình PGW (`OnePay`, `Payoo`, `TCB Ecom`, `CyberSource`, `VA`, `MSB`) và bảng/chi tiết giao dịch trên `core`, `ecom-iam`, `ecom-finance`, `ecom-ecommerce`, `ecom-admin`, cần bảo toàn `providerId` PGW khi sửa giao dịch chưa `SUCCESS` (`preservePgwProviderId`), chặn `CastError` 500 bằng `isObjectIdOrHexString`, parse boolean query `@Transform` hoặc chạy AOT `build:uat` bắt `TS2393`
 
+## `harnesses/cross-entity-qr-va-guard-and-ephemeral-queue-1/`
+- harness: `harnesses/cross-entity-qr-va-guard-and-ephemeral-queue-1/harness/` — 1 updated skill (`payment-gateway-finance` Mục `12.1`), anti-pattern `#97`; `0` always-on chars added
+- why:     `harnesses/cross-entity-qr-va-guard-and-ephemeral-queue-1/EXPERIENCE.md`
+- cue:     Khi xử lý sinh QR Virtual Account (`POST /payment/link`, `OrderInfoService`), chốt chặn `VerifyVA`/`IPN` đa pháp nhân (`NK` vs `MSB PICO`), audit log `/payment/link`, broadcast cache invalidation đa pod qua RabbitMQ (`ephemeral auto-delete queue`), đối soát Payoo hoặc sắp xếp route tĩnh trước `:id` trong `ecom-finance`
+
+## `harnesses/cross-entity-qr-va-1/`
+- harness: `harnesses/cross-entity-qr-va-1/harness/` — 1 skills, 1 scripts; 365 always-on chars
+- why:     `harnesses/cross-entity-qr-va-1/EXPERIENCE.md`
+- cue:     Khi sinh QR Virtual Account (`POST /payment/link`) hoặc xử lý `VerifyVA`/`IPN` giữa hai pháp nhân `NK` và `PICO` có nhân viên thao tác chéo chi nhánh

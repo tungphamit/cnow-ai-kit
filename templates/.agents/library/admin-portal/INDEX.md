@@ -51,3 +51,13 @@ Each entry is an earlier task in THIS domain whose harness was chosen, stored wi
 - harness: `harnesses/lucky-wheel-sms-and-reminder-lifecycle-1/harness/` — 2 skills, 1 guardrails; 0 always-on chars added
 - why:     `harnesses/lucky-wheel-sms-and-reminder-lifecycle-1/EXPERIENCE.md`
 - cue:     Khi tích hợp gửi SMS VietGuys (`type=0`/`'auto'`), xây dựng màn hình `delivery-log` / form gọi `HttpService` / màn hình TV stage trên `ecom-admin`, đồng bộ sự kiện trạng thái đơn hàng `ecom-ecommerce` -> `ecom-marketing` (kích hoạt/thu hồi mã), hoặc thiết kế cronjob nhắc lịch định kỳ có thể thay đổi giờ quay/thời gian nhắc
+
+## `harnesses/lucky-wheel-catbus-async-backfill-guards-1/`
+- harness: `harnesses/lucky-wheel-catbus-async-backfill-guards-1/harness/` — 2 skills, 1 guardrails; 0 always-on chars added
+- why:     `harnesses/lucky-wheel-catbus-async-backfill-guards-1/EXPERIENCE.md`
+- cue:     Khi cấu hình phạm vi ngành hàng kinh doanh (`product-cat-bus`), xử lý tác vụ quét cấp bù dữ liệu lớn chống 504 Gateway Timeout, khóa chỉnh sửa/quay thưởng theo vòng đời dữ liệu trên `ecom-marketing` + `ecom-admin`, hoặc xử lý `<nz-select>` nhãn dài / auto-fill ảnh catalog đa pháp nhân
+
+## `harnesses/lucky-wheel-guard-1/`
+- harness: `harnesses/lucky-wheel-guard-1/harness/` — 1 skills, 1 scripts; 365 always-on chars
+- why:     `harnesses/lucky-wheel-guard-1/EXPERIENCE.md`
+- cue:     Khi bảo vệ vòng đời chương trình Vòng quay may mắn trên `ecom-marketing` + `ecom-admin` (`IO-5905` backfill lock & `IO-5818` draw lock)

@@ -5,7 +5,7 @@ description: "Cẩm nang toàn diện phát triển 11 backend microservices Nes
 
 # Phát Triển Backend Microservices NestJS Toàn Diện (NestJS 9 & Mongoose 7 - Cnow)
 
-_Last updated: 2026-12-15 (v10 — Chuẩn Hóa VietGuys SMS `type=0`/`'auto'`, Phát Sự Kiện Đơn Hàng An Toàn & Dedup Cron Nhắc Theo Phiên Bản Lịch)_
+_Last updated: 2026-12-21 (v11 — Chuẩn Hóa `product-cat-bus` 3 Cấp, Async Backfill Chống 504, Guard Khóa Phạm Vi & Tương Thích TS/Jest)_
 
 Cẩm nang này là nguồn sự thật kỹ thuật toàn diện cho việc thiết kế, xây dựng và tối ưu hóa 11 dịch vụ microservices backend trong hệ sinh thái Cnow (`ecom-auth`, `ecom-iam`, `ecom-catalog`, `ecom-ecommerce`, `ecom-finance`, `ecom-inventory`, `ecom-invoice`, `ecom-market`, `ecom-marketing`, `ecom-statistic`, `ecom-worker`).
 
@@ -155,3 +155,30 @@ async execute(payload: OrderJobPayload): Promise<void> {
 - **Cron Nhắc Định Kỳ Không Dùng Cờ One-Shot Cấp Chương Trình**:
   - **Cấm** dùng `remindedAt: { $exists: false }` làm điều kiện chặn vĩnh viễn ở cấp chương trình.
   - Kiểm tra đủ cấu hình kênh/template trước khi acquire Redis lock `lock:lucky-wheel:remind:${programId}`; tăng `remindRevision` (xóa `remindedAt`, giữ `remindedDrawAt`) khi Admin thay đổi `drawAt` / `remindBeforeHours` / `params.drawDate`; chống gửi trùng bằng khóa nguyên tử trên từng mã `sentTriggers` theo phiên bản lịch (`onRemindBeforeDraw:r<rev>:<drawAt>:<hours>` và `onRemindBeforeDraw:reschedule:r<rev>:<drawAt>`) kèm guard tương thích ngược `$nin` cho chương trình legacy chưa đổi lịch.
+
+## 9. Quy Chuẩn `product-cat-bus`, Async Backfill Chống 504 & Guard Khóa Phạm Vi
+
+- **Đối chiếu ngành hàng kinh doanh (`product-cat-bus`)**: `ProductModel` và `OrderProductModel` lưu `mappingCode` ở 3 trường `catBus` / `subCatBus` / `segmentSubCatBus` (không lưu `productCatBus._id`). Khi lưu phạm vi theo ngành hàng, mở rộng con cháu trên `ProductCatBusRepository` bằng `$or: [{ _id: { $in } }, { parentIds: { $in } }]` (`.select('_id mappingCode').lean()`) để lưu danh sách `mappingCode` vào trường apply và đối chiếu case-insensitive trên cả 3 cấp (giữ fallback `catId` cho chương trình cũ).
+- **Async Backfill chống 504 Gateway Timeout**:
+  - Không chạy vòng lặp quét hàng chục nghìn chứng từ đồng bộ trong 1 HTTP `POST`. Endpoint `POST .../backfill` chỉ validate + acquire Redis lock (`SET NX PX`, TTL 3 phút) rồi chạy nền bất đồng bộ trả `{ status: 'running', jobId }` ngay (<100ms), lưu tiến độ vào Redis (`setJSON`, TTL 30 phút) và cung cấp `GET .../backfill/status` tự phát hiện job treo khi khóa Redis biến mất (pod restart).
+  - Trong vòng lặp batch (500 bản ghi): dùng keyset cursor `(createdAt, _id)` với `.sort({ createdAt: 1, _id: 1 })`, pre-load dữ liệu hiện hữu bằng **1 query `$in`** thay vì N+1 `findOne`, xử lý chunk 15 bản ghi theo cơ chế settled độc lập và **gia hạn TTL khóa Redis sau mỗi batch** (luôn `del(lockKey)` trong `finally`).
+- **Guard 2 lớp (Đang quét & Đã phát sinh mã)**:
+  - Khi còn khóa `lock:lucky-wheel:backfill:${programId}`: chặn mọi API sửa cấu hình/sản phẩm và chặn quay thưởng bằng `ConflictException`, đồng thời trả cờ `isBackfilling` ở API khởi tạo stage.
+  - Khi chương trình đã phát sinh mã (`ticketSeq > 0 || isPrefixLocked || tồn tại ticket`): chặn mọi API đổi phạm vi/danh sách sản phẩm áp dụng bằng `BadRequestException`, nhưng vẫn cho phép `updateProgram` lưu các thay đổi thông tin chung/giao diện khi phạm vi sản phẩm không đổi.
+- **Tương thích `tsconfig` < ES2020 & `ts-jest` `isolatedModules`**:
+  - Trên service chưa bật `lib: es2020` (như `ecom-marketing`), thay `Promise.allSettled(...)` bằng `Promise.all(items.map(p => p.then(value => ({ status: 'fulfilled' as const, value }), reason => ({ status: 'rejected' as const, reason }))))` để tránh `TS2550`.
+  - Khi chạy `ts-jest` với `isolatedModules: true` trên service inject `ProductCatBusRepository`, mock repository này trong spec để tránh lỗi metadata enum chéo file của `OdooCateMappingModel.productType` (vẫn xác thực runtime bằng `nest build` + strict `tsc`).
+
+## 10. Consumer An Toàn, Atomic Counter Update, TOCTOU Lock, Route Ordering & DI Wiring
+
+- **Cấm `.forEach(async ...)` trong RabbitMQ Consumer (`IO-5062`)**:
+  - Tuyệt đối không dùng `.forEach(async ...)` trong `execute()` của consumer (`order-created-consumer`, `order-canceled-consumer`), vì vòng lặp bỏ qua `await` và làm `try/catch` không bắt được lỗi. Bắt buộc dùng `for ... of` kèm `await`.
+- **Chặn âm bộ đếm bằng MongoDB Pipeline Update & `arrayFilters` (`IO-5062`)**:
+  - Khi trừ bộ đếm (`soldQuantity`, `realSoldQuantity`, `histories[].soldQuantity`), dùng **MongoDB Aggregation Pipeline Update** (`[{ $set: { ... $max: [0, { $subtract: [{ $ifNull: [...] }, qty] }] } }]`); khi cộng theo chi nhánh, dùng `$inc` kèm `arrayFilters` thay vì đọc-rồi-ghi-đè nguyên mảng.
+  - Với rule theo ngày (`EACH_DAY_*`), nếu `order.createdAt < startOfTodayVN` thì không trừ vào `soldQuantity` ngày mới; khi Admin cập nhật, ưu tiên đọc `histories` từ DB và kiểm tra `===` (tránh lỗi gán `=` copy đè sang mọi chi nhánh).
+- **Khóa vòng đời chống TOCTOU (`IO-5818` Draw Lock)**:
+  - Với trạng thái khóa không thể đảo ngược (như chương trình đã phát sinh lượt quay), kết hợp **Early Guard** + **Atomic Filter** trong `findOneAndUpdate({ _id, ...UNLOCKED_FILTER }, ...)` để chặn race condition giữa 2 request đồng thời.
+- **Thứ tự Route trong Controller & DI / Query `ObjectId`**:
+  - Trong NestJS Controller, luôn đặt các route tĩnh (`stream-export`, `statistic`, `export`) **trước** route động `:id` để tránh `:id` nuốt request.
+  - Import `*ModelModule` tường minh vào feature module thay vì để `@Optional()` repository âm thầm thành `undefined`; bọc `MongoHelper.toObjectId(id)` khi filter trường `SchemaTypes.ObjectId` lồng nhau (`'voucherConfig.couponId'`).
+  - Khi mở rộng schema 1 giá trị sang mảng (`termsLinks[]`), mirror ngược về trường cũ (`termsLabel`/`termsUrl`) để tương thích 100% với client cũ; khi merge sản phẩm/danh mục, ưu tiên `primary slug postfix` trước `merged postfixes`.

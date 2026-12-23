@@ -120,6 +120,16 @@ _Last updated: 2026-12-11 (v13 — Tích Hợp Chrome DevTools MCP & Modern Web 
     - **Tra cứu Modern Web Platform trước khi code UI/CSS/DOM/CWV/a11y**: Chạy `npx -y modern-web-guidance@latest search "<2-5 word English query>"` → `retrieve "<id>"` để ưu tiên HTML/CSS/JS nguyên bản và fallback chuẩn (tránh pattern lỗi thời hoặc cài thư viện ngoài không cần thiết). Chỉ chạy `npx -y modern-web-guidance@latest legacy-scan <path> --json` khi có yêu cầu rà soát hiện đại hóa toàn diện.
     - **Kiểm chứng & Audit thực địa qua `chrome-devtools-mcp`**: Cấu hình chuẩn tại `~/.gemini/config/mcp_config.json` đã bật `--autoConnect` (kết nối Chrome đang mở sẵn qua `chrome://inspect/#remote-debugging`, giữ nguyên session đăng nhập), `--categoryNetworkMocks` (`mock_network` mô phỏng lỗi biên/timeout API), `--categoryExtensions`, `--workspace={{WORKSPACE_ROOT}}` (xuất trace/screenshot/snapshot trực tiếp vào workspace) và `--no-usage-statistics`. Dùng kết hợp `performance_start_trace`/`performance_stop_trace`, `lighthouse_audit`, `list_network_requests`, `take_snapshot` để xác thực LCP/CLS/INP và hành vi SPA thực tế.
 
+15. **Tối Ưu Hiệu Năng Next.js 13 Storefront & An Toàn CDN Cache (`nk-*-web`, `ecom-*-web` — `IO-5768`)**:
+    - **`middleware.ts` & Cache-Control theo trạng thái đăng nhập**:
+      - Tuyệt đối không gắn `Set-Cookie: sale-region` trên response SSR cho khách vãng lai (làm CDN `x-nxg` tự động `BYPASS` 100% HTML cache); chuyển việc lưu cookie mặc định sang client-side sau hydration.
+      - Trang public cho khách vãng lai trả `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` (kèm header vùng bán `x-nk-sale-region` nếu cần); mọi request có cookie `token` hoặc route nhạy cảm (`/checkout/*`, `/account/*`, `/orders/*`, `/login`, `/api/*`) bắt buộc trả `Cache-Control: private, no-cache, no-store, must-revalidate`.
+    - **Chống cướp LCP & CLS từ Popup, Banner và Script**:
+      - Không preload ảnh popup (`fetchpriority="high"`) trong `_document.tsx`; trì hoãn mở `ModalChooseLocation` sau idle/tương tác đầu tiên và thêm `scrollbar-gutter: stable` để `<Dialog>` scroll-lock không đẩy `<main>` gây CLS (`> 0.8`).
+      - `ModuleBanner` / `ModuleBannerL2` bắt buộc truyền `priority`/`fetchPriority="high"` cho banner đầu trang (`order === 0 && index === 0`) và kích thước thực tế/`aspect-ratio` (cấm `width='0' height='0'`); khử gọi trùng `fetchIP()` và đặt `prefetch={false}` cho link nặng ở Header/Footer.
+    - **Cắt gọt `__NEXT_DATA__` (`< 150 KB`) & SSR Waterfall**:
+      - Dùng pure helper strip field thừa trên `menus`, `pageDetail`, `promotionDetail` trước khi trả `props` từ `getServerSideProps` (giữ đủ 100% trường giá, quà tặng, combo, trả góp, JSON-LD); chạy các API độc lập bằng `Promise.allSettled` kết hợp opt-in `compact=true` trên BE.
+
 ## Các lệnh nhanh (Quick Commands)
 ```bash
 # Tìm kiếm mã nguồn nhanh (cấm dùng grep -rn thô quét trúng .next/ & .turbo/ gây timeout):

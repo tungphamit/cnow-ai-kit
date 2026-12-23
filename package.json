@@ -1,6 +1,6 @@
 {
   "name": "cnow-ai-kit",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Chuẩn AI Governance, Skills, Rules, Harness² & Kho Kiến Thức đa vai trò (BA, UI/UX, TechLead, Dev, QC, DevOps) cho Claude Code, Gemini Antigravity, VS Code & Cursor",
   "type": "module",
   "license": "MIT",

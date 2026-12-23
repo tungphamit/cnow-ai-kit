@@ -8,9 +8,9 @@ Tài liệu này giải thích rõ **nguồn gốc các bộ AI Agent Skill nổ
 
 ## 1. Các Bộ Skill GitHub Nổi Tiếng ĐÃ Cài Đặt & Đóng Gói Sẵn
 
-### 1.1. `obra/superpowers` (`v7.1.0`, commit `522986d`) — Kỷ luật Kỹ thuật Phần mềm Đầu-Cuối (SDLC Discipline)
-- **Skills đã cài & đồng bộ v7.1.0 trong kit**:
-  `using-superpowers`, `brainstorm` / `brainstorming`, `write-plan`, `execute-plan`, `single-flow-task-execution`, `systematic-debugging`, `tdd` / `test-driven-development`, `verify`, `code-review`, `worktree`, `finish-branch`, `writing-skills`, `diagnosing-superpowers`.
+### 1.1. `obra/superpowers` (`v7.1.0`) + `mattpocock/skills` (`v1.3.2`) — Kỷ luật Kỹ thuật Phần mềm Đầu-Cuối (SDLC Discipline)
+- **Skills đã cài & đồng bộ v2.1.0 trong kit**:
+  `using-superpowers` (kèm platform references), `brainstorm` / `brainstorming` (kèm Visual Companion), `grill-me`, `grilling`, `write-plan`, `execute-plan`, `single-flow-task-execution`, `systematic-debugging`, `tdd` / `test-driven-development`, `verify`, `code-review`, `worktree`, `finish-branch`, `retro`, `writing-skills`, `diagnosing-superpowers`.
 - **Vị trí áp dụng**: TechLead, Developer (BE/FE), QC/QA, BA/PO.
 - **Lý do chọn cho Cnow**:
   - Là bộ workflow skill nổi tiếng nhất cộng đồng Claude Code & Antigravity, giải quyết triệt để bệnh kinh điển của AI: *"code vội khi chưa hiểu yêu cầu, sửa bug đoán mò, báo xong nhưng chưa build/test"*.

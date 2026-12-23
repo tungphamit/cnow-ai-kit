@@ -41,3 +41,18 @@ Each entry is an earlier task in THIS domain whose harness was chosen, stored wi
 - harness: `harnesses/devtools-mcp-and-modern-web-guidance-1/harness/` — 2 skills, 2 subagents; 0 always-on chars added
 - why:     `harnesses/devtools-mcp-and-modern-web-guidance-1/EXPERIENCE.md`
 - cue:     Khi cấu hình, gỡ lỗi hoặc tối ưu giao diện/hiệu năng Web Storefront (`cnow-web`, `ecom-*-web`, `nk-*-web`) và Admin Portal (`ecom-admin`) bằng `chrome-devtools-mcp` (`--autoConnect`, `--categoryNetworkMocks`, `--workspace`) hoặc tra cứu chuẩn web mới nhất qua `modern-web-guidance`
+
+## `harnesses/nk-perf-cdn-cls-and-flash-sale-atomic-1/`
+- harness: `harnesses/nk-perf-cdn-cls-and-flash-sale-atomic-1/harness/` — 2 updated skills (`nextjs-web-application` Mục `15`, `nestjs-microservice-delivery` Mục `10`), anti-pattern `#98`; `0` always-on chars added
+- why:     `harnesses/nk-perf-cdn-cls-and-flash-sale-atomic-1/EXPERIENCE.md`
+- cue:     Khi tối ưu hiệu năng Storefront Next.js 13 (`middleware.ts` không `Set-Cookie` phá CDN cache, `ModalChooseLocation` CLS/LCP, `__NEXT_DATA__ < 150 KB`, `ModuleBanner`), chặn âm bộ đếm Flash Sale (`IO-5062`, Pipeline Update `$max: [0, ...]`, cấm `.forEach(async ...)`), hoặc khóa vòng đời chống TOCTOU (`findOneAndUpdate`)
+
+## `harnesses/flash-sale-counter-1/`
+- harness: `harnesses/flash-sale-counter-1/harness/` — 1 skills, 1 scripts; 365 always-on chars
+- why:     `harnesses/flash-sale-counter-1/EXPERIENCE.md`
+- cue:     Khi cộng/trừ bộ đếm `soldQuantity`/`realSoldQuantity` của Flash Sale trong `order-created`/`order-canceled` consumer với quy tắc theo ngày `EACH_DAY_*` (`IO-5062`)
+
+## `harnesses/nk-cdn-cache-guard-1/`
+- harness: `harnesses/nk-cdn-cache-guard-1/harness/` — 1 skills, 1 scripts; 365 always-on chars
+- why:     `harnesses/nk-cdn-cache-guard-1/EXPERIENCE.md`
+- cue:     Khi cấu hình `middleware.ts` và header `Cache-Control` / `Set-Cookie` cho Storefront Next.js 13 đứng sau CDN NexG (`IO-5768`)

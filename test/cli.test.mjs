@@ -113,14 +113,17 @@ describe('cnow-ai-kit v2.0 CLI & Web UI E2E', () => {
     );
     assert.equal(rBa.status, 0, rBa.stderr || rBa.stdout);
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prd-spec', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grill-me', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'agents', 'ba-business-analyst.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'nestjs-microservice-delivery')));
-    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.0.0', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.0.0', '02-CNOW-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.1.0', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'cnow-knowledge-ba-v2.1.0', '02-CNOW-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qc-test-plan-matrix', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'retro', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qc-quality-engineer.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
   });

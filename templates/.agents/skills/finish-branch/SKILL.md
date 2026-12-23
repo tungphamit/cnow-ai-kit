@@ -1,31 +1,20 @@
 ---
 name: finish-branch
-description: "Hoàn tất nhánh phát triển an toàn: xác thực build/test, bảo vệ tuyệt đối file chưa commit trước khi dọn worktree, chuyển deferred findings vào MR/Handoff và phản tư bài học Harness²."
-upstream_source: "obra/superpowers@v7.1.0 (finishing-a-development-branch)"
-version: "7.1.0-cnow"
+description: "Quy trình hoàn tất nhánh phát triển: xác thực build/test, dọn worktree an toàn (superpowers v7.1.0), phản tư bài học Harness²/retro và chuẩn bị nhánh sạch trước khi mở MR."
 ---
 
-# Finishing a Development Branch (Cnow Edition — v7.1.0)
+# Hoàn Tất Nhánh Phát Triển & Phản Tư Bài Học (Superpowers v7.1.0 + Harness²)
 
-_Last updated: 2026-12-21 (v7.1.0-cnow — Adapted from obra/superpowers@v7.1.0)_
+_Last updated: 2026-12-23 (v3 — Tích hợp `obra/superpowers@v7.1.0` Safer Worktree Cleanup, Deferred Findings & `/retro`)_
 
-## 1. Nguyên tắc Bất khả xâm phạm (Cải tiến v7.1.0)
-> **File chưa commit KHÔNG thuộc quyền xóa của AI.**
-- Mọi file xuất hiện trong `git status --porcelain -uall` hoặc thư mục nháp chưa lưu (`scratch/`, `.superpowers/sdd`, `.superpowers/brainstorm`) chỉ tồn tại duy nhất ở worktree này.
-- **CẤM** tự ý `rm`, `git clean`, `git stash`, `git checkout -- .`, hay `git worktree remove --force` khi chưa được người dùng chỉ định rõ cho từng file đó. Nếu người dùng chưa trả lời → **giữ nguyên worktree**.
+Đọc và tuân thủ `.agents/skills/git-branch-squash/SKILL.md`:
 
-## 2. Quy trình 5 Bước Bắt buộc
-1. **Xác thực Build & Test (Iron Law of Verification)**:
-   - Chạy `pnpm run build` / `npm run build` / `nest build` và unit test trên mọi repo bị thay đổi; với `ecom-admin` chạy thêm `npx eslint <changed-ts-files>`.
-   - Nếu FAIL → dừng lại báo lỗi chi tiết, chưa trình menu hoàn tất.
-2. **Kiểm tra Môi trường & File có rủi ro mất**:
-   - Kiểm tra xem đang ở normal repo hay worktree (`git rev-parse --git-dir` vs `--git-common-dir`), và liệt kê toàn bộ file chưa commit (`git status --porcelain -uall`).
-   - Xác nhận đúng nhánh gốc production Cnow (`pico` / `nk` / `main`) — **không bao giờ tự động commit/push khi chưa có lệnh rõ ràng**.
-3. **Chuyển Deferred Findings vào Handoff / MR**:
-   - Mọi cảnh báo/rủi ro tồn dư từ bước review phải ghi rõ vào mục *Open Risks* trong `IO-XXXX-handoff.md` hoặc mô tả Merge Request (không để trôi mất trong chat).
-4. **Phản tư Bài học Harness²**:
-   - Nếu phát hiện bẫy mới đáng giá, đề xuất ghi nhận `cue / lesson / evidence` vào `.agents/library/<domain>/` (hoặc `cnow-ai-kit contribute`).
-5. **Trình bày đúng 3 lựa chọn cho người dùng**:
-   1. Giữ nguyên nhánh & worktree hiện tại để tự xử lý / review thêm.
-   2. Commit (message 100% Tiếng Anh `<ID> <type>: <description>`) & đẩy nhánh để mở MR trên GitLab.
-   3. Chạy quy trình Safe Squash (`squash-branch`) trước khi mở MR về `pico` / `nk` / `main`.
+1. **Cổng Xác thực Kỹ thuật (`Iron Law of Verification`)**:
+   - Đảm bảo 100% repo bị ảnh hưởng đã chạy `build`, `test` và các closing checks (`tsc --noUnusedLocals` cho NestJS, `npx eslint <changed-ts>` cho `ecom-admin`) thành công (`exit 0`).
+2. **Phản tư Đệ quy Cấp Hệ thống (`Harness² Reflection` & `/retro`)**:
+   - Nếu nhánh phát triển thuộc diện **hotfix P0/P1, xử lý sự cố dòng tiền/thanh toán, lỗi concurrency/cache, tối ưu hiệu năng đa repo (`>2` repos)** hoặc thiết lập quy tắc kiến trúc mới, **bắt buộc đề xuất/chạy `/learn`** (`.agents/skills/learn/SKILL.md`) hoặc `/retro` (`.agents/skills/retro/SKILL.md`) để cập nhật bài học (`cue`, `lesson`, `evidence`) vào `.agents/library/<domain>/` và chạy `bash .agents/scripts/check-governance.sh`.
+3. **Chuẩn bị Nhánh Sạch, Dọn Worktree An Toàn & Mô tả MR (`superpowers v7.1.0`)**:
+   - Thực hiện kiểm toán chống nhiễm nhánh (Contamination Audit) và đồng bộ nhánh gốc production (`origin/pico`, `origin/nk`, hoặc `origin/main`); **không squash** trừ khi người dùng yêu cầu (khi đó dùng `.agents/skills/squash-branch/SKILL.md`).
+   - **Safer Worktree Cleanup (`superpowers v7.1.0`)**: Trước khi xóa bất kỳ worktree nào, bắt buộc kiểm tra file chưa commit, file untracked, và cả thư mục git-ignored như `docs/plans/`, `scratch/`, ghi chú brainstorm; liệt kê rõ danh sách file có nguy cơ mất và **hỏi xác nhận người dùng** — nếu người dùng chưa trả lời thì giữ nguyên worktree.
+   - Đưa đầy đủ **deferred findings / open risks** vào mô tả MR/PR (vì git history không lưu lại).
+   - **Tuyệt đối không tự động commit/push** khi chưa có sự đồng ý rõ ràng của người dùng.

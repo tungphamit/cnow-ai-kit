@@ -19,6 +19,8 @@
   ],
   "skills": [
     "using-superpowers",
+    "grill-me",
+    "grilling",
     "cnow-multi-repo",
     "nestjs-microservice-delivery",
     "angular-admin-portal",
@@ -44,6 +46,7 @@
     "git-branch-squash",
     "planning-with-files",
     "graphify",
+    "retro",
     "learn"
   ],
   "agents": [

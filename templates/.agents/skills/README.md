@@ -1,6 +1,6 @@
 # Danh mục Kỹ năng Toàn diện Cnow (Cnow Comprehensive Skill Catalog)
 
-_Last updated: 2026-10-30 (v10 — Chuyển Đổi 13 Legacy Workflows Sang Antigravity Slash-Command Skills & Đồng Bộ Bề Mặt Harness² c1..c8)_
+_Last updated: 2026-12-23 (v11 — Nâng Cấp `obra/superpowers@v7.1.0`, Tích Hợp `mattpocock/skills@v1.3.2` (`grill-me`, `grilling`, `retro`) & 10 Benchmark Tasks Harness²)_
 
 Tất cả các kỹ năng đều được kỳ vọng thực thi ở mức chất lượng **Tech Lead + Senior Full Stack**.
 Tài liệu tham khảo năng lực: [role-baseline-techlead-senior.md](file://{{WORKSPACE_ROOT}}/.agents/rules/role-baseline-techlead-senior.md).
@@ -122,7 +122,7 @@ flowchart TD
 | **Lập kế hoạch & Thực thi Tác vụ** | `single-flow-task-execution` | `codebase-design-review` | 1. Phân rã task bite-sized (2-5p)<br>2. Thực thi tuần tự (Single-Flow)<br>3. Review Spec rồi Review Quality<br>4. Xác thực bằng chứng thực tế |
 | **Thiết kế Kiến trúc / Refactor Lớn** | `codebase-design-review` | `nestjs-microservice-delivery` | 1. So sánh 2 phương án (Design It Twice)<br>2. Đào sâu 4 kịch bản lỗi (Deepening)<br>3. Cập nhật ADR / CONTEXT.md<br>4. Quét Dependency Cruiser |
 | **Phát triển / Sửa đổi API Backend** | `nestjs-microservice-delivery` | `cnow-multi-repo`, `test-driven-development` | 1. Cập nhật `core` contract DTO<br>2. Viết service/controller có `@Restrict`<br>3. `.lean()` + Regex neo `^`<br>4. Test TDD + Unhappy Path |
-| **Phát triển Portal Admin Angular** | `angular-admin-portal` | `ui-ux-pro-max` | 1. Tạo UI Preview Mockup (`generate_image`)<br>2. Drawer Form / Table Sticky Action<br>3. Fallback code khi lookup<br>4. `pnpm run build:pico` |
+| **Phát triển Portal Admin Angular** | `angular-admin-portal` | `ui-ux-pro-max` | 1. Tạo UI Preview Mockup (`Stitch MCP`)<br>2. Drawer Form / Table Sticky Action<br>3. Fallback code khi lookup<br>4. `pnpm run build` + `npx eslint` |
 | **Phát triển Storefront Web** | `nextjs-web-application` | `ui-ux-pro-max` | 1. Mobile-First Tailwind v3<br>2. Check Email & License Key<br>3. Smart Voucher Override<br>4. Test hydration |
 | **Tích hợp Sàn TMĐT** | `marketplace-lazada-shopee-tiktok` | `nestjs-microservice-delivery`, `test-driven-development` | 1. Bật HMAC validation<br>2. Chặn đơn hủy đầu luồng<br>3. Ánh xạ strictly `erpSku`<br>4. To-Shipper 2 pha |
 | **Kho Vận, WMS & Logistics** | `wms-logistics-engineering` | `nestjs-microservice-delivery`, `test-driven-development` | 1. Kho cách ly `isHold: true`<br>2. Trừ tồn RAM chống Overselling<br>3. Quét Barcode/IMEI debounce |
@@ -134,18 +134,18 @@ flowchart TD
 
 ---
 
-## 4. Liên Kết Bề Mặt Đệ Quy Harness² (`c1..c8`), 13 Slash-Command Skills & Thư Viện Kinh Nghiệm (`R`)
+## 4. Liên Kết Bề Mặt Đệ Quy Harness² (`c1..c8`), 16 Slash-Command & Interview Skills & Thư Viện Kinh Nghiệm (`R`)
 
-Theo kiến trúc **Harness² (`H = {c1..c8}`)** khai báo tại [.agents/harness.yaml](file://{{WORKSPACE_ROOT}}/.agents/harness.yaml), 22 Master Skills phối hợp trực tiếp với **13 Slash-Command Skills** (đã chuyển đổi từ `.agents/workflows/*.md` sang `.agents/skills/<name>/SKILL.md`: `brainstorm`, `code-review`, `debug`, `domain-model`, `execute-plan`, `finish-branch`, `harness2`, `learn`, `squash-branch`, `tdd`, `verify`, `worktree`, `write-plan`) và **`R (Persistent Experience Library)`** tại [.agents/library/README.md](file://{{WORKSPACE_ROOT}}/.agents/library/README.md):
+Theo kiến trúc **Harness² (`H = {c1..c8}`)** khai báo tại [.agents/harness.yaml](file://{{WORKSPACE_ROOT}}/.agents/harness.yaml), bộ Master Skills phối hợp trực tiếp với **16 Slash-Command & Interview Skills** (`brainstorm`, `grill-me`, `grilling`, `retro`, `code-review`, `debug`, `domain-model`, `execute-plan`, `finish-branch`, `harness2`, `learn`, `squash-branch`, `tdd`, `verify`, `worktree`, `write-plan`) — đồng bộ từ **`obra/superpowers@v7.1.0`** và **`mattpocock/skills@v1.3.2`** — cùng **`R (Persistent Experience Library)`** tại [.agents/library/README.md](file://{{WORKSPACE_ROOT}}/.agents/library/README.md):
 
-| Miền Kinh Nghiệm Harness² (`R`) | Benchmark Task ID | Master Skills Liên Kết (`c6`) | Slash-Command Skills Tương Tác (`/<name>`) | Luật Bất Biến (`INV` — Level 1) | Kinh Nghiệm Tinh Chỉnh (`DOM` — Level 2) |
+| Miền Kinh Nghiệm Harness² (`R`) | Benchmark Task IDs (10) | Master Skills Liên Kết (`c6`) | Slash-Command Skills Tương Tác (`/<name>`) | Luật Bất Biến (`INV` — Level 1) | Kinh Nghiệm Tinh Chỉnh (`DOM` — Level 2) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`finance-payment`** | `tcb-reconcile-1` | `payment-gateway-finance`, `nestjs-microservice-delivery` | `/brainstorm`, `/domain-model`, `/execute-plan`, `/harness2`, `/learn` | Cô lập pháp nhân `PICO`/`NK`, mã hóa lai `RSA_AES256`, lock Redis `transaction_id` | Bù lệch múi giờ UTC+7, dual-mode token, self-healing index & `APP_MASTER_KEY` (#54, #62, #65) |
+| **`finance-payment`** | `tcb-reconcile-1`, `cross-entity-qr-va-1` | `payment-gateway-finance`, `nestjs-microservice-delivery` | `/brainstorm`, `/grill-me`, `/domain-model`, `/execute-plan`, `/harness2`, `/learn`, `/retro` | Cô lập pháp nhân `PICO`/`NK`, QR/VA 3 lớp, mã hóa lai `RSA_AES256`, lock Redis `transaction_id`, ephemeral broadcast queue | Bù lệch múi giờ UTC+7, dual-mode token, chốt chặn `VerifyVA`/`IPN` & audit log `/payment/link` (#54, #62, #65, #97) |
 | **`marketplace`** | `market-order-sync-1` | `marketplace-lazada-shopee-tiktok`, `cnow-multi-repo` | `/debug`, `/tdd`, `/execute-plan`, `/harness2`, `/learn` | Xác thực chữ ký HMAC, ánh xạ strictly `erpSku`, chặn đơn hủy đầu luồng | Tách kiện Shopee 2 pha To-Shipper, định tuyến `$or` dual-province (#36, #37, #50) |
 | **`inventory-wms`** | `wms-stock-deduct-1` | `wms-logistics-engineering`, `nestjs-microservice-delivery` | `/domain-model`, `/tdd`, `/execute-plan`, `/harness2`, `/learn` | Trừ tồn ảo RAM (`in-memory deduction`), kho cách ly `isHold: true`, bảo vệ gán kho thủ công | Lock `lock:inventory:create-gir:${order.code}`, trễ 3 phút chống cron đẻ lại phiếu hủy (#63) |
-| **`cart-checkout`** | `voucher-guard-1` | `nextjs-web-application`, `ui-ux-pro-max` | `/brainstorm`, `/tdd`, `/execute-plan`, `/harness2`, `/learn` | Bóc tách số lượng sản phẩm con combo, Null Guard `targetId` voucher | Phòng vệ 3 tầng `activeCoupons`, `committedManualVouchers`, Smart Voucher Override (#49..#55) |
-| **`admin-portal`** | `master-data-fallback-1` | `angular-admin-portal`, `dashboard-analytics-delivery` | `/write-plan`, `/execute-plan`, `/code-review`, `/harness2`, `/learn` | Guard `@Restrict([Perm.*])` + `@Feature`, 100% i18n `TranslateService`, Node `v24` (`pnpm`) | Bảo toàn mã gốc `(name \| trans) \|\| code`, chống Tainted Canvas S3 Favicon (#35, #59) |
-| **`git-governance`** | `safe-squash-precheck-1` | `git-branch-squash`, `single-flow-task-execution`, `code-review-assistant` | `/worktree`, `/code-review`, `/verify`, `/finish-branch`, `/squash-branch`, `/harness2`, `/learn` | Cấm tự ý `git commit`/`push`, bảo vệ nhánh `pico`/`nk`/`main`, ngân sách `always_on <= 24,000 chars` | Tiền kiểm 6 bước Safe Squash chống Trojan Horse & Silent Revert cho đội >20 devs (#66) |
+| **`cart-checkout`** | `voucher-guard-1`, `flash-sale-counter-1`, `nk-cdn-cache-guard-1` | `nextjs-web-application`, `ui-ux-pro-max` | `/brainstorm`, `/grill-me`, `/tdd`, `/execute-plan`, `/harness2`, `/learn` | Bóc tách combo, Null Guard `targetId`, Pipeline `$max: [0, ...]` Flash Sale, `middleware.ts` không `Set-Cookie` phá CDN | Phòng vệ 3 tầng `activeCoupons`, `committedManualVouchers`, chống CLS/LCP `ModalChooseLocation` (#49..#55, #98) |
+| **`admin-portal`** | `master-data-fallback-1`, `lucky-wheel-guard-1` | `angular-admin-portal`, `dashboard-analytics-delivery` | `/write-plan`, `/execute-plan`, `/code-review`, `/harness2`, `/learn` | Guard `@Restrict([Perm.*])` + `@Feature`, 100% i18n `TranslateService`, Node `v24` (`pnpm`), `npx eslint` | Bảo toàn mã gốc `(name \| trans) \|\| code`, khóa vòng đời backfill/draw lock (#35, #59, #96) |
+| **`git-governance`** | `safe-squash-precheck-1` | `git-branch-squash`, `single-flow-task-execution`, `code-review-assistant` | `/worktree`, `/code-review`, `/verify`, `/finish-branch`, `/squash-branch`, `/retro`, `/harness2`, `/learn` | Cấm tự ý `git commit`/`push`, bảo vệ nhánh `pico`/`nk`/`main`, safer worktree cleanup, `always_on <= 24,000 chars` | Atomic Multi-Commit, Contamination Audit & Safe Squash khi yêu cầu cho đội >20 devs (#66) |
 
 ## Storefront Audit & Multi-Role IT Skills (Bundled by cnow-ai-kit v2)
 - `storefront-load-test`: Đo lường và kiểm thử khả năng chịu tải (RPS, p50/p95/p99) cho cnow-web storefront.
