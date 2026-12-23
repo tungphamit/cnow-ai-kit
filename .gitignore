@@ -8,3 +8,16 @@ __pycache__/
 .pytest_cache/
 tmp/
 .tmp/
+
+# Bỏ qua các file sinh ra khi chạy thử lệnh `init` ngay trong repo cnow-ai-kit
+/.agents/
+/.claude/
+/.cursor/
+/.vscode/
+/.cnow-ai-kit.json
+/.cnow-ai-kit-backups/
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/CURSOR.md
+/cnow-knowledge-*/
