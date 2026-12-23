@@ -1,6 +1,6 @@
-# Danh Mục Kỹ Năng Toàn Cầu (Global Skills Catalog — 47 Skills)
+# Danh Mục Kỹ Năng Toàn Cầu (Global Skills Catalog — 57 Skills)
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Global Core + Workspace Onboarding + Interactive Grilling)_
+_Last updated: 2026-12-23 (v3.1 — Bổ sung 10 Global Skills nổi tiếng cho BA/PO & QC/QA từ GitHub upstream)_
 
 Mọi kỹ năng dưới đây được thiết kế **độc lập với dự án** (không hardcode tên thương hiệu, phiên bản package hay mã lỗi đặc thù). Ngữ cảnh dự án thực tế được nạp động từ `.agents/workspace/workspace-profile.md` (sau khi người dùng cấp quyền quét lần đầu) và `.agents/library/<domain>/INDEX.md`.
 
@@ -49,11 +49,23 @@ Mọi kỹ năng dưới đây được thiết kế **độc lập với dự �
 | `squash-branch` | Gộp commit an toàn khi người dùng yêu cầu kèm Contamination Audit. |
 | `git-branch-squash` | Master Skill Git Workflow, Atomic Multi-Commit, Contamination Audit & khử nhiễm nhánh bẩn. |
 
-## 4. Kỹ Năng Theo 6 Vị Trí IT — Spec-Driven Development (10 Skills)
-- **BA / PO**: `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`
-- **UI/UX**: `ui-ux-pro-max`, `uiux-design-spec-handoff`
-- **QC / QA**: `qc-test-plan-matrix`, `qc-api-contract-audit`, `qc-regression-checklist`
-- **DevOps / SRE**: `devops-ci-cd`, `devops-incident-runbook`, `devops-release-readiness`
+## 4. Kỹ Năng Theo 6 Vị Trí IT — Spec-Driven Development (21 Skills)
+- **BA / PO (8)**:
+  - `ba-product-discovery` (`garrytan/gstack` `/office-hours` & `/plan-ceo-review` + `rohanpatriot/product-skills`): Premise Challenge, Opportunity Solution Tree & Assumption Mapping.
+  - `ba-user-story-mapping` (`rohanpatriot/product-skills` + `phuryn/pm-skills` + `deanpeters`): Jeff Patton Story Mapping, Walking Skeleton & INVEST User Stories.
+  - `ba-prioritization-frameworks` (`phuryn/pm-skills` + `alirezarezvani/claude-skills`): Opportunity Score, RICE, ICE, WSJF, Kano & MoSCoW.
+  - `ba-jtbd-requirements` (`phuryn/pm-skills` + `rohanpatriot` + `deanpeters`): Jobs-to-be-Done, 4 Lực Chuyển Đổi & Job Stories.
+  - `ba-process-modeling-bpmn` (IIBA BABOK + `deanpeters`): Mô hình hóa AS-IS/TO-BE Swimlane, State Machine & 6 điểm kiểm toán lỗ hổng quy trình.
+  - `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`: Đặc tả PRD Gate 1, tiêu chí Given-When-Then & Từ điển Domain.
+- **UI/UX (2)**: `ui-ux-pro-max`, `uiux-design-spec-handoff`
+- **QC / QA (8)**:
+  - `webapp-testing` (`anthropics/skills`): Kiểm thử Web local bằng Playwright kèm `scripts/with_server.py`, Reconnaissance-then-Action & console/network/visual evidence.
+  - `qa-exploratory-testing` (`garrytan/gstack` `/qa` + `qualiow` + `petrkindlmann/qa-skills`): Vòng lặp thăm dò Charter → Probe → Chứng minh bug có bằng chứng → Self-Regulation.
+  - `playwright-e2e-automation` (`lackeyjb/playwright-skill` + `petrkindlmann/qa-skills`): POM, user-facing locators, web-first assertions, chống flaky & Trace Viewer.
+  - `qa-bug-triage-report` (`petrkindlmann/qa-skills` + `gstack`): Chuẩn hóa log, dấu vân tay chống trùng lặp, phân loại P0–P3 & Bug Report tối giản.
+  - `qa-security-owasp-audit` (`petrkindlmann/qa-skills` + OWASP Top 10 2025): Kiểm thử nhánh phủ định IDOR/RBAC, Account-Switch Leak, Injection, SSRF & Supply Chain.
+  - `qc-test-plan-matrix`, `qc-api-contract-audit`, `qc-regression-checklist`: Ma trận kiểm thử Gate 5, kiểm toán hợp đồng API & Regression Checklist.
+- **DevOps / SRE (3)**: `devops-ci-cd`, `devops-incident-runbook`, `devops-release-readiness`
 
 ## 5. Harness², Phản Tư & Siêu Kỹ Năng (5 Skills)
 - `harness2`: Điều phối bề mặt `c1..c8` và 6 miền Experience Library phổ quát (`backend`, `frontend`, `database`, `security-integration`, `testing-qa`, `devops-git`).

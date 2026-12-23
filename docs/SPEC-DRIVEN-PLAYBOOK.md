@@ -56,7 +56,7 @@ flowchart LR
 ### Vị trí 1: BA / PO — Khởi tạo Nguồn Sự Thật Nghiệp Vụ
 - **Cài đặt profile**: `npx github:tungphamit/cnow-ai-kit init --role ba --clients antigravity,app-bundle --scan`
 - **Subagent phụ trách**: `ba-business-analyst` (phối hợp `systems-architect` khi cần đánh giá tác động kỹ thuật).
-- **Skills chính**: `workspace-onboarding`, `brainstorm`, `grilling`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`, `domain-model`.
+- **Skills chính**: `workspace-onboarding`, `brainstorm`, `grilling`, `ba-product-discovery`, `ba-user-story-mapping`, `ba-prioritization-frameworks`, `ba-jtbd-requirements`, `ba-process-modeling-bpmn`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`, `domain-model`.
 - **Gate 1 (Definition of Done)**: Đủ `BR-xx`, đủ `AC-xx` dạng `Given-When-Then` đo lường được, rõ In-Scope / Out-of-Scope và bảng phân quyền RBAC trong `docs/specs/<TICKET-ID>/<TICKET-ID>-prd.md`.
 
 ### Vị trí 2: UI / UX Designer — Chuẩn hóa Giao diện & Trạng thái
@@ -80,7 +80,7 @@ flowchart LR
 ### Vị trí 5: QC / QA Engineer — Kiểm chứng Theo Ma trận Rủi ro & Hợp đồng
 - **Cài đặt profile**: `npx github:tungphamit/cnow-ai-kit init --role qc --clients claude,vscode --scan`
 - **Subagent phụ trách**: `qa-debugger`.
-- **Skills chính**: `qc-test-plan-matrix`, `qc-regression-checklist`, `qc-api-contract-audit`, `systematic-debugging`, `web-quality-audit`.
+- **Skills chính**: `webapp-testing`, `qa-exploratory-testing`, `playwright-e2e-automation`, `qa-bug-triage-report`, `qa-security-owasp-audit`, `qc-test-plan-matrix`, `qc-regression-checklist`, `qc-api-contract-audit`, `systematic-debugging`, `web-quality-audit`.
 - **Gate 5**: 100% P0/P1 PASS, có Unhappy Path (double-submit concurrency, RBAC 403, boundary data), không còn Critical/Blocker bug trong `<TICKET-ID>-qa-report.md`.
 
 ### Vị trí 6: DevOps / SRE — Triển khai An toàn & Vận hành Chủ động

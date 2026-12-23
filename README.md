@@ -1,4 +1,4 @@
-# cnow-ai-kit (v3.0 — Project-Agnostic Global AI Engineering Kit)
+# cnow-ai-kit (v3.1 — Project-Agnostic Global AI Engineering Kit)
 
 **Bộ Global AI Governance, Skills, Rules, Subagents, Harness² (`c1..c8` + Experience Library) & First-Run Workspace Auto-Discovery** cho toàn bộ **6 vị trí IT** (`BA/PO`, `UI/UX`, `TechLead`, `Developer`, `QC/QA`, `DevOps/SRE`) — **100% độc lập với dự án**, cài được ngay sang bất kỳ codebase mới nào (Node/TypeScript, Python, Go, Rust, Java, PHP; Single-Repo, Monorepo hoặc Multi-Repo).
 
@@ -59,11 +59,11 @@ Khi chạy `init` (trên terminal), `scan` hoặc khi AI Agent mở phiên đầ
 
 | Vai trò (`--role`) | Artifact chuẩn (`docs/specs/<TICKET-ID>/`) | Trọng tâm hỗ trợ AI                                                                     |
 | :----------------- | :----------------------------------------- | :-------------------------------------------------------------------------------------- |
-| **`ba`**           | `<TICKET-ID>-prd.md`                       | Phỏng vấn ngược popup, PRD, Business Rules, RBAC, AC `Given-When-Then`, Domain Glossary |
-| **`uiux`**         | `<TICKET-ID>-design-spec.md`               | Design Tokens, 5 trạng thái UI, Responsive Mobile-First, WCAG 2.1 AA, Web Quality       |
-| **`techlead`**     | `<TICKET-ID>-plan.md` & `ADR-XXXX.md`      | Truy vết E2E, Design It Twice, Trade-off Matrix, Review 5 chiều, Harness² `c1..c8`      |
-| **`developer`**    | `<TICKET-ID>-handoff.md`                   | Backend/Frontend/DB/S3/Payment patterns phổ quát, TDD, Debug 4 pha, Git Worktree        |
-| **`qc`**           | `<TICKET-ID>-qa-report.md`                 | Test Matrix Happy/Unhappy/Concurrency, API/Security Audit, Web Quality 4 trụ cột        |
+| **`ba`**           | `<TICKET-ID>-prd.md`                       | Phỏng vấn ngược popup, Product Discovery (OST/Premise Challenge), Story Mapping (INVEST), Prioritization (RICE/WSJF), JTBD, Process Modeling AS-IS/TO-BE, PRD & AC `Given-When-Then` |
+| **`uiux`**         | `<TICKET-ID>-design-spec.md`               | Design Tokens, 5 trạng thái UI, Responsive Mobile-First, WCAG 2.1 AA, Web Quality                                                                                                      |
+| **`techlead`**     | `<TICKET-ID>-plan.md` & `ADR-XXXX.md`      | Truy vết E2E, Design It Twice, Trade-off Matrix, Review 5 chiều, Harness² `c1..c8`                                                                                                     |
+| **`developer`**    | `<TICKET-ID>-handoff.md`                   | Backend/Frontend/DB/S3/Payment patterns phổ quát, TDD, Playwright Webapp Testing, Debug 4 pha, Git Worktree                                                                            |
+| **`qc`**           | `<TICKET-ID>-qa-report.md`                 | Test Matrix, Exploratory QA (`gstack`/Adversarial Evidence), Playwright E2E + `with_server.py` (`anthropics/skills`), OWASP Top 10 (2025) Security Audit, Bug Triage & Web Quality     |
 | **`devops`**       | `<TICKET-ID>-release-runbook.md`           | CI/CD Diagnosis, Incident Runbook, Release & Rollback Runbook                           |
 
 ---

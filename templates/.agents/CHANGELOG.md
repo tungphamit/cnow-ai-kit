@@ -1,5 +1,11 @@
 # Global AI Kit Changelog
 
+## 3.1.0 (2026-12-23)
+- Bổ sung **10 Global Skills nổi tiếng từ cộng đồng GitHub (đối chiếu trực tiếp từ nguồn gốc & chuẩn hóa Tiếng Việt 100% Project-Agnostic)** nâng tổng số lên **57 Global Skills**:
+  - **5 QC / QA Skills**: `webapp-testing` (`anthropics/skills` kèm script `scripts/with_server.py`), `qa-exploratory-testing` (`garrytan/gstack` `/qa` + `qualiow` + `petrkindlmann/qa-skills`), `playwright-e2e-automation` (`lackeyjb/playwright-skill` + `petrkindlmann/qa-skills`), `qa-bug-triage-report` (`petrkindlmann/qa-skills` + `gstack`), `qa-security-owasp-audit` (`petrkindlmann/qa-skills` + OWASP Top 10 2025).
+  - **5 BA / PO Skills**: `ba-product-discovery` (`garrytan/gstack` `/office-hours` & `/plan-ceo-review` + `rohanpatriot/product-skills`), `ba-user-story-mapping` (`rohanpatriot` + `phuryn/pm-skills` + `deanpeters/Product-Manager-Skills`), `ba-prioritization-frameworks` (`phuryn/pm-skills` + `alirezarezvani/claude-skills`), `ba-jtbd-requirements` (`phuryn/pm-skills` + `rohanpatriot` + `deanpeters`), `ba-process-modeling-bpmn` (IIBA BABOK + `deanpeters`).
+- Tích hợp **lựa chọn quét dự án (Standard / Deep Scan — ORM/Schema & API Surface / Bỏ qua)** trực tiếp trong quá trình cài đặt (`init` trên TTY, `--deep`/`--no-scan`, Web UI 1-click cài đặt kèm quét).
+
 ## 3.0.0 (2026-12-23)
 - Tái kiến trúc toàn bộ bộ kit sang **100% Project-Agnostic Global SSOT** (không chứa tên dự án cụ thể, phiên bản package cứng hay mã lỗi nội bộ).
 - Bổ sung cơ chế **First-Run Workspace Discovery** (xin quyền tường minh qua CLI `scan`/`wizard` và AI popup `ask_question`/`AskUserQuestion`) để tự động quét Single-Repo, Monorepo, Multi-Repo và nạp tri thức vào `.agents/workspace/workspace-profile.{md,json}`.

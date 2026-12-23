@@ -246,15 +246,26 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.equal(rBa.status, 0, rBa.stderr || rBa.stdout);
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prd-spec', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-domain-glossary', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-product-discovery', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-user-story-mapping', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prioritization-frameworks', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-jtbd-requirements', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-process-modeling-bpmn', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.0.0', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.0.0', '02-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.0', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.0', '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qc-test-plan-matrix', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'webapp-testing', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'webapp-testing', 'scripts', 'with_server.py')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-exploratory-testing', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'playwright-e2e-automation', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-bug-triage-report', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-security-owasp-audit', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qa-debugger.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
@@ -322,7 +333,7 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
 
       const knowRes = await fetch(`${base}/api/knowledge`);
       const knowJson = await knowRes.json();
-      assert.ok(knowJson.skills.length >= 40);
+      assert.ok(knowJson.skills.length >= 57);
 
       // Chặn 1-click install+scan nếu thiếu consentGranted
       const deniedInstallScan = await fetch(`${base}/api/install`, {

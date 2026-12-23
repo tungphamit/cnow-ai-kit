@@ -34,6 +34,8 @@
     "ui-ux-pro-max",
     "tdd",
     "test-driven-development",
+    "webapp-testing",
+    "playwright-e2e-automation",
     "debug",
     "systematic-debugging",
     "code-review",

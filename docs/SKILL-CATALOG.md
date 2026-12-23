@@ -1,6 +1,6 @@
-# Danh Mục Bộ Global Skill & Nguồn Gốc Chuyên Môn (`v3.0.0`)
+# Danh Mục Bộ Global Skill & Nguồn Gốc Chuyên Môn (`v3.1.0`)
 
-_Last updated: 2026-12-23 (`v3.0.0` — 100% Project-Agnostic Global Engineering Kit)_
+_Last updated: 2026-12-23 (`v3.1.0` — 100% Project-Agnostic Global Engineering Kit · 57 Global Skills)_
 
 Tài liệu này mô tả **kiến trúc tri thức 2 tầng** của `cnow-ai-kit v3.0.0` và nguồn gốc các bộ AI Agent Skill chuẩn mực quốc tế đã được tổng hợp dưới dạng **trung lập công nghệ & trung lập dự án (100% Project-Agnostic)**, áp dụng đồng nhất cho mọi dự án phần mềm trên **Claude Code**, **Gemini Antigravity**, **VS Code** và **Cursor**.
 
@@ -39,19 +39,24 @@ Tài liệu này mô tả **kiến trúc tri thức 2 tầng** của `cnow-ai-ki
 - **Skills**: `planning-with-files`, `graphify` (+ rule `graphify.md`).
 - **Giá trị cốt lõi**: Duy trì kế hoạch dài hạn bằng file trên ổ đĩa khi làm việc đa repo/nhiều bước và truy vấn đồ thị phụ thuộc để giảm tiêu thụ token đọc mã nguồn.
 
-### 2.5. `anthropics/skills` — Chuẩn Mở `SKILL.md` & Progressive Disclosure
-- Toàn bộ **47 Global Skills** tuân thủ YAML frontmatter chuẩn (`name`, `description`, `role`), chỉ nạp chi tiết khi khớp ngữ cảnh để giữ context tinh gọn trên mọi nền tảng AI.
+### 2.5. `anthropics/skills` — Chuẩn Mở `SKILL.md` & `webapp-testing`
+- Toàn bộ **57 Global Skills** tuân thủ YAML frontmatter chuẩn (`name`, `description`, `role`, `upstream_source`), chỉ nạp chi tiết khi khớp ngữ cảnh để giữ context tinh gọn trên mọi nền tảng AI.
+- Tích hợp trực tiếp `webapp-testing` kèm script thực thi `scripts/with_server.py` từ `anthropics/skills` để khởi chạy/tắt server tự động và kiểm thử Playwright.
+
+### 2.6. Bộ Tinh Hoa Cộng Đồng GitHub cho QC / QA & BA / PO (`v3.1.0`)
+- **QC / QA**: `anthropics/skills` (`webapp-testing` + `with_server.py`), `garrytan/gstack` (`/qa`), `qualiow/qualiow-exploratory-testing-skills`, `lackeyjb/playwright-skill`, `petrkindlmann/qa-skills` (Playwright POM, Bug Triage Fingerprinting, OWASP Top 10 2025 Security Testing).
+- **BA / PO**: `garrytan/gstack` (`/office-hours`, `/plan-ceo-review`), `phuryn/pm-skills` (Opportunity Score, RICE/ICE/WSJF/MoSCoW, User Stories & Job Stories), `deanpeters/Product-Manager-Skills`, `alirezarezvani/claude-skills`, `rohanpatriot/product-skills` (Opportunity Solution Tree, Story Mapping, JTBD) & IIBA BABOK Process Modeling.
 
 ---
 
-## 3. Bộ Global Engineering & Role Skills (6 Vị Trí IT)
+## 3. Bộ Global Engineering & Role Skills (6 Vị Trí IT — 57 Skills)
 
-| Nhóm chuyên môn | Global Skills (`v3.0.0`) | Subagents tương ứng |
+| Nhóm chuyên môn | Global Skills (`v3.1.0`) | Subagents tương ứng |
 | :--- | :--- | :--- |
 | **Onboarding & Governance** | `workspace-onboarding`, `harness2`, `learn`, `retro`, `git-branch-squash`, `squash-branch` (+ plugin `workspace-doctor`) | `systems-architect` |
 | **Kiến trúc & Thiết kế** | `codebase-design-review`, `domain-model`, `graphify`, `planning-with-files` | `systems-architect` |
 | **Backend, Dữ liệu & Tích hợp** | `backend-api-engineering`, `database-indexing-optimization`, `cloud-storage-s3`, `payment-webhook-reliability` | `backend-engineer`, `integration-specialist` |
 | **Frontend & Chất lượng Web** | `frontend-web-engineering`, `web-quality-audit`, `dashboard-analytics-delivery`, `ui-ux-pro-max`, `uiux-design-spec-handoff` | `frontend-engineer`, `uiux-design-specialist` |
-| **BA / Product** | `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary` | `ba-business-analyst` |
-| **QC / QA & Kiểm thử** | `qc-test-plan-matrix`, `qc-regression-checklist`, `qc-api-contract-audit`, `tdd`, `systematic-debugging`, `verify` | `qa-debugger`, `code-reviewer` |
-| **DevOps / SRE** | `devops-release-readiness`, `devops-ci-cd`, `devops-incident-runbook` | `devops-sre-engineer` |
+| **BA / Product (8)** | `ba-product-discovery`, `ba-user-story-mapping`, `ba-prioritization-frameworks`, `ba-jtbd-requirements`, `ba-process-modeling-bpmn`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary` | `ba-business-analyst` |
+| **QC / QA & Kiểm thử (12)** | `webapp-testing`, `qa-exploratory-testing`, `playwright-e2e-automation`, `qa-bug-triage-report`, `qa-security-owasp-audit`, `qc-test-plan-matrix`, `qc-regression-checklist`, `qc-api-contract-audit`, `tdd`, `test-driven-development`, `systematic-debugging`, `verify` | `qa-debugger`, `code-reviewer` |
+| **DevOps / SRE (3)** | `devops-release-readiness`, `devops-ci-cd`, `devops-incident-runbook` | `devops-sre-engineer` |
