@@ -1,7 +1,7 @@
 # AGENTS.md — Global AI Engineering Contract (Project-Agnostic SSOT & Harness²)
 
 Tài liệu hợp đồng vận hành cấp cao nhất cho mọi AI coding agent (**Antigravity / Gemini**, **Claude Code**, **Cursor**, **VS Code Copilot**, **Codex**) trong workspace hiện tại.
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Global Core + First-Run Workspace Discovery + Interactive Mandatory Grilling)_
+_Last updated: 2026-12-23 (v3.2.1 — Project-Agnostic Global Core + Mandatory Fresh-Context Review & Multi-Repo Research Delegation)_
 
 ## 1. Cổng Khởi Tạo Workspace Lần Đầu (`First-Run Workspace Discovery Gate`)
 - **Kiểm tra hồ sơ dự án**: Trước khi bắt đầu tác vụ kỹ thuật đầu tiên, kiểm tra sự tồn tại của `.agents/workspace/workspace-profile.md`.
@@ -35,6 +35,8 @@ _Last updated: 2026-12-23 (v3.0 — Project-Agnostic Global Core + First-Run Wor
 9. [`.agents/artifacts/anti-patterns.md`](file://{{WORKSPACE_ROOT}}/.agents/artifacts/anti-patterns.md) — Danh mục Anti-Patterns kỹ thuật cần tránh
 10. [`.agents/skills/README.md`](file://{{WORKSPACE_ROOT}}/.agents/skills/README.md) & [`.agents/library/README.md`](file://{{WORKSPACE_ROOT}}/.agents/library/README.md) — Danh mục Skills On-Demand & Experience Library dự án
 
-## 5. Mô Hình Thực Thi Đơn Luồng & 9 Specialized Subagents (`.agents/agents/`)
-- Thực thi tuần tự từng tác vụ một, cập nhật tiến độ rõ ràng, không để 2 agent ghi đè song song lên cùng một tập file.
+## 5. Mô Hình Thực Thi Đơn Luồng & Chính Sách Phân Vai 9 Specialized Subagents (`.agents/agents/`)
+- **Pha Khảo sát đa repo / đa module ($\ge 2$ repo hoặc truy vết E2E rộng)**: Bắt buộc giao cho subagent đọc **`research`** (ưu tiên model nhẹ `flash` cho quét nhanh) hoặc **`systems-architect`** (`inherit`/`pro`) khảo sát rộng & tóm tắt đường dẫn/luồng E2E nhằm giữ sạch context của Agent chính.
+- **Pha Triển khai đơn luồng**: Thực thi tuần tự từng tác vụ một, không để 2 coding agent ghi đè song song lên cùng một tập file.
+- **Pha Nghiệm thu — Cổng `code-reviewer` Fresh-Context Bắt Buộc**: Trước khi đề xuất commit hoặc bàn giao **tác vụ lớn/trọng yếu** (chạm $\ge 2$ repo/package, $\ge 5$ file, $\ge 150$ dòng diff, hoặc chạm đường găng: Thanh toán/Tài chính, Tồn kho, Đơn hàng, Auth/RBAC, Queue Consumer, Shared Schema/DTO, Migration), **BẮT BUỘC gọi subagent `code-reviewer` trong fresh context window** (chỉ truyền `git diff` + plan + rules; chỉ miễn cho sửa nhỏ $\le 3$ file, $< 50$ dòng không chạm đường găng).
 - Subagents chuyên trách: `systems-architect`, `backend-engineer`, `frontend-engineer`, `integration-specialist`, `qa-debugger`, `code-reviewer`, `ba-business-analyst`, `uiux-design-specialist`, `devops-sre-engineer`.

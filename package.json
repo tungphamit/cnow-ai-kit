@@ -1,6 +1,6 @@
 {
   "name": "cnow-ai-kit",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Project-Agnostic Global AI Governance, Skills, Rules, Harness² & First-Run Workspace Auto-Discovery cho 6 vị trí IT (Claude Code, Antigravity, VS Code, Cursor)",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,10 @@
 # Global AI Kit Changelog
 
+## 3.2.1 (2026-12-23)
+- Cưỡng chế **Chính sách Phân vai Subagent theo 3 Pha** trên `AGENTS.md`, `code-review.md`, `role-baseline-techlead-senior.md` và `code-review/SKILL.md`:
+  - Khảo sát đa repo/package ($\ge 2$ repo): bắt buộc giao đọc rộng cho `research` (`flash`) hoặc `systems-architect` (`inherit`/`pro`) để chống phình ngữ cảnh Agent chính.
+  - Nghiệm thu độc lập: tác vụ lớn/trọng yếu ($\ge 2$ repo, $\ge 5$ file, $\ge 150$ dòng diff, hoặc chạm đường găng bảo mật/tài chính/tồn kho/đơn hàng/consumer/schema) bắt buộc gọi subagent `code-reviewer` trong **fresh context window**.
+
 ## 3.2.0 (2026-12-23)
 - Tích hợp sẵn **MCP Servers cho Jira, Playwright & Chrome DevTools** (non-destructive merge vào `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` và mẫu Antigravity `.agents/mcp-config.antigravity.example.json`):
   - **Jira Cloud (Atlassian Official Remote MCP — OAuth 2.1)** & **Jira Server/Data Center (`sooperset/mcp-atlassian` qua `uvx` dùng biến môi trường an toàn)**.

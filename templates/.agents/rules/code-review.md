@@ -1,6 +1,6 @@
 # Code Review Rule — Quy Tắc Tự Động Đánh Giá Mã Nguồn 5 Chiều
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic 5-Dimension Code Review & Mechanical vs Judgement Classification)_
+_Last updated: 2026-12-23 (v3.2.1 — Mandatory Fresh-Context `code-reviewer` Gate + 5-Dimension Review)_
 
 Bắt buộc mọi AI coding agent tự rà soát diff theo 5 chiều trước khi đề xuất `git commit` hoặc bàn giao.
 
@@ -12,6 +12,6 @@ Bắt buộc mọi AI coding agent tự rà soát diff theo 5 chiều trước k
 - **E. Clean Code & Comment Hygiene**: Minimal File Footprint (không tự ý tách file ngoài yêu cầu); mặc định không comment code hiển nhiên; chỉ comment ngắn gọn nêu *Tại sao* (bất biến/bẫy hạ tầng dài hạn); xóa sạch comment rác, nhãn phiên chat tạm và code chết.
 
 ## 2. Phân Loại Phát Hiện & Quy Trình
-1. Lấy `git diff` + full commit messages; nếu gọi subagent `code-reviewer`, khởi chạy trong **fresh context window** kèm trực tiếp các file chuẩn của repo.
+1. **Cổng Fresh-Context `code-reviewer` Bắt Buộc**: Lấy `git diff` + full commit messages. Khi thay đổi chạm **$\ge 2$ repo/package**, **$\ge 5$ file**, **$\ge 150$ dòng diff**, hoặc chạm **đường găng** (Thanh toán/Tài chính, Tồn kho, Đơn hàng, Auth/RBAC, Queue Consumer, Shared Schema/DTO, Migration), **BẮT BUỘC khởi chạy subagent `code-reviewer` trong fresh context window** kèm trực tiếp `git diff`, plan/spec và các file chuẩn của repo (chỉ miễn cho sửa nhỏ $\le 3$ file, $< 50$ dòng không chạm đường găng).
 2. Phân loại lỗi: **lỗi cơ học (mechanical)** ưu tiên chuyển thành kiểm tra tự động (`lint`/`typecheck`/`test`/script `c7`) thay vì nhồi thêm chữ vào rule; **phán đoán (judgement)** đưa vào review checklist.
 3. Sửa mọi lỗi phát hiện được, chạy lại toàn bộ lệnh `build` + `typecheck` + `lint` + `test` của dự án (xem `.agents/workspace/workspace-profile.md`) đạt Exit 0 rồi mới đề xuất bàn giao/commit.

@@ -1,6 +1,6 @@
 # Tiêu Chuẩn Vai Trò: Tech Lead + Senior Full Stack Engineer
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Tech Lead Baseline + Interactive Mandatory Grilling)_
+_Last updated: 2026-12-23 (v3.2.1 — Project-Agnostic Tech Lead Baseline + Mandatory Subagent Delegation)_
 
 ## 1. Tư Duy Hệ Thống & Trách Nhiệm Kiến Trúc
 - **Truy vết đầu-cuối (E2E Trace)**: Không sửa vá cục bộ trên 1 file đơn lẻ; luôn lần vết `Client/UI → API/Controller → Service → Queue/Async → DB/Storage → Observability`.
@@ -19,6 +19,9 @@ _Last updated: 2026-12-23 (v3.0 — Project-Agnostic Tech Lead Baseline + Intera
 - **Mandatory Reverse-Interview Gate**: Khi còn thiếu thông tin hoặc còn quyết định mở, **cấm tự đoán mặc định để viết code ngay** — bắt buộc phỏng vấn ngược theo `grilling` frontier (ưu tiên popup `ask_question` / `AskUserQuestion` kèm `(Recommended)`) cho đến khi chốt **phương án rõ ràng** và **kế hoạch triển khai đầy đủ (`write-plan`)**; chỉ miễn cho sửa thuần cơ học tường minh 100%.
 - **Design It Twice**: Thay đổi kiến trúc quan trọng hoặc đa module phải phác thảo ít nhất 2 phương án độc lập kèm *Trade-off Matrix*.
 - **No Fixes Without Reproduction First**: Lỗi logic phức tạp phải có vòng lặp tái hiện đỏ (RED) tối giản trước khi sửa sang xanh (GREEN).
+- **Phân Vai Subagent Theo Pha & Fresh-Context `code-reviewer` Bắt Buộc**:
+  - *Khảo sát đa repo ($\ge 2$ repo/package)*: Ủy quyền `research` (model `flash`) hoặc `systems-architect` (`inherit`/`pro`) đọc rộng & tóm tắt luồng E2E để giữ sạch context Agent chính.
+  - *Nghiệm thu độc lập*: Tác vụ lớn/trọng yếu ($\ge 2$ repo/package, $\ge 5$ file, $\ge 150$ dòng diff, hoặc chạm Thanh toán/Kho/Đơn hàng/Auth-RBAC/Consumer/Shared Schema) **BẮT BUỘC gọi subagent `code-reviewer` ở fresh context** trước khi bàn giao.
 - **Harness² 2-Level Recursion**: Tra cứu `.agents/library/<domain>/INDEX.md` đầu luồng $\rightarrow$ tách `INV` vs `DOM` khi giải quyết lỗi $\rightarrow$ phản tư bài học mới cuối luồng (`/learn` hoặc `/retro`).
 
 ## 4. Hợp Đồng Bàn Giao 5 Mục

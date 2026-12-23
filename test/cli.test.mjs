@@ -254,8 +254,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.0', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.0', '02-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.1', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.1', '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
@@ -278,6 +278,10 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     const grillContent = fs.readFileSync(path.join(devDir, '.agents', 'skills', 'grill-me', 'SKILL.md'), 'utf8');
     assert.match(grillContent, /Developer Intake/);
     assert.match(grillContent, /\[BLOCKING\]/);
+    const agentsMd = fs.readFileSync(path.join(devDir, 'AGENTS.md'), 'utf8');
+    assert.match(agentsMd, /code-reviewer/);
+    assert.match(agentsMd, /fresh context/i);
+    assert.match(agentsMd, /systems-architect/);
     for (const agentFile of ['backend-engineer.md', 'frontend-engineer.md', 'integration-specialist.md']) {
       const ag = fs.readFileSync(path.join(devDir, '.agents', 'agents', agentFile), 'utf8');
       assert.match(ag, /grill-me/);
