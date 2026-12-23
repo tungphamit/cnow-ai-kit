@@ -1,5 +1,12 @@
 # Global AI Kit Changelog
 
+## 3.2.0 (2026-12-23)
+- Tích hợp sẵn **MCP Servers cho Jira, Playwright & Chrome DevTools** (non-destructive merge vào `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` và mẫu Antigravity `.agents/mcp-config.antigravity.example.json`):
+  - **Jira Cloud (Atlassian Official Remote MCP — OAuth 2.1)** & **Jira Server/Data Center (`sooperset/mcp-atlassian` qua `uvx` dùng biến môi trường an toàn)**.
+  - **Playwright MCP (`@playwright/mcp@latest`)** kèm cờ `--install-chromium` tải sẵn trình duyệt Chromium.
+  - **Chrome DevTools MCP (`chrome-devtools-mcp@latest`)** debug Console/Network/Core Web Vitals.
+- Bổ sung lệnh mới `mcp-setup`, tùy chọn `--no-mcp`/`--mcp`/`--install-chromium`, kiểm tra sẵn sàng trình duyệt & MCP trong `doctor`, mục cấu hình MCP trong Local Web UI (`/api/mcp-setup`), dọn sạch bảo toàn MCP riêng của user khi `uninstall`, và cẩm nang hướng dẫn chi tiết `.agents/docs/MCP-SETUP-GUIDE.md`.
+
 ## 3.1.1 (2026-12-23)
 - Bổ sung **Chế độ Developer Requirement Intake (Jira / Message từ BA, PM, PO)** trực tiếp vào `grill-me`, `brainstorm`, 3 Developer Subagents (`backend-engineer`, `frontend-engineer`, `integration-specialist`), `spec-driven-development.md` và SDD Playbook:
   - Tự khảo sát codebase trước (*Zero Fact Questions*) rồi soi 6 điểm mù nghiệp vụ hay thiếu trong ticket/tin nhắn.

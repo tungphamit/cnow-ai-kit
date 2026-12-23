@@ -254,8 +254,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.1', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.1.1', '02-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.0', '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.0', '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
@@ -324,6 +324,27 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
       const stateJson = await stateRes.json();
       assert.equal(Object.keys(stateJson.profiles).length, 6);
       assert.equal(stateJson.workspaceProfile, null);
+      assert.ok(stateJson.mcpCatalog['jira-cloud']);
+      assert.ok(stateJson.mcpCatalog.playwright);
+      assert.ok(stateJson.mcpCatalog['chrome-devtools']);
+
+      // Kiểm thử cấu hình MCP qua API /api/mcp-setup
+      const mcpSetupRes = await fetch(`${base}/api/mcp-setup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          servers: ['playwright', 'chrome-devtools', 'jira-server'],
+          clients: ['claude', 'vscode'],
+        }),
+      });
+      assert.equal(mcpSetupRes.status, 200);
+      const mcpSetupJson = await mcpSetupRes.json();
+      assert.equal(mcpSetupJson.ok, true);
+      const claudeMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.mcp.json'), 'utf8'));
+      assert.equal(claudeMcp.mcpServers['jira-atlassian'].command, 'uvx');
+      assert.equal(claudeMcp.mcpServers.playwright.args[1], '@playwright/mcp@latest');
+      const vscodeMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.vscode', 'mcp.json'), 'utf8'));
+      assert.equal(vscodeMcp.servers['chrome-devtools'].type, 'stdio');
 
       // Chặn scan nếu thiếu consentGranted: true
       const deniedScan = await fetch(`${base}/api/scan`, {
@@ -403,26 +424,63 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     }
   });
 
-  it('uninstall gỡ sạch managed files nhưng bảo toàn permissions riêng trong .claude/settings.json', () => {
+  it('uninstall gỡ sạch managed files & managed MCP entries nhưng bảo toàn permissions và custom MCP riêng của user', () => {
     fs.mkdirSync(path.join(tmpDir, '.claude'), { recursive: true });
     fs.writeFileSync(
       path.join(tmpDir, '.claude', 'settings.json'),
       JSON.stringify({ permissions: { allow: ['Read'] } }, null, 2),
       'utf8',
     );
+    fs.writeFileSync(
+      path.join(tmpDir, '.mcp.json'),
+      JSON.stringify({ mcpServers: { 'my-custom-mcp': { command: 'node', args: ['custom.js'] } } }, null, 2),
+      'utf8',
+    );
 
     assert.equal(runCli(['init', '--dir', tmpDir], tmpDir).status, 0);
+
+    // Xác minh init tự merge MCP (playwright, chrome-devtools, atlassian) mà vẫn giữ my-custom-mcp + có hướng dẫn MCP-SETUP-GUIDE.md
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'docs', 'MCP-SETUP-GUIDE.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.cursor', 'mcp.json')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.vscode', 'mcp.json')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'mcp-config.antigravity.example.json')));
+    const mergedMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.mcp.json'), 'utf8'));
+    assert.ok(mergedMcp.mcpServers['my-custom-mcp']);
+    assert.ok(mergedMcp.mcpServers.playwright);
+    assert.ok(mergedMcp.mcpServers['chrome-devtools']);
+    assert.equal(mergedMcp.mcpServers.atlassian.url, 'https://mcp.atlassian.com/v2/mcp');
+
     assert.equal(runCli(['uninstall', '--dir', tmpDir], tmpDir).status, 0);
 
     assert.ok(!fs.existsSync(path.join(tmpDir, 'AGENTS.md')));
     assert.ok(!fs.existsSync(path.join(tmpDir, 'CLAUDE.md')));
     assert.ok(!fs.existsSync(path.join(tmpDir, '.agents')));
     assert.ok(!fs.existsSync(path.join(tmpDir, '.cnow-ai-kit.json')));
+    assert.ok(!fs.existsSync(path.join(tmpDir, '.cursor', 'mcp.json')));
+    assert.ok(!fs.existsSync(path.join(tmpDir, '.vscode', 'mcp.json')));
+
+    const remainingMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.mcp.json'), 'utf8'));
+    assert.deepEqual(remainingMcp, {
+      mcpServers: { 'my-custom-mcp': { command: 'node', args: ['custom.js'] } },
+    });
 
     const remainingSettings = JSON.parse(
       fs.readFileSync(path.join(tmpDir, '.claude', 'settings.json'), 'utf8'),
     );
     assert.deepEqual(remainingSettings, { permissions: { allow: ['Read'] } });
+
+    // Kiểm tra lệnh mcp-setup CLI & --no-mcp
+    const noMcpDir = path.join(tmpDir, 'no-mcp-ws');
+    fs.mkdirSync(noMcpDir, { recursive: true });
+    assert.equal(runCli(['init', '--role', 'developer', '--no-mcp', '--dir', noMcpDir], noMcpDir).status, 0);
+    assert.ok(!fs.existsSync(path.join(noMcpDir, '.mcp.json')));
+    assert.equal(
+      runCli(['mcp-setup', '--servers', 'playwright,chrome-devtools,jira-server', '--clients', 'claude,cursor', '--dir', noMcpDir], noMcpDir).status,
+      0,
+    );
+    const setupMcp = JSON.parse(fs.readFileSync(path.join(noMcpDir, '.mcp.json'), 'utf8'));
+    assert.equal(setupMcp.mcpServers['jira-atlassian'].command, 'uvx');
+    assert.ok(fs.existsSync(path.join(noMcpDir, '.cursor', 'mcp.json')));
   });
 
   it('spec init & spec status hoạt động với mã ticket bất kỳ (VD: PROJ-101) và nhận diện READY khi điền đủ nội dung', () => {

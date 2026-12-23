@@ -11,8 +11,9 @@ _Last updated: 2026-12-23 (`v3.1.0` — Chắt lọc chuẩn hóa từ `anthropi
 
 Kỹ năng kiểm thử ứng dụng Web chạy local bằng **Playwright**, tự động quản lý khởi động/tắt server kiểm thử, kiểm chứng hành vi UI, bắt lỗi console/network và chụp ảnh màn hình bằng chứng.
 
-## Helper Script tích hợp sẵn
+## Helper Script & MCP tích hợp sẵn
 - `scripts/with_server.py`: Quản lý vòng đời 1 hoặc nhiều server (VD: backend + frontend), tự chờ cổng sẵn sàng rồi chạy script test và dọn sạch tiến trình trong `finally`.
+- MCP trình duyệt đi kèm: `@playwright/mcp@latest` (thao tác E2E) và `chrome-devtools-mcp@latest` (soi Console/Network/Performance) — hướng dẫn kết nối & cài Chromium tại `.agents/docs/MCP-SETUP-GUIDE.md`.
 - Luôn chạy `python3 .agents/skills/webapp-testing/scripts/with_server.py --help` trước khi dùng; gọi trực tiếp dạng black-box thay vì đọc tràn source vào context.
 
 ## Cây quyết định (Decision Tree)

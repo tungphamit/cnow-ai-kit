@@ -11,8 +11,9 @@ _Last updated: 2026-12-23 (`v3.1.0` — Chắt lọc chuẩn hóa từ `lackeyjb
 
 Kỹ năng xây dựng và bảo trì bộ kiểm thử **Playwright E2E** tin cậy trong CI/CD, kiểm thử hành vi người dùng nhìn thấy thay vì chi tiết cài đặt nội bộ.
 
-## 1. Kiểm tra ngữ cảnh dự án trước khi viết test
+## 1. Kiểm tra ngữ cảnh dự án & MCP trước khi viết test
 - Đọc `.agents/workspace/workspace-profile.md` để biết đúng phiên bản Playwright, lệnh test (`pnpm test:e2e`, `npx playwright test`), cấu trúc thư mục và cổng dev server của dự án hiện tại.
+- Nếu cần thao tác trình duyệt trực tiếp qua AI Agent, dùng **Playwright MCP** (`@playwright/mcp@latest`) kết hợp **Chrome DevTools MCP** (`chrome-devtools-mcp@latest`) để soi Console/Network/CWV — cấu hình & cài Chromium theo `.agents/docs/MCP-SETUP-GUIDE.md` hoặc chạy `npx github:tungphamit/cnow-ai-kit mcp-setup --install-chromium`.
 - Nếu dự án chưa có cấu hình Playwright hoặc chưa rõ URL/tài khoản test synthetic, dùng popup `ask_question` / `AskUserQuestion` để chốt trước.
 
 ## 2. Thứ tự Ưu tiên Locator (User-Facing First)

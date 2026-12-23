@@ -114,7 +114,19 @@ Sau khi release, chạy `/learn` hoặc `/retro` để ghi bài học thực chi
 
 ---
 
-## 3. Kết Nối MCP Server (`cnow-ai-kit mcp`) Trên Claude Code & Antigravity
+## 3. Kết Nối MCP Servers: Jira, Playwright, Chrome DevTools & Workspace Kit
+
+Khi chạy `init`, kit đã tự động tạo/merge cấu hình MCP chuẩn cho Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) và mẫu Antigravity (`.agents/mcp-config.antigravity.example.json`).
+
+```bash
+# Tùy chỉnh Jira (Cloud OAuth hoặc Server/DC uvx), Playwright (+ tải sẵn Chromium) & Chrome DevTools:
+npx github:tungphamit/cnow-ai-kit mcp-setup
+npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud --install-chromium
+```
+
+Xem hướng dẫn chi tiết kết nối OAuth/Token cho từng nền tảng tại [MCP-SETUP-GUIDE.md](./MCP-SETUP-GUIDE.md) (hoặc `.agents/docs/MCP-SETUP-GUIDE.md` ngay trong workspace đã cài).
+
+### Kết nối thêm Workspace Read-Only MCP Server (`cnow-ai-kit mcp`)
 
 - **Claude Code**:
   ```bash

@@ -1,4 +1,4 @@
-# cnow-ai-kit (v3.1 — Project-Agnostic Global AI Engineering Kit)
+# cnow-ai-kit (v3.2 — Project-Agnostic Global AI Engineering Kit)
 
 **Bộ Global AI Governance, Skills, Rules, Subagents, Harness² (`c1..c8` + Experience Library) & First-Run Workspace Auto-Discovery** cho toàn bộ **6 vị trí IT** (`BA/PO`, `UI/UX`, `TechLead`, `Developer`, `QC/QA`, `DevOps/SRE`) — **100% độc lập với dự án**, cài được ngay sang bất kỳ codebase mới nào (Node/TypeScript, Python, Go, Rust, Java, PHP; Single-Repo, Monorepo hoặc Multi-Repo).
 
@@ -74,7 +74,11 @@ Khi chạy `init` (trên terminal), `scan` hoặc khi AI Agent mở phiên đầ
 # Quét lại workspace sau khi thêm repo mới hoặc nâng cấp package
 npx github:tungphamit/cnow-ai-kit scan
 
-# Kiểm tra sức khỏe workspace, hồ sơ dự án & bề mặt Harness² c1..c8
+# Cấu hình & cài đặt MCP Servers: Jira (Cloud OAuth / Server PAT), Playwright (+ Chromium), Chrome DevTools
+npx github:tungphamit/cnow-ai-kit mcp-setup
+npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud --install-chromium
+
+# Kiểm tra sức khỏe workspace, hồ sơ dự án, MCP/Playwright/Chrome & bề mặt Harness² c1..c8
 npx github:tungphamit/cnow-ai-kit doctor
 
 # Khởi tạo 6 Gates SDD cho bất kỳ mã ticket nào & xem tiến độ
@@ -90,6 +94,8 @@ npx github:tungphamit/cnow-ai-kit diff
 npx github:tungphamit/cnow-ai-kit model set hybrid
 npx github:tungphamit/cnow-ai-kit uninstall
 ```
+
+> 📖 Xem hướng dẫn chi tiết từng bước kết nối **Jira MCP (Cloud OAuth & Server/DC PAT)**, **Playwright MCP + Chromium** và **Chrome DevTools MCP** cho cả Antigravity, Claude Code, VS Code & Cursor tại [docs/MCP-SETUP-GUIDE.md](./docs/MCP-SETUP-GUIDE.md) (tự động cài sẵn vào `.agents/docs/MCP-SETUP-GUIDE.md` của workspace).
 
 ---
 

@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "description": "Danh sách Plugins & MCP Servers phổ quát khuyến nghị trên Gemini Antigravity và Claude Code (100% Project-Agnostic).",
+  "version": "3.2.0",
+  "description": "Danh sách Plugins & MCP Servers phổ quát khuyến nghị trên Gemini Antigravity, Claude Code, VS Code và Cursor (100% Project-Agnostic).",
   "bundled": [
     {
       "name": "global-engineering-suite",
@@ -11,18 +11,32 @@
   ],
   "plugins": [
     {
+      "name": "jira-atlassian",
+      "priority": "recommended",
+      "purpose": "Đọc/cập nhật Jira issues, comments, sprints và Confluence specs trực tiếp từ AI (hỗ trợ cả Jira Cloud OAuth lẫn Jira Server/Data Center qua uvx mcp-atlassian)",
+      "antigravity": "Cài plugin 'atlassian-twg-cli' từ Antigravity Marketplace (hoặc thêm serverUrl 'https://mcp.atlassian.com/v2/mcp' vào ~/.gemini/config/mcp_config.json)",
+      "claude": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp (hoặc chạy 'npx github:tungphamit/cnow-ai-kit mcp-setup')"
+    },
+    {
+      "name": "playwright",
+      "priority": "recommended",
+      "purpose": "Tự động hóa trình duyệt đa bước, kiểm thử E2E & thao tác DOM theo accessibility tree (Microsoft @playwright/mcp)",
+      "antigravity": "Thêm 'playwright' (npx -y @playwright/mcp@latest) từ .agents/mcp-config.antigravity.example.json vào ~/.gemini/config/mcp_config.json",
+      "claude": "claude mcp add playwright -- npx -y @playwright/mcp@latest (cài sẵn Chromium: npx -y playwright install chromium)"
+    },
+    {
+      "name": "chrome-devtools",
+      "priority": "recommended",
+      "purpose": "Debug UI, đo Core Web Vitals (LCP/CLS/INP), accessibility (WCAG), Console và Network trực tiếp trên Chrome (Google chrome-devtools-mcp)",
+      "antigravity": "Cài plugin 'chrome-devtools-plugin' từ Antigravity Marketplace (hoặc thêm npx -y chrome-devtools-mcp@latest vào ~/.gemini/config/mcp_config.json)",
+      "claude": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest"
+    },
+    {
       "name": "context7",
       "priority": "recommended",
       "purpose": "Tra cứu tài liệu chính thức theo phiên bản thực tế của các thư viện/framework phát hiện trong workspace",
       "antigravity": "Cài plugin 'context7' từ Antigravity Marketplace",
       "claude": "claude mcp add context7 -- npx -y @upstash/context7-mcp"
-    },
-    {
-      "name": "chrome-devtools",
-      "priority": "recommended",
-      "purpose": "Debug UI, đo Core Web Vitals (LCP/CLS/INP), accessibility (WCAG) và network request trên ứng dụng Web",
-      "antigravity": "Cài plugin 'chrome-devtools-plugin' từ Antigravity Marketplace",
-      "claude": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest"
     },
     {
       "name": "figma",
@@ -44,13 +58,6 @@
       "purpose": "Thiết kế mockup UI và sinh màn hình chuẩn Design System trước khi code frontend",
       "antigravity": "Cấu hình StitchMCP trong Antigravity MCP config",
       "claude": "Kết nối Stitch MCP server theo hướng dẫn tài khoản Google Stitch"
-    },
-    {
-      "name": "issue-tracker-mcp",
-      "priority": "optional",
-      "purpose": "Tra cứu Issue/Ticket (Jira, Linear, GitHub Issues) và tài liệu PRD/ADR của dự án",
-      "antigravity": "Cài plugin issue-tracker tương ứng từ Antigravity Marketplace",
-      "claude": "Cài đặt MCP server cho hệ thống quản lý ticket của dự án"
     },
     {
       "name": "modern-web-guidance",

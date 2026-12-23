@@ -24,6 +24,7 @@ import { loadAllProfiles } from '../lib/profile-composer.mjs';
 import { initSpecWorkspace, printSpecStatus } from '../lib/spec-manager.mjs';
 import { startMcpStdioServer } from '../lib/mcp-server.mjs';
 import { runInteractiveWorkspaceScan } from '../lib/workspace-scanner.mjs';
+import { installPlaywrightChromium, runInteractiveMcpSetup } from '../lib/mcp-setup.mjs';
 
 function printHelp() {
   console.log(`
@@ -46,8 +47,9 @@ ${COLORS.bold}Commands:${COLORS.reset}
   model         Quản lý Model AI Preset (model list | model set <preset>)
   contribute    Kiểm toán & mở Pull Request đóng góp bài học/skill mới lên GitHub
   spec          Quản lý quy trình SDD theo mã Ticket (spec init PROJ-101 | spec status PROJ-101)
+  mcp-setup     Cấu hình & cài đặt MCP Servers (Jira Cloud/Server, Playwright + Chromium, Chrome DevTools) cho các IDE/CLI
   mcp           Chạy Workspace Read-Only MCP Server (stdio JSON-RPC cho Claude Code & Antigravity)
-  doctor        Kiểm tra sức khỏe cài đặt, hồ sơ workspace, Harness² c1..c8 và danh sách MCP/Plugins khuyến nghị
+  doctor        Kiểm tra sức khỏe cài đặt, hồ sơ workspace, Harness² c1..c8 và trạng thái MCP/Playwright/Chrome
   list          Liệt kê 6 Role Profiles, Skills, Rules, Subagents & Experience Domains
   uninstall     Gỡ sạch các file do ${KIT_NAME} quản lý (bảo toàn cấu hình riêng của user)
 
@@ -66,6 +68,9 @@ ${COLORS.bold}Options:${COLORS.reset}
   --push                       Tự động push nhánh & mở PR khi chạy contribute
   --title "<text>"             Tiêu đề PR/commit cho lệnh contribute
   --no-hooks                   Bỏ qua cài đặt PreToolUse/PostToolUse hooks
+  --no-mcp                     Bỏ qua tự động tạo/merge file cấu hình MCP (.mcp.json, .cursor/mcp.json, .vscode/mcp.json)
+  --mcp <list>                 Chọn danh sách MCP khi init/mcp-setup: playwright,chrome-devtools,jira-cloud,jira-server,all,none
+  --install-chromium           Tải & cài sẵn trình duyệt Chromium cho Playwright (npx -y playwright install chromium)
   --dry-run                    Xem trước thay đổi mà không ghi file
   -v, --version                Hiển thị phiên bản
   -h, --help                   Hiển thị hướng dẫn
@@ -85,6 +90,9 @@ function parseArgs(argv) {
     dir: process.cwd(),
     dryRun: false,
     includeHooks: true,
+    includeMcp: true,
+    mcpServers: null,
+    installChromium: false,
     interactive: false,
     runScan: false,
     noScan: false,
@@ -102,6 +110,8 @@ function parseArgs(argv) {
     if (token === '-v' || token === '--version') return { command: 'version' };
     if (token === '--dry-run') { opts.dryRun = true; continue; }
     if (token === '--no-hooks') { opts.includeHooks = false; continue; }
+    if (token === '--no-mcp') { opts.includeMcp = false; continue; }
+    if (token === '--install-chromium') { opts.installChromium = true; continue; }
     if (token === '-i' || token === '--interactive') { opts.interactive = true; continue; }
     if (token === '--scan') { opts.runScan = true; continue; }
     if (token === '--no-scan') { opts.noScan = true; continue; }
@@ -133,6 +143,9 @@ function parseArgs(argv) {
 
     const titleVal = readVal('--title');
     if (titleVal !== null) { opts.title = titleVal; continue; }
+
+    const mcpVal = readVal('--mcp') ?? readVal('--servers');
+    if (mcpVal !== null) { opts.mcpServers = mcpVal; continue; }
 
     if (!token.startsWith('-')) positional.push(token);
   }
@@ -209,7 +222,10 @@ async function main() {
         if (opts.interactive) {
           await runInteractiveWizard(opts.dir);
         } else {
-          installKit(opts.dir, { ...opts, isUpdate: false });
+          const initStats = installKit(opts.dir, { ...opts, isUpdate: false });
+          if (opts.installChromium && initStats.mcpServers?.includes('playwright')) {
+            installPlaywrightChromium({ dryRun: opts.dryRun });
+          }
           if (!opts.noScan) {
             if (opts.runScan) {
               await runInteractiveWorkspaceScan(opts.dir, {
@@ -258,6 +274,16 @@ async function main() {
           console.error(`${COLORS.red}✗ Cách dùng: spec init <TICKET-ID> [--role <role>] | spec status <TICKET-ID>${COLORS.reset}`);
           process.exitCode = 1;
         }
+        return;
+      }
+      case 'mcp-setup': {
+        const mcpClients = opts.clientsExplicit ? opts.clients.split(',') : ['antigravity', 'claude', 'vscode', 'cursor'];
+        await runInteractiveMcpSetup(opts.dir, {
+          clients: mcpClients,
+          serversExplicit: opts.mcpServers,
+          installChromium: opts.installChromium,
+          dryRun: opts.dryRun,
+        });
         return;
       }
       case 'mcp':
