@@ -1,7 +1,7 @@
 # AGENTS.md — Global AI Engineering Contract (Project-Agnostic SSOT & Harness²)
 
 Tài liệu hợp đồng vận hành cấp cao nhất cho mọi AI coding agent (**Antigravity / Gemini**, **Claude Code**, **Cursor**, **VS Code Copilot**, **Codex**) trong workspace hiện tại.
-_Last updated: 2026-12-23 (v3.2.1 — Project-Agnostic Global Core + Mandatory Fresh-Context Review & Multi-Repo Research Delegation)_
+_Last updated: 2026-12-23 (v3.2.2 — Project-Agnostic Global Core + Optional CodeGraph MCP, Mandatory Fresh-Context Review & Multi-Repo Research Delegation)_
 
 ## 1. Cổng Khởi Tạo Workspace Lần Đầu (`First-Run Workspace Discovery Gate`)
 - **Kiểm tra hồ sơ dự án**: Trước khi bắt đầu tác vụ kỹ thuật đầu tiên, kiểm tra sự tồn tại của `.agents/workspace/workspace-profile.md`.

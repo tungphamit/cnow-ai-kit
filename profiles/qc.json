@@ -8,7 +8,8 @@
     "governance-ssot.md",
     "spec-driven-development.md",
     "testing-rules.md",
-    "code-review.md"
+    "code-review.md",
+    "codegraph.md"
   ],
   "skills": [
     "workspace-onboarding",

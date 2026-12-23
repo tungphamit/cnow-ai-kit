@@ -74,9 +74,9 @@ Khi chạy `init` (trên terminal), `scan` hoặc khi AI Agent mở phiên đầ
 # Quét lại workspace sau khi thêm repo mới hoặc nâng cấp package
 npx github:tungphamit/cnow-ai-kit scan
 
-# Cấu hình & cài đặt MCP Servers: Jira (Cloud OAuth / Server PAT), Playwright (+ Chromium), Chrome DevTools
+# Cấu hình & cài đặt MCP Servers: Jira (Cloud OAuth / Server PAT), Playwright (+ Chromium), Chrome DevTools & CodeGraph
 npx github:tungphamit/cnow-ai-kit mcp-setup
-npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud --install-chromium
+npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud,codegraph --install-chromium --init-codegraph
 
 # Kiểm tra sức khỏe workspace, hồ sơ dự án, MCP/Playwright/Chrome & bề mặt Harness² c1..c8
 npx github:tungphamit/cnow-ai-kit doctor
@@ -95,7 +95,7 @@ npx github:tungphamit/cnow-ai-kit model set hybrid
 npx github:tungphamit/cnow-ai-kit uninstall
 ```
 
-> 📖 Xem hướng dẫn chi tiết từng bước kết nối **Jira MCP (Cloud OAuth & Server/DC PAT)**, **Playwright MCP + Chromium** và **Chrome DevTools MCP** cho cả Antigravity, Claude Code, VS Code & Cursor tại [docs/MCP-SETUP-GUIDE.md](./docs/MCP-SETUP-GUIDE.md) (tự động cài sẵn vào `.agents/docs/MCP-SETUP-GUIDE.md` của workspace).
+> 📖 Xem hướng dẫn chi tiết từng bước kết nối **Jira MCP (Cloud OAuth & Server/DC PAT)**, **Playwright MCP + Chromium**, **Chrome DevTools MCP** và **CodeGraph MCP** cho cả Antigravity, Claude Code, VS Code & Cursor tại [docs/MCP-SETUP-GUIDE.md](./docs/MCP-SETUP-GUIDE.md) (tự động cài sẵn vào `.agents/docs/MCP-SETUP-GUIDE.md` của workspace).
 
 ---
 

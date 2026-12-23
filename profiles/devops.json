@@ -9,7 +9,8 @@
     "spec-driven-development.md",
     "architecture-reliability.md",
     "git-workflow.md",
-    "code-review.md"
+    "code-review.md",
+    "codegraph.md"
   ],
   "skills": [
     "workspace-onboarding",

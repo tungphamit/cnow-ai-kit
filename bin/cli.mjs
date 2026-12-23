@@ -24,7 +24,13 @@ import { loadAllProfiles } from '../lib/profile-composer.mjs';
 import { initSpecWorkspace, printSpecStatus } from '../lib/spec-manager.mjs';
 import { startMcpStdioServer } from '../lib/mcp-server.mjs';
 import { runInteractiveWorkspaceScan } from '../lib/workspace-scanner.mjs';
-import { installPlaywrightChromium, runInteractiveMcpSetup } from '../lib/mcp-setup.mjs';
+import {
+  DEFAULT_MCP_SERVERS,
+  initCodegraphIndex,
+  installPlaywrightChromium,
+  resolveMcpServerIds,
+  runInteractiveMcpSetup,
+} from '../lib/mcp-setup.mjs';
 
 function printHelp() {
   console.log(`
@@ -47,7 +53,7 @@ ${COLORS.bold}Commands:${COLORS.reset}
   model         Quản lý Model AI Preset (model list | model set <preset>)
   contribute    Kiểm toán & mở Pull Request đóng góp bài học/skill mới lên GitHub
   spec          Quản lý quy trình SDD theo mã Ticket (spec init PROJ-101 | spec status PROJ-101)
-  mcp-setup     Cấu hình & cài đặt MCP Servers (Jira Cloud/Server, Playwright + Chromium, Chrome DevTools) cho các IDE/CLI
+  mcp-setup     Cấu hình & cài đặt MCP Servers (Jira Cloud/Server, Playwright + Chromium, Chrome DevTools, CodeGraph) cho các IDE/CLI
   mcp           Chạy Workspace Read-Only MCP Server (stdio JSON-RPC cho Claude Code & Antigravity)
   doctor        Kiểm tra sức khỏe cài đặt, hồ sơ workspace, Harness² c1..c8 và trạng thái MCP/Playwright/Chrome
   list          Liệt kê 6 Role Profiles, Skills, Rules, Subagents & Experience Domains
@@ -69,8 +75,9 @@ ${COLORS.bold}Options:${COLORS.reset}
   --title "<text>"             Tiêu đề PR/commit cho lệnh contribute
   --no-hooks                   Bỏ qua cài đặt PreToolUse/PostToolUse hooks
   --no-mcp                     Bỏ qua tự động tạo/merge file cấu hình MCP (.mcp.json, .cursor/mcp.json, .vscode/mcp.json)
-  --mcp <list>                 Chọn danh sách MCP khi init/mcp-setup: playwright,chrome-devtools,jira-cloud,jira-server,all,none
+  --mcp <list>                 Chọn danh sách MCP khi init/mcp-setup: playwright,chrome-devtools,jira-cloud,jira-server,codegraph,all,none
   --install-chromium           Tải & cài sẵn trình duyệt Chromium cho Playwright (npx -y playwright install chromium)
+  --init-codegraph             Tắt telemetry & khởi tạo chỉ mục CodeGraph (.codegraph/) cho workspace khi chọn MCP codegraph
   --dry-run                    Xem trước thay đổi mà không ghi file
   -v, --version                Hiển thị phiên bản
   -h, --help                   Hiển thị hướng dẫn
@@ -93,6 +100,7 @@ function parseArgs(argv) {
     includeMcp: true,
     mcpServers: null,
     installChromium: false,
+    initCodegraph: false,
     interactive: false,
     runScan: false,
     noScan: false,
@@ -112,6 +120,7 @@ function parseArgs(argv) {
     if (token === '--no-hooks') { opts.includeHooks = false; continue; }
     if (token === '--no-mcp') { opts.includeMcp = false; continue; }
     if (token === '--install-chromium') { opts.installChromium = true; continue; }
+    if (token === '--init-codegraph') { opts.initCodegraph = true; continue; }
     if (token === '-i' || token === '--interactive') { opts.interactive = true; continue; }
     if (token === '--scan') { opts.runScan = true; continue; }
     if (token === '--no-scan') { opts.noScan = true; continue; }
@@ -222,9 +231,28 @@ async function main() {
         if (opts.interactive) {
           await runInteractiveWizard(opts.dir);
         } else {
-          const initStats = installKit(opts.dir, { ...opts, isUpdate: false });
+          let effectiveMcpServers = opts.mcpServers;
+          if (opts.initCodegraph) {
+            if (!opts.includeMcp) {
+              console.warn(`${COLORS.yellow}⚠ Cờ --init-codegraph bị bỏ qua vì có --no-mcp.${COLORS.reset}`);
+            } else {
+              const base = effectiveMcpServers !== null ? resolveMcpServerIds(effectiveMcpServers) : [...DEFAULT_MCP_SERVERS];
+              if (!base.includes('codegraph')) base.push('codegraph');
+              effectiveMcpServers = base;
+            }
+          }
+          const initStats = installKit(opts.dir, { ...opts, mcpServers: effectiveMcpServers, isUpdate: false });
           if (opts.installChromium && initStats.mcpServers?.includes('playwright')) {
-            installPlaywrightChromium({ dryRun: opts.dryRun });
+            const cr = installPlaywrightChromium({ dryRun: opts.dryRun });
+            if (!cr.ok) {
+              console.error(`${COLORS.yellow}⚠ Không thể cài tự động Chromium (${cr.error}). Chạy thủ công: npx -y playwright install chromium${COLORS.reset}`);
+            }
+          }
+          if (opts.initCodegraph && initStats.mcpServers?.includes('codegraph')) {
+            const cg = initCodegraphIndex(opts.dir, { dryRun: opts.dryRun });
+            if (!cg.ok) {
+              console.error(`${COLORS.yellow}⚠ Không thể khởi tạo CodeGraph tự động (${cg.error}). Chạy thủ công: npx -y @colbymchenry/codegraph init --local-only${COLORS.reset}`);
+            }
           }
           if (!opts.noScan) {
             if (opts.runScan) {
@@ -282,6 +310,7 @@ async function main() {
           clients: mcpClients,
           serversExplicit: opts.mcpServers,
           installChromium: opts.installChromium,
+          initCodegraph: opts.initCodegraph,
           dryRun: opts.dryRun,
         });
         return;

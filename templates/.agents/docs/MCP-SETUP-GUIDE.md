@@ -1,8 +1,8 @@
-# Hướng Dẫn Cài Đặt & Kết Nối MCP: Jira, Playwright & Chrome DevTools (`v3.2.0`)
+# Hướng Dẫn Cài Đặt & Kết Nối MCP: Jira, Playwright, Chrome DevTools & CodeGraph (`v3.2.2`)
 
-_Last updated: 2026-12-23 (`v3.2.0` — Project-Agnostic MCP Integration Guide cho Antigravity, Claude Code, VS Code & Cursor)_
+_Last updated: 2026-12-23 (`v3.2.2` — Project-Agnostic MCP Integration Guide cho Antigravity, Claude Code, VS Code & Cursor)_
 
-Tài liệu này hướng dẫn từng bước cách cài đặt và kết nối 3 MCP Server cốt lõi giúp AI Agent **đọc/cập nhật Jira trực tiếp**, **tự động hóa kiểm thử E2E bằng Playwright**, và **debug Console/Network/Core Web Vitals qua Chrome DevTools**.
+Tài liệu này hướng dẫn từng bước cách cài đặt và kết nối 4 MCP Server cốt lõi giúp AI Agent **đọc/cập nhật Jira trực tiếp**, **tự động hóa kiểm thử E2E bằng Playwright**, **debug Console/Network/Core Web Vitals qua Chrome DevTools**, và **truy vết AST/call-graph tiết kiệm token bằng CodeGraph**.
 
 ---
 
@@ -20,11 +20,11 @@ Bạn có thể tùy chỉnh lại hoặc cài thêm trình duyệt Chromium b�
 # Chế độ tương tác: chọn Jira Cloud / Jira Server, Playwright (+ tải Chromium), Chrome DevTools
 npx github:tungphamit/cnow-ai-kit mcp-setup
 
-# Hoặc cài nhanh 1 dòng (kèm tải sẵn trình duyệt Chromium cho Playwright):
-npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud --install-chromium
+# Hoặc cài nhanh 1 dòng (kèm tải sẵn trình duyệt Chromium cho Playwright + khởi tạo CodeGraph):
+npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud,codegraph --install-chromium --init-codegraph
 
 # Nếu công ty dùng Jira Server / Data Center (on-premise):
-npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-server --install-chromium
+npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-server,codegraph --install-chromium --init-codegraph
 
 # Kiểm tra trạng thái toàn bộ MCP & trình duyệt trên máy:
 npx github:tungphamit/cnow-ai-kit doctor
@@ -172,7 +172,54 @@ npx -y playwright install chromium
 
 ---
 
-## 5. Xử Lý Lỗi Thường Gặp (Troubleshooting)
+## 5. Cài Đặt & Kết Nối CodeGraph MCP (`@colbymchenry/codegraph` — MIT)
+
+**Mục đích**: Xây dựng đồ thị mã nguồn AST + call-graph lưu trong SQLite WAL (`.codegraph/codegraph.db`) và tự động đồng bộ nền khi file thay đổi. Khi chạy MCP, CodeGraph chỉ mở **1 tool duy nhất (`codegraph_explore`)** giúp trả về source code gốc + call paths + blast radius trong 1 lượt gọi — giảm mạnh số lần `grep`/đọc file thô và giảm ~90% schema overhead so với các server nhiều tool.
+
+### Bước 1 — Cài đặt binary nhanh (khuyến nghị) hoặc chạy trực tiếp qua `npx`
+- **Cài binary standalone** (khởi động nhanh nhất, hỗ trợ macOS/Linux):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh
+  codegraph telemetry off
+  ```
+- **Hoặc không cần cài trước**: Cấu hình do `cnow-ai-kit mcp-setup --servers ...,codegraph` sinh ra dùng `npx -y @colbymchenry/codegraph serve --mcp --no-telemetry` nên chạy được ngay trên macOS, Linux và Windows.
+
+### Bước 2 — Khởi tạo chỉ mục cho workspace (`--local-only`)
+```bash
+# Tạo chỉ mục cục bộ (tự thêm .codegraph/.gitignore để không lẫn vào Git):
+codegraph init --local-only
+# Hoặc qua npx:
+npx -y @colbymchenry/codegraph init --local-only
+```
+Nếu dự án có thư mục thử nghiệm, bản build vendored hoặc git worktrees, tạo file `codegraph.json` ở thư mục gốc để loại trừ trước khi index:
+```json
+{
+  "exclude": [
+    ".worktrees/",
+    "scratch/",
+    "**/vendor/**",
+    "**/assets/ckeditor/**"
+  ]
+}
+```
+
+### Bước 3 — Kết nối MCP theo từng nền tảng
+- **Claude Code / Cursor / VS Code**: Chạy `npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud,codegraph` (hoặc chọn `CodeGraph MCP` trong Local Web UI).
+- **Gemini Antigravity**: Copy khối `"codegraph"` từ `.agents/mcp-config.antigravity.example.json` vào `~/.gemini/config/mcp_config.json` (nếu đã cài binary, có thể trỏ `"command"` về đường dẫn binary `codegraph` để khởi động tức thì):
+  ```json
+  {
+    "mcpServers": {
+      "codegraph": {
+        "command": "npx",
+        "args": ["-y", "@colbymchenry/codegraph", "serve", "--mcp", "--no-telemetry"]
+      }
+    }
+  }
+  ```
+
+---
+
+## 6. Xử Lý Lỗi Thường Gặp (Troubleshooting)
 
 1. **Lỗi `Executable doesn't exist` khi dùng Playwright MCP**:
    - Chạy `npx -y playwright install chromium` rồi khởi động lại IDE/Claude Code.
@@ -182,5 +229,7 @@ npx -y playwright install chromium
    - Trong Claude Code gõ `/mcp` → chọn `atlassian` → Authenticate lại. Đảm bảo tài khoản Atlassian có quyền đọc dự án Jira tương ứng.
 4. **Jira Server/DC báo `uvx: command not found`**:
    - Cài `uv` (`curl -LsSf https://astral.sh/uv/install.sh | sh`), mở terminal mới kiểm tra `uvx --version` rồi khởi động lại IDE.
-5. **Quy tắc bảo mật bắt buộc**:
-   - Tuyệt đối không dán `JIRA_API_TOKEN` hay `JIRA_PERSONAL_TOKEN` trực tiếp vào `.mcp.json` nếu file đó được commit lên Git. Luôn dùng OAuth (Jira Cloud) hoặc biến môi trường / cấu hình `--scope user` ngoài repo.
+5. **CodeGraph báo chưa có chỉ mục hoặc dữ liệu cũ (stale)**:
+   - Chạy `codegraph init --local-only` lần đầu tại thư mục gốc workspace (hoặc `codegraph sync` nếu dùng CLI ngoài phiên MCP). Kiểm tra `codegraph.json` đã loại trừ `vendor/` hay thư mục thử nghiệm nặng.
+6. **Quy tắc bảo mật bắt buộc**:
+   - Tuyệt đối không dán `JIRA_API_TOKEN` hay `JIRA_PERSONAL_TOKEN` trực tiếp vào `.mcp.json` nếu file đó được commit lên Git. Luôn dùng OAuth (Jira Cloud) hoặc biến môi trường / cấu hình `--scope user` ngoài repo. Với CodeGraph, luôn bật cờ `--no-telemetry` và `codegraph telemetry off`.

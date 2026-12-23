@@ -7,6 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createWebUiServer } from '../lib/web-ui.mjs';
 import { handleMcpRequest } from '../lib/mcp-server.mjs';
+import { resolveMcpServerIds } from '../lib/mcp-setup.mjs';
+import { KIT_VERSION } from '../lib/constants.mjs';
 import { runGlobalAudit } from '../scripts/audit-global.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -254,8 +256,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.1', '00-PROJECT-INSTRUCTIONS.md')));
-    assert.ok(fs.existsSync(path.join(baDir, 'ai-knowledge-ba-v3.2.1', '02-SKILLS-BUNDLE.md')));
+    assert.ok(fs.existsSync(path.join(baDir, `ai-knowledge-ba-v${KIT_VERSION}`, '00-PROJECT-INSTRUCTIONS.md')));
+    assert.ok(fs.existsSync(path.join(baDir, `ai-knowledge-ba-v${KIT_VERSION}`, '02-SKILLS-BUNDLE.md')));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
@@ -268,6 +270,7 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-security-owasp-audit', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qa-debugger.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.agents', 'rules', 'codegraph.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
 
     // Kiểm tra Developer profile có sẵn grill-me/brainstorm & Gate 0 Jira/BA-PM-PO trong cả 3 Developer subagents
@@ -331,13 +334,15 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
       assert.ok(stateJson.mcpCatalog['jira-cloud']);
       assert.ok(stateJson.mcpCatalog.playwright);
       assert.ok(stateJson.mcpCatalog['chrome-devtools']);
+      assert.ok(stateJson.mcpCatalog.codegraph);
+      assert.equal(typeof stateJson.mcpStatus.codegraphInstalled, 'boolean');
 
-      // Kiểm thử cấu hình MCP qua API /api/mcp-setup
+      // Kiểm thử cấu hình MCP qua API /api/mcp-setup (kèm CodeGraph)
       const mcpSetupRes = await fetch(`${base}/api/mcp-setup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          servers: ['playwright', 'chrome-devtools', 'jira-server'],
+          servers: ['playwright', 'chrome-devtools', 'jira-server', 'codegraph'],
           clients: ['claude', 'vscode'],
         }),
       });
@@ -347,8 +352,10 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
       const claudeMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.mcp.json'), 'utf8'));
       assert.equal(claudeMcp.mcpServers['jira-atlassian'].command, 'uvx');
       assert.equal(claudeMcp.mcpServers.playwright.args[1], '@playwright/mcp@latest');
+      assert.deepEqual(claudeMcp.mcpServers.codegraph.args, ['-y', '@colbymchenry/codegraph', 'serve', '--mcp', '--no-telemetry']);
       const vscodeMcp = JSON.parse(fs.readFileSync(path.join(tmpDir, '.vscode', 'mcp.json'), 'utf8'));
       assert.equal(vscodeMcp.servers['chrome-devtools'].type, 'stdio');
+      assert.equal(vscodeMcp.servers.codegraph.type, 'stdio');
 
       // Chặn scan nếu thiếu consentGranted: true
       const deniedScan = await fetch(`${base}/api/scan`, {
@@ -473,18 +480,48 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     );
     assert.deepEqual(remainingSettings, { permissions: { allow: ['Read'] } });
 
-    // Kiểm tra lệnh mcp-setup CLI & --no-mcp
+    // Kiểm tra resolveMcpServerIds([]) trả rỗng (không rơi về default khi Web UI bỏ tick hết)
+    assert.deepEqual(resolveMcpServerIds([]), []);
+    assert.ok(resolveMcpServerIds(null).includes('playwright'));
+
+    // Kiểm tra lệnh mcp-setup CLI (kèm codegraph + --dry-run --init-codegraph) & đồng bộ manifest
     const noMcpDir = path.join(tmpDir, 'no-mcp-ws');
     fs.mkdirSync(noMcpDir, { recursive: true });
     assert.equal(runCli(['init', '--role', 'developer', '--no-mcp', '--dir', noMcpDir], noMcpDir).status, 0);
+    assert.ok(fs.existsSync(path.join(noMcpDir, '.agents', 'rules', 'codegraph.md')));
     assert.ok(!fs.existsSync(path.join(noMcpDir, '.mcp.json')));
+
+    // Tạo sẵn custom MCP để xác minh uninstall chỉ gỡ key kit quản lý (gồm codegraph)
+    fs.writeFileSync(
+      path.join(noMcpDir, '.mcp.json'),
+      JSON.stringify({ mcpServers: { 'team-custom-mcp': { command: 'node', args: ['srv.js'] } } }, null, 2),
+    );
     assert.equal(
-      runCli(['mcp-setup', '--servers', 'playwright,chrome-devtools,jira-server', '--clients', 'claude,cursor', '--dir', noMcpDir], noMcpDir).status,
+      runCli(['mcp-setup', '--servers', 'playwright,chrome-devtools,jira-server,codegraph', '--clients', 'claude,cursor', '--dir', noMcpDir], noMcpDir).status,
       0,
     );
     const setupMcp = JSON.parse(fs.readFileSync(path.join(noMcpDir, '.mcp.json'), 'utf8'));
     assert.equal(setupMcp.mcpServers['jira-atlassian'].command, 'uvx');
+    assert.equal(setupMcp.mcpServers.codegraph.command, 'npx');
+    assert.ok(setupMcp.mcpServers.codegraph.args.includes('--no-telemetry'));
+    assert.ok(setupMcp.mcpServers['team-custom-mcp']);
     assert.ok(fs.existsSync(path.join(noMcpDir, '.cursor', 'mcp.json')));
+
+    // Xác minh .cnow-ai-kit.json đã đồng bộ mcpServers sau mcp-setup
+    const syncedManifest = JSON.parse(fs.readFileSync(path.join(noMcpDir, '.cnow-ai-kit.json'), 'utf8'));
+    assert.ok(syncedManifest.mcpServers.includes('codegraph'));
+
+    // Xác minh init --init-codegraph tự thêm codegraph khi không truyền --mcp
+    const initCgDir = path.join(tmpDir, 'init-cg-ws');
+    fs.mkdirSync(initCgDir, { recursive: true });
+    const dryInitCg = runCli(['init', '--role', 'devops', '--init-codegraph', '--dry-run', '--no-scan', '--dir', initCgDir], initCgDir);
+    assert.equal(dryInitCg.status, 0);
+    assert.match(dryInitCg.stdout, /telemetry off.*init --yes --local-only/);
+
+    // Uninstall gỡ sạch key codegraph nhưng bảo toàn team-custom-mcp
+    assert.equal(runCli(['uninstall', '--dir', noMcpDir], noMcpDir).status, 0);
+    const leftMcp = JSON.parse(fs.readFileSync(path.join(noMcpDir, '.mcp.json'), 'utf8'));
+    assert.deepEqual(leftMcp, { mcpServers: { 'team-custom-mcp': { command: 'node', args: ['srv.js'] } } });
   });
 
   it('spec init & spec status hoạt động với mã ticket bất kỳ (VD: PROJ-101) và nhận diện READY khi điền đủ nội dung', () => {

@@ -1,5 +1,5 @@
 {
-  "version": "3.2.0",
+  "version": "3.2.2",
   "description": "Danh sách Plugins & MCP Servers phổ quát khuyến nghị trên Gemini Antigravity, Claude Code, VS Code và Cursor (100% Project-Agnostic).",
   "bundled": [
     {
@@ -30,6 +30,13 @@
       "purpose": "Debug UI, đo Core Web Vitals (LCP/CLS/INP), accessibility (WCAG), Console và Network trực tiếp trên Chrome (Google chrome-devtools-mcp)",
       "antigravity": "Cài plugin 'chrome-devtools-plugin' từ Antigravity Marketplace (hoặc thêm npx -y chrome-devtools-mcp@latest vào ~/.gemini/config/mcp_config.json)",
       "claude": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest"
+    },
+    {
+      "name": "codegraph",
+      "priority": "recommended",
+      "purpose": "Đồ thị AST + call-graph SQLite WAL & auto-sync (1 MCP tool codegraph_explore) giúp giảm mạnh token grep/đọc file, phân tích impact/blast radius đa repo (MIT, --no-telemetry)",
+      "antigravity": "Cài CLI (curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh), tắt telemetry và thêm 'codegraph' (serve --mcp --no-telemetry) vào ~/.gemini/config/mcp_config.json",
+      "claude": "npx github:tungphamit/cnow-ai-kit mcp-setup --servers playwright,chrome-devtools,jira-cloud,codegraph --init-codegraph"
     },
     {
       "name": "context7",
