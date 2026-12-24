@@ -1,6 +1,6 @@
 ---
 name: domain-model
-description: "Quy trình thiết kế mô hình domain (Domain Modeling), xây dựng Ngôn ngữ chung (Ubiquitous Language GLOSSARY.md / CONTEXT.md), lập hồ sơ quyết định kiến trúc (ADR) và bảo vệ ranh giới module."
+description: "Thiết kế mô hình domain (DDD): xây dựng Ubiquitous Language, ranh giới Bounded Context, lập ADR và bảo vệ ranh giới module."
 ---
 
 # Thiết Kế Mô Hình Domain, Glossary & ADR (Project-Agnostic)

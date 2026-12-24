@@ -2,7 +2,7 @@
 name: ba-user-story-mapping
 role: ba
 upstream_source: "rohanpatriot/product-skills (Story Mapping) & phuryn/pm-skills (user-stories) & deanpeters/Product-Manager-Skills"
-description: "Lập Bản đồ Hành trình Người dùng (Jeff Patton User Story Mapping), cắt lát Walking Skeleton / Release Slices và viết User Stories chuẩn 3 C's (Card, Conversation, Confirmation) + tiêu chí INVEST sẵn sàng vào Sprint."
+description: "Lập User Story Mapping (Jeff Patton), cắt lát Walking Skeleton / MVP Release và kiểm soát độ hoàn thiện hành trình người dùng."
 ---
 
 # BA User Story Mapping & INVEST User Stories

@@ -2,7 +2,7 @@
 name: ba-process-modeling-bpmn
 role: ba
 upstream_source: "IIBA BABOK Process Modeling & deanpeters/Product-Manager-Skills"
-description: "Mô hình hóa quy trình nghiệp vụ AS-IS vs TO-BE (Flowchart/Swimlane, State Machine, Sequence Mermaid), rà soát điểm nghẽn, nhánh ngoại lệ/phê duyệt, trạng thái mồ côi và khoảng trống phân quyền trước khi thiết kế kỹ thuật."
+description: "Mô hình hóa quy trình nghiệp vụ AS-IS vs TO-BE (Swimlane/Flowchart, State Machine) phát hiện điểm nghẽn và nhánh ngoại lệ."
 ---
 
 # BA Business Process Modeling (AS-IS / TO-BE & State Machine)

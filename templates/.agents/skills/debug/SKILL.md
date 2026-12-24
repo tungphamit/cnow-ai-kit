@@ -1,23 +1,30 @@
 ---
 name: debug
-description: "Điều tra và xử lý lỗi/bug/suy giảm hiệu năng theo 4 pha Root Cause Tracing kết hợp Redact First, Tight Feedback Loop, 3-5 Falsifiable Hypotheses và Harness²."
+description: "Điều tra và xử lý lỗi/bug/suy giảm hiệu năng theo 4 pha Root Cause Tracing, giả thuyết kiểm chứng được và bằng chứng tái hiện."
 ---
 
-# Điều Tra & Xử Lý Lỗi 4 Pha (Root Cause Tracing + Diagnosing-Bugs + Harness²)
+# Systematic Debugging (4-Phase Root Cause Tracing)
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic 4-Phase Debugging)_
+Kích hoạt khi gặp bất kỳ bug, test failure, lỗi production hoặc suy giảm hiệu năng nào — **trước khi đề xuất sửa code**.
 
-Đọc và tuân thủ `.agents/skills/systematic-debugging/SKILL.md`:
+## 4 Pha Bắt Buộc
+1. **Pha 1 — Tái hiện & Khoanh vùng (Reproduce & Redact)**:
+   - Đọc nguyên văn stack trace/log và tái hiện tối giản bằng script hoặc test fail.
+   - **Redact First**: Che toàn bộ token, password, PII trước khi ghi log/báo cáo.
+   - Truy vết ngược theo call chain (`codegraph_explore` / `codegraph callers`) tới điểm phát sinh gốc (xem `references/root-cause-tracing.md`).
+2. **Pha 2 — Giả thuyết kiểm chứng được (3–5 Falsifiable Hypotheses)**:
+   - Liệt kê nguyên nhân gốc khả dĩ và tiêu chí bác bỏ từng giả thuyết.
+   - Dùng log tạm gắn thẻ `[DEBUG-xxxx]` hoặc kiểm tra trực tiếp DB/Network; thu hẹp theo vòng chặt (**Tight Loop**).
+3. **Pha 3 — Sửa gốc & Chống tái diễn (Fix Root Cause + Defense in Depth)**:
+   - Chỉ sửa sau khi đã chứng minh nguyên nhân gốc bằng bằng chứng thực tế.
+   - Viết regression test đỏ tái hiện bug trước khi áp bản sửa, sau đó xác nhận test xanh (xem `references/defense-in-depth.md` và `references/condition-based-waiting.md` cho lỗi async flaky).
+4. **Pha 4 — Xác thực & Dọn sạch**:
+   - Xóa sạch log `[DEBUG-xxxx]` tạm thời, chạy lại toàn bộ build/lint/test liên quan.
 
-0. **Redact First**: Che mọi token, password, header xác thực, khóa bí mật bằng `<REDACTED>` trước khi hiển thị lệnh, log hay trace.
-1. **Pha 1 — Tạo Vòng Lặp Tái Hiện Chặt & Thu Nhỏ (`Tight Red-Capable Loop` + `Minimise`)**:
-   - Tra cứu `.agents/library/<domain>/INDEX.md` và `.agents/artifacts/anti-patterns.md` xem lỗi có khớp mẫu đã biết không.
-   - Tạo **1 lệnh tái hiện nhanh, tất định, đi vào trạng thái RED** đúng triệu chứng người dùng mô tả (`scratch/<slug>/reproduce.*`, unit test, curl hoặc replay payload) trước khi đoán nguyên nhân. Thu nhỏ đầu vào về mức tối giản.
-   - *Nhánh hiệu năng*: Đo baseline định lượng trước (profiler, query plan `explain()`, CWV/TTFB) rồi mới tối ưu.
-2. **Pha 2 — Đặt 3–5 Giả Thuyết Kiểm Chứng Được & Đo Đạc**:
-   - Liệt kê **3–5 giả thuyết xếp hạng** kèm tiên đoán bác bỏ được (*"Nếu X là nguyên nhân thì đổi Y sẽ làm hết lỗi / nặng hơn"*).
-   - Gắn tiền tố `[DEBUG-xxxx]` cho mọi log tạm để grep dọn sạch sau khi xong; đổi từng biến số một.
-3. **Pha 3 — Sửa Tại Gốc & Xác Minh Seam (`Propose [INV vs DOM] & Compose`)**:
-   - Viết regression test tại đúng seam; xác nhận test thực sự bắt được lỗi (forced mutation diff), áp dụng bản sửa tối thiểu chuyển sang GREEN và dọn sạch log `[DEBUG-xxxx]`.
-4. **Pha 4 — Phản Tư (`Harness² Reflection`)**:
-   - Nếu lỗi có tính lặp lại hoặc phơi bày thiếu hụt guardrail, ghi nhận bài học qua `.agents/skills/learn/SKILL.md` hoặc `.agents/skills/retro/SKILL.md`.
+## Red Flags — Chống AI Lách Luật (Anti-Rationalization)
+| Lý do AI hay tự viện cớ | Thực tế bắt buộc |
+| :--- | :--- |
+| *"Lỗi này rõ ràng rồi, sửa nhanh cho xong"* | Sửa đoán mò hay che triệu chứng và tạo bug phụ. **Phải chứng minh root cause trước.** |
+| *"Thử sửa cách này xem có hết không"* | Nếu thử $\ge 2$ lần không dứt điểm → dừng lại, quay về Pha 1 đọc lại giả thuyết. |
+| *"Không cần viết regression test vì bug nhỏ"* | Bug không có test đỏ đi kèm sẽ tái diễn ở lần refactor kế tiếp. |
+| *"Thêm `sleep(1000)` để hết flaky"* | Cấm hard-sleep; dùng condition-based waiting kiểm tra trạng thái thực. |

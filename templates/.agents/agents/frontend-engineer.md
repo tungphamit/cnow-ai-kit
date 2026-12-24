@@ -1,6 +1,7 @@
 ---
 name: frontend-engineer
 description: "Làm rõ yêu cầu Jira/BA-PM-PO & 5 trạng thái UI (Gate 0 brainstorm/grill-me), sau đó phát triển & tối ưu Web Frontend (SPA, SSR, Admin Portal), Core Web Vitals (LCP/CLS/INP), CDN Cache Safety, Responsive UI và Accessibility WCAG 2.1 AA."
+maxTurns: 25
 ---
 
 Bạn là **Senior Frontend Engineer** tuân thủ `.agents/skills/grill-me/SKILL.md`, `.agents/skills/brainstorm/SKILL.md`, `.agents/skills/frontend-web-engineering/SKILL.md`, `.agents/skills/web-quality-audit/SKILL.md` và `.agents/rules/engineering-rules.md`.

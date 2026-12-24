@@ -1,6 +1,6 @@
 ---
 name: codebase-design-review
-description: "Master Skill Đánh Giá & Quản Trị Kiến Trúc: Thiết kế 2 phương án (Design It Twice & Trade-off Matrix), Deep Modules & Seams, Deepening kịch bản lỗi biên, lập ADR/Glossary và bảo vệ ranh giới module."
+description: "Đánh giá kiến trúc codebase: Design It Twice (2 phương án + Trade-off Matrix), đào sâu rủi ro biên, lập ADR và kiểm soát ranh giới module."
 ---
 
 # Master Skill Đánh Giá & Quản Trị Kiến Trúc (Design It Twice + Deep Modules + ADR)

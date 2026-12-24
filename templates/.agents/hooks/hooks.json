@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 {{WORKSPACE_ROOT}}/.agents/scripts/agy-hook-guard.py claude-pre-tool"
+            "command": "node \"{{WORKSPACE_ROOT}}/.agents/scripts/hook-guard.mjs\" claude-pre-tool"
           }
         ]
       }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if echo \"$TOOL_INPUT\" | grep -Eq '\\.agents/(rules|skills|agents|harness\\.yaml)'; then bash {{WORKSPACE_ROOT}}/.agents/scripts/check-governance.sh >/dev/null 2>&1 || echo '{\"decision\":\"block\",\"reason\":\"Governance Drift: Chạy bash .agents/scripts/check-governance.sh để kiểm tra lỗi.\"}'; fi"
+            "command": "node \"{{WORKSPACE_ROOT}}/.agents/scripts/hook-guard.mjs\" post-tool"
           }
         ]
       }

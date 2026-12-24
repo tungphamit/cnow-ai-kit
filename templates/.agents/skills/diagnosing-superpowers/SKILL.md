@@ -1,6 +1,6 @@
 ---
 name: diagnosing-superpowers
-description: "Chẩn đoán sự cố khi AI Agent (Claude Code hoặc Gemini Antigravity) bỏ qua skill, không kích hoạt hook hoặc trôi ngữ cảnh, kèm bảo vệ chống rò rỉ dữ liệu riêng tư và prompt injection trong transcript."
+description: "Chẩn đoán sự cố khi AI Agent bỏ qua skill, lặp việc hoặc dùng sai context; phân tích transcript và đề xuất sửa rule/skill."
 upstream_source: "obra/superpowers@v7.1.0 (diagnosing-superpowers)"
 version: "7.1.0-cnow"
 ---

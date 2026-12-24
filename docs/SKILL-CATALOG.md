@@ -1,62 +1,73 @@
-# Danh Mục Bộ Global Skill & Nguồn Gốc Chuyên Môn (`v3.1.0`)
+# Danh Mục Global Skills, Rules & Subagents (`v4.0.0`)
 
-_Last updated: 2026-12-23 (`v3.1.0` — 100% Project-Agnostic Global Engineering Kit · 57 Global Skills)_
+_Last updated: 2026-12-24 (`v4.0.0` — 100% Project-Agnostic · 47 Canonical Skills · 10 Path-Scoped Rules · 9 Least-Privilege Subagents)_
 
-Tài liệu này mô tả **kiến trúc tri thức 2 tầng** của `cnow-ai-kit v3.0.0` và nguồn gốc các bộ AI Agent Skill chuẩn mực quốc tế đã được tổng hợp dưới dạng **trung lập công nghệ & trung lập dự án (100% Project-Agnostic)**, áp dụng đồng nhất cho mọi dự án phần mềm trên **Claude Code**, **Gemini Antigravity**, **VS Code** và **Cursor**.
-
----
-
-## 1. Kiến Trúc Tri Thức 2 Tầng (Global Core vs Project Local Memory)
-
-1. **Tầng 1 — Global Engineering Core (Đóng gói sẵn trong Kit)**:
-   - Chỉ chứa **nguyên lý kỹ thuật, quy trình SDLC, tư duy kiến trúc, pattern độ tin cậy & kinh nghiệm xử lý sự cố phổ quát**.
-   - **Tuyệt đối KHÔNG chứa** version package cứng, tên thương hiệu/đối tác cụ thể, mã ticket dự án cũ hay đường dẫn cá nhân — được bảo vệ tự động bởi `npm run audit:global`.
-2. **Tầng 2 — Project Local Memory (Tự động khởi tạo tại workspace đích sau khi xin quyền)**:
-   - Khi chạy `scan` / `init --scan` hoặc kích hoạt skill `workspace-onboarding`, người dùng cấp quyền rõ ràng để quét chỉ-đọc cấu trúc workspace (bỏ qua `.env*`/secrets), sinh ra `.agents/workspace/workspace-profile.{md,json}` chứa đúng ngôn ngữ, framework, version, lệnh build/test và nhánh Git của dự án đó.
-   - Bài học thực chiến phát sinh trong quá trình vận hành dự án được ghi riêng tại `.agents/library/` (6 miền kỹ thuật phổ quát: `backend`, `frontend`, `database`, `security-integration`, `testing-qa`, `devops-git`).
+Tài liệu này mô tả **kiến trúc Hybrid 3-Tier chống Context Rot** của `cnow-ai-kit v4.0.0`, cơ chế **chống Skill Shadowing (SkillsBench 2026)** và danh mục đầy đủ **47 Canonical Skills**, **10 On-Demand Rules** và **9 Least-Privilege Subagents** áp dụng đồng nhất cho mọi dự án phần mềm trên **Gemini Antigravity**, **Claude Code**, **VS Code (Copilot)**, **Cursor** và **App Bundle** (Claude Projects / Gemini Gems).
 
 ---
 
-## 2. Các Bộ Skill Nền Tảng Quốc Tế Đã Đóng Gói (`v3.0.0`)
+## 1. Kiến Trúc Hybrid 3-Tier & Chống Context Rot (`v4.0.0`)
 
-### 2.1. `obra/superpowers` (`v7.1.0`) + `mattpocock/skills` (`v1.3.2`) — Kỷ luật SDLC & Phỏng vấn Ngược
-- **Skills tiêu biểu**:
-  `using-superpowers`, `brainstorm` / `brainstorming`, `grill-me`, `grilling`, `write-plan`, `execute-plan`, `single-flow-task-execution`, `systematic-debugging`, `debug`, `tdd` / `test-driven-development`, `verify`, `code-review`, `code-review-assistant`, `worktree`, `finish-branch`, `retro`, `writing-skills`, `diagnosing-superpowers`.
-- **Điểm nâng cấp nổi bật trong `v3.0.0`**:
-  - **Mandatory Reverse-Interview Gate (Gate 0)** ưu tiên giao diện **popup hỏi đáp trực quan** (`ask_question` trên Antigravity / `AskUserQuestion` trên Claude Code) với lựa chọn `(Recommended)` đặt đầu tiên.
-  - **Iron Law of Verification**: Chạy lệnh kiểm chứng thật (`build`, `typecheck`, `lint`, `test`) của dự án trước mọi tuyên bố hoàn thành.
-  - **Root Cause Tracing 4 pha** & **Minimal Surgical Edits** (chống tự ý refactor tràn lan).
-
-### 2.2. `google-research/harness2` — Bề mặt `c1..c8` & Thư viện Kinh nghiệm Đệ quy
-- **Skills & Công cụ**: `harness2`, `learn`, `workspace-doctor`, `workspace-onboarding`, cùng `.agents/harness.yaml`, `.agents/library/` và bộ kiểm toán `check-harness2-surface.py` + `check-governance.sh`.
-- **Giá trị cốt lõi**: Kiểm soát ngân sách ngữ cảnh Always-On ($\le 24,000$ chars) và chuẩn hóa việc rút kinh nghiệm (`cue → lesson → evidence`) cục bộ cho từng dự án.
-
-### 2.3. `nextlevelbuilder/ui-ux-pro-max-skill` — Design Intelligence
-- **Skill**: `ui-ux-pro-max` (kết hợp `uiux-design-spec-handoff`, `web-quality-audit`, `dashboard-analytics-delivery`).
-- **Giá trị cốt lõi**: Cơ sở dữ liệu thiết kế cục bộ (phong cách, bảng màu, font pairing, UX guidelines, WCAG 2.1 AA, biểu đồ) giúp UI/UX Designer và Frontend Dev dựng màn hình nhất quán, Responsive Mobile-First.
-
-### 2.4. `OthmanAdi/planning-with-files` & `graphify` — Bộ nhớ Dài hạn & Đồ thị Codebase
-- **Skills**: `planning-with-files`, `graphify` (+ rule `graphify.md`).
-- **Giá trị cốt lõi**: Duy trì kế hoạch dài hạn bằng file trên ổ đĩa khi làm việc đa repo/nhiều bước và truy vấn đồ thị phụ thuộc để giảm tiêu thụ token đọc mã nguồn.
-
-### 2.5. `anthropics/skills` — Chuẩn Mở `SKILL.md` & `webapp-testing`
-- Toàn bộ **57 Global Skills** tuân thủ YAML frontmatter chuẩn (`name`, `description`, `role`, `upstream_source`), chỉ nạp chi tiết khi khớp ngữ cảnh để giữ context tinh gọn trên mọi nền tảng AI.
-- Tích hợp trực tiếp `webapp-testing` kèm script thực thi `scripts/with_server.py` từ `anthropics/skills` để khởi chạy/tắt server tự động và kiểm thử Playwright.
-
-### 2.6. Bộ Tinh Hoa Cộng Đồng GitHub cho QC / QA & BA / PO (`v3.1.0`)
-- **QC / QA**: `anthropics/skills` (`webapp-testing` + `with_server.py`), `garrytan/gstack` (`/qa`), `qualiow/qualiow-exploratory-testing-skills`, `lackeyjb/playwright-skill`, `petrkindlmann/qa-skills` (Playwright POM, Bug Triage Fingerprinting, OWASP Top 10 2025 Security Testing).
-- **BA / PO**: `garrytan/gstack` (`/office-hours`, `/plan-ceo-review`), `phuryn/pm-skills` (Opportunity Score, RICE/ICE/WSJF/MoSCoW, User Stories & Job Stories), `deanpeters/Product-Manager-Skills`, `alirezarezvani/claude-skills`, `rohanpatriot/product-skills` (Opportunity Solution Tree, Story Mapping, JTBD) & IIBA BABOK Process Modeling.
+1. **Tầng 1 — Always-On Core (`<= 8,000 chars`, thực tế ~5.5K chars)**:
+   - `AGENTS.md` (biên dịch động theo đúng role cài đặt, **0 dead router links**) + `.agents/AGENTS.md` + thin vendor adapter (`CLAUDE.md` / `GEMINI.md` / `CURSOR.md`).
+   - Sử dụng giọng điềm tĩnh chuẩn GCBC (*Goal–Context–Boundaries–Checks*), gắn `<important if="...">` cho điều kiện biên, và tách bạch rõ `MEMORY.md` (ghi chú cá nhân) với `.agents/library/` (kinh nghiệm chung của dự án).
+2. **Tầng 2 — On-Demand & Path-Scoped Rules (10 Rules + `workspace-profile.md`)**:
+   - Toàn bộ 10 rules trong `.agents/rules/*.md` dùng `trigger: model_decision` kèm `paths:` glob (biên dịch thành single-string brace expansion `{a,b}` cho Claude Code & Cursor — giữ đủ **100% globs**, không rơi pattern).
+   - Hồ sơ tri thức cục bộ của từng dự án (`.agents/workspace/workspace-profile.{md,json}`) chỉ nạp khi cần sau bước xin quyền quét (`scan`), hỗ trợ đọc chung `codegraph.json` (`exclude`), `.cnow-scan-ignore`, `--exclude` và phân tầng repo (`Shared Core`, `Backend API`, `Frontend Web`, `Worker / Queue`, `Infra / Tooling`).
+3. **Tầng 3 — Progressive Disclosure Skills (47 Canonical Skills + `references/`)**:
+   - Tuân thủ chuẩn mở `agentskills.io`: **0 trùng lặp trigger**, `<= 420` dòng/file, `description <= 185` chars; tài liệu tham chiếu chi tiết tách sang `references/` để chỉ đọc khi kích hoạt.
+   - **Chống Skill Shadowing**: Mặc định IDE/CLI chỉ cài **6–12 Core Skills/role** (thêm `--all-skills` hoặc tick trong Web UI để cài đủ Optional Skill Packs); riêng **App Bundle** (`Claude Projects` / `Gemini Gems`) luôn tự động xuất **FULL role skills** (`skills + optionalSkills`).
 
 ---
 
-## 3. Bộ Global Engineering & Role Skills (6 Vị Trí IT — 57 Skills)
+## 2. Phân Bổ Core Skills vs Full Skills Theo 6 Vị Trí IT
 
-| Nhóm chuyên môn | Global Skills (`v3.1.0`) | Subagents tương ứng |
-| :--- | :--- | :--- |
-| **Onboarding & Governance** | `workspace-onboarding`, `harness2`, `learn`, `retro`, `git-branch-squash`, `squash-branch` (+ plugin `workspace-doctor`) | `systems-architect` |
-| **Kiến trúc & Thiết kế** | `codebase-design-review`, `domain-model`, `graphify`, `planning-with-files` | `systems-architect` |
-| **Backend, Dữ liệu & Tích hợp** | `backend-api-engineering`, `database-indexing-optimization`, `cloud-storage-s3`, `payment-webhook-reliability` | `backend-engineer`, `integration-specialist` |
-| **Frontend & Chất lượng Web** | `frontend-web-engineering`, `web-quality-audit`, `dashboard-analytics-delivery`, `ui-ux-pro-max`, `uiux-design-spec-handoff` | `frontend-engineer`, `uiux-design-specialist` |
-| **BA / Product (8)** | `ba-product-discovery`, `ba-user-story-mapping`, `ba-prioritization-frameworks`, `ba-jtbd-requirements`, `ba-process-modeling-bpmn`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary` | `ba-business-analyst` |
-| **QC / QA & Kiểm thử (12)** | `webapp-testing`, `qa-exploratory-testing`, `playwright-e2e-automation`, `qa-bug-triage-report`, `qa-security-owasp-audit`, `qc-test-plan-matrix`, `qc-regression-checklist`, `qc-api-contract-audit`, `tdd`, `test-driven-development`, `systematic-debugging`, `verify` | `qa-debugger`, `code-reviewer` |
-| **DevOps / SRE (3)** | `devops-release-readiness`, `devops-ci-cd`, `devops-incident-runbook` | `devops-sre-engineer` |
+| Vai trò (`--role`) | Core Skills (Mặc định IDE/CLI) | Full Skills (`--all-skills` / App Bundle) | Subagents đi kèm |
+| :--- | :---: | :---: | :--- |
+| **`ba`** | **7** (`workspace-onboarding`, `brainstorm`, `grill-me`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`, `ba-product-discovery`) | **16** *(+ Story Mapping, Prioritization, JTBD, BPMN, `write-plan`, `domain-model`, `learn`, `retro`, `planning-with-files`)* | `ba-business-analyst`, `systems-architect` |
+| **`uiux`** | **6** (`workspace-onboarding`, `brainstorm`, `grill-me`, `ui-ux-pro-max`, `uiux-design-spec-handoff`, `web-quality-audit`) | **9** *(+ `frontend-web-engineering`, `learn`, `retro`)* | `uiux-design-specialist`, `frontend-engineer` |
+| **`techlead`** | **12** (`workspace-onboarding`, `brainstorm`, `grill-me`, `write-plan`, `execute-plan`, `codebase-design-review`, `tdd`, `debug`, `code-review`, `verify`, `worktree`, `finish-branch`) | **47** *(toàn bộ Canonical Skills)* | Toàn bộ **9** Subagents |
+| **`developer`** | **12** (`workspace-onboarding`, `brainstorm`, `grill-me`, `write-plan`, `execute-plan`, `tdd`, `debug`, `code-review`, `verify`, `worktree`, `finish-branch`, `webapp-testing`) | **23** *(+ Backend, Frontend, DB Indexing, S3, Payment Webhook, Dashboard, `ui-ux-pro-max`, `harness2`, `learn`, `retro`, `planning-with-files`)* | `systems-architect`, `backend-engineer`, `frontend-engineer`, `integration-specialist`, `qa-debugger`, `code-reviewer` |
+| **`qc`** | **8** (`workspace-onboarding`, `grill-me`, `qc-test-plan-matrix`, `webapp-testing`, `qa-exploratory-testing`, `qa-bug-triage-report`, `qa-security-owasp-audit`, `verify`) | **15** *(+ `qc-api-contract-audit`, `qc-regression-checklist`, `web-quality-audit`, `tdd`, `debug`, `learn`, `retro`)* | `qa-debugger`, `code-reviewer` |
+| **`devops`** | **7** (`workspace-onboarding`, `grill-me`, `devops-ci-cd`, `devops-incident-runbook`, `devops-release-readiness`, `verify`, `finish-branch`) | **13** *(+ `cloud-storage-s3`, `database-indexing-optimization`, `web-quality-audit`, `worktree`, `learn`, `retro`)* | `devops-sre-engineer`, `systems-architect` |
+
+---
+
+## 3. Các Nguồn Tinh Hoa Quốc Tế & Công Cụ Nền Tảng (`v4.0.0`)
+
+- **`obra/superpowers` (`v7.1.0`) + `mattpocock/skills` (`v1.3.2`)**: Kỷ luật SDLC (`brainstorm`, `grill-me` popup hỏi đáp ngược, `write-plan`, `execute-plan`, `tdd`, `debug` 4 pha, `code-review` 5 chiều, `verify` Iron Law, `worktree`, `finish-branch`, `retro`, `writing-skills`, `diagnosing-superpowers`).
+- **`google-research/harness2` + Cross-Platform Node.js Guardrails**: Bề mặt `c1..c8`, Experience Library 6 miền phổ quát (`.agents/library/`), cùng bộ kiểm toán & guardrail thuần Node.js **`check-governance.mjs`** và **`hook-guard.mjs`** (chạy mượt trên macOS/Linux/Windows không cần Bash/Python; whitelist `.env.example`, `.env.sample`, `.env.template`, `.env.dist`).
+- **CodeGraph (`@colbymchenry/codegraph` + `.agents/rules/codegraph.md`)**: Đồ thị AST + call-graph SQLite WAL tự đồng bộ nền, cung cấp 1 MCP tool duy nhất (`codegraph_explore`) giúp truy vết call paths & blast radius tiết kiệm token thay thế hoàn toàn `graphify`.
+- **`nextlevelbuilder/ui-ux-pro-max-skill` (Curated 196 KB)**: Giữ đúng **4 file CSV cốt lõi** trong `references/` (`colors.csv`, `typography.csv`, `ui-reasoning.csv`, `ux-guidelines.csv`) để tra cứu offline siêu nhẹ kết hợp Figma / Stitch / Chrome DevTools MCP.
+- **`anthropics/skills` & Bộ QC/BA Cộng Đồng**: Chuẩn mở `SKILL.md`, `webapp-testing` (kèm `scripts/with_server.py` & Playwright Accessibility Tree), `garrytan/gstack`, `phuryn/pm-skills`, `petrkindlmann/qa-skills` (OWASP Top 10 2025, Bug Triage Fingerprinting) & IIBA BABOK.
+
+---
+
+## 4. Danh Mục 47 Canonical Skills
+
+| Nhóm chuyên môn | Canonical Skills (47) |
+| :--- | :--- |
+| **Onboarding & Governance (7)** | `workspace-onboarding`, `using-superpowers`, `harness2`, `learn`, `retro`, `writing-skills`, `diagnosing-superpowers` |
+| **SDLC Workflow Core (10)** | `brainstorm`, `grill-me`, `write-plan`, `execute-plan`, `tdd`, `debug`, `code-review`, `verify`, `worktree`, `finish-branch` |
+| **Kiến trúc & Kế hoạch dài hạn (3)** | `codebase-design-review`, `domain-model`, `planning-with-files` |
+| **Backend, Dữ liệu & Tích hợp (4)** | `backend-api-engineering`, `database-indexing-optimization`, `cloud-storage-s3`, `payment-webhook-reliability` |
+| **Frontend, UI/UX & Web Quality (5)** | `frontend-web-engineering`, `dashboard-analytics-delivery`, `ui-ux-pro-max`, `uiux-design-spec-handoff`, `web-quality-audit` |
+| **BA / Product (8)** | `ba-product-discovery`, `ba-user-story-mapping`, `ba-prioritization-frameworks`, `ba-jtbd-requirements`, `ba-process-modeling-bpmn`, `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary` |
+| **QC / QA & Bảo mật (7)** | `webapp-testing`, `qa-exploratory-testing`, `qa-bug-triage-report`, `qa-security-owasp-audit`, `qc-test-plan-matrix`, `qc-api-contract-audit`, `qc-regression-checklist` |
+| **DevOps / SRE (3)** | `devops-ci-cd`, `devops-incident-runbook`, `devops-release-readiness` |
+
+---
+
+## 5. Bảng 9 Subagents Chuẩn Least-Privilege & Effort Mapping (`v4.0.0`)
+
+| Subagent | Vai trò | `maxTurns` | Hạn chế quyền / Cô lập | `effort` mặc định (Frontier Presets) |
+| :--- | :--- | :---: | :--- | :---: |
+| `systems-architect` | Khảo sát đa repo, E2E trace, Design It Twice, ADR | `15` | `disallowedTools: [Write, Edit]` | `high` |
+| `code-reviewer` | Kiểm toán fresh-context 5 chiều + Regression Guard | `12` | `disallowedTools: [Write, Edit]` | `high` |
+| `integration-specialist` | Thanh toán, Webhook HMAC/RSA, S3, đối soát | `25` | — | `high` |
+| `qa-debugger` | Exploratory QA, Playwright E2E, OWASP, Debug 4 pha | `20` | `isolation: worktree` | `high` |
+| `backend-engineer` | Gate 0 Jira/BA-PM-PO + Backend API, Queue, DB | `25` | — | `medium` |
+| `frontend-engineer` | Gate 0 Jira/BA-PM-PO + SPA/SSR, CWV, WCAG | `25` | — | `medium` |
+| `ba-business-analyst` | Phỏng vấn ngược, Product Discovery, PRD, AC | `12` | `disallowedTools: [Bash]` | `medium` |
+| `uiux-design-specialist` | Design Tokens, 5 trạng thái UI, WCAG 2.1 AA | `12` | `disallowedTools: [Bash]` | `medium` |
+| `devops-sre-engineer` | CI/CD, Incident Runbook, Release & Rollback | `18` | — | `medium` |

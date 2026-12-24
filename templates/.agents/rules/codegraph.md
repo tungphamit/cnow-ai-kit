@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Kích hoạt khi workspace có chỉ mục CodeGraph (.codegraph/) để ưu tiên dùng codegraph_explore hoặc CLI codegraph trước khi grep/đọc nhiều file thô.
+description: "Ưu tiên dùng CodeGraph (.codegraph/) qua codegraph_explore hoặc CLI codegraph trước khi grep rộng."
 ---
 
 # CodeGraph — Code Intelligence & Impact Graph Rule

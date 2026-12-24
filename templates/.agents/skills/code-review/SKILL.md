@@ -1,19 +1,25 @@
 ---
 name: code-review
-description: "Tự động đánh giá chất lượng mã nguồn thay đổi theo 5 chiều kết hợp fresh-context review subagent, phân loại Mechanical vs Judgement và kiểm toán bề mặt Harness²."
+description: "Kiểm toán mã nguồn 5 chiều (Bảo mật, Hiệu năng, Độ tin cậy, Type-safety, Clean Code), điều phối fresh-context reviewer và xử lý phản biện."
 ---
 
-# Tự Động Đánh Giá Chất Lượng Mã Nguồn (Code Review 5 Chiều + Harness²)
+# Code Review 360° (5-Dimension & Fresh-Context)
 
-_Last updated: 2026-12-23 (v3.2.1 — Mandatory Fresh-Context `code-reviewer` Gate)_
+Kích hoạt trước khi commit/bàn giao thay đổi hoặc khi tiếp nhận nhận xét code review.
 
-Đọc và tuân thủ `.agents/rules/code-review.md` và `.agents/skills/code-review-assistant/SKILL.md`:
+## 1. Quy Tắc Fresh-Context Review
+- Với thay đổi lớn hoặc trọng yếu ($\ge 2$ repo, $\ge 5$ file, $\ge 150$ dòng diff, hoặc chạm Auth/RBAC, Thanh toán/Tài chính, Tồn kho, Đơn hàng, Queue Consumer, Core Schema/DTO): **bắt buộc** gọi subagent `code-reviewer` trong fresh context (chỉ cấp `git diff` + plan + rules).
 
-1. **Trích xuất Diff & Full Commit Messages**:
-   - Lấy `git diff` / `git diff --cached` kèm full commit messages và đối chiếu `.agents/library/<domain>/INDEX.md` + `.agents/artifacts/anti-patterns.md`.
-   - **Cổng Fresh-Context Bắt Buộc**: Khi thay đổi chạm **$\ge 2$ repo/package**, **$\ge 5$ file**, **$\ge 150$ dòng diff**, hoặc chạm **đường găng** (Thanh toán/Tài chính, Tồn kho, Đơn hàng, Auth/RBAC, Consumer, Shared Schema/DTO, Migration), **BẮT BUỘC gọi subagent `code-reviewer` trong fresh context window** (không fork hội thoại đang code) và truyền trực tiếp `git diff` + spec/plan + tài liệu chuẩn (`AGENTS.md`, `.agents/rules/code-review.md`, `.agents/rules/engineering-rules.md`). Chỉ miễn sửa nhỏ $\le 3$ file, $< 50$ dòng không chạm đường găng.
-2. **Rà soát 5 Chiều Kỹ Thuật**: Bảo mật (Auth/RBAC/HMAC/Redaction), Hiệu năng (Lean/No N+1/No Full Scan), Độ tin cậy (Try-Catch/No `.forEach(async)`/Atomic/Lock `finally`/Zero Cross-Domain Write), Type Safety & Logic (No `any`/Route Order/Types), và Clean Code (Minimal Footprint & Comment Hygiene).
-3. **Phân Loại Phát Hiện & Kiểm Toán Harness²**:
-   - Lỗi cơ học lặp lại đề xuất chuyển sang **kiểm tra tự động (`INV`)** thay vì thêm prose.
-   - Nếu diff chạm `AGENTS.md` hoặc `.agents/`, chạy `python3 .agents/scripts/check-harness2-surface.py && bash .agents/scripts/check-governance.sh`.
-4. **Báo Cáo & Deferred Findings**: Ghi nhận kết quả review và các rủi ro tạm gác lại vào báo cáo bàn giao / mô tả PR/MR.
+## 2. Checklist 5 Chiều Bắt Buộc
+1. **Bảo mật**: Auth/RBAC guard, validate DTO, không lộ secret/PII, HMAC timing-safe, chống injection/XSS/CSRF.
+2. **Hiệu năng**: Tránh N+1, full scan (unanchored regex), projection/read-light, giới hạn pagination & payload.
+3. **Độ tin cậy**: Idempotency, atomic counter, distributed lock release trong `finally`, cấm `.forEach(async ...)`, tương thích ngược DTO.
+4. **Type-safety**: Không thêm `any` mới, strict null checks, đúng kiểu ID/timestamp.
+5. **Clean Code & Minimal Footprint**: Chỉ sửa trong phạm vi yêu cầu, không tự ý tách nhỏ file ngoài scope, phân loại lỗi **Mechanical Check** vs **Judgement**.
+
+## 3. Red Flags — Chống Review Hình Thức (Anti-Rationalization)
+| Lý do AI hay tự viện cớ | Thực tế bắt buộc |
+| :--- | :--- |
+| *"Mình vừa tự viết code này nên biết chắc đúng"* | Tác giả luôn có điểm mù ngữ cảnh; thay đổi lớn **phải** qua fresh-context `code-reviewer`. |
+| *"Góp ý của reviewer chắc đúng, sửa luôn không cần kiểm tra"* | Không đồng ý hình thức; phải đọc code gốc xác minh góp ý đúng ngữ cảnh trước khi sửa. |
+| *"Chỉ là lỗi nhỏ, sửa xong không cần chạy lại test"* | Mọi chỉnh sửa sau review đều phải chạy lại build/lint/test xác thực. |

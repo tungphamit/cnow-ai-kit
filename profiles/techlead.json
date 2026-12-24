@@ -2,11 +2,25 @@
   "id": "techlead",
   "name": "Tech Lead / Systems Architect",
   "shortName": "TechLead",
-  "description": "Toàn bộ tri thức kiến trúc đa dự án, Design It Twice, ADR, Code Review 5 chiều, Harness² c1..c8, Workspace Discovery & Git Governance.",
+  "description": "Kiến trúc đa dự án, Design It Twice, ADR, Code Review 5 chiều, Harness² c1..c8, Workspace Discovery & Git Governance (12 Core Skills mặc định; dùng --all-skills để cài đủ 47).",
   "handoffArtifact": "<TICKET-ID>-plan.md",
-  "includeAll": true,
+  "includeAll": false,
   "rules": ["*"],
-  "skills": ["*"],
+  "skills": [
+    "workspace-onboarding",
+    "brainstorm",
+    "grill-me",
+    "write-plan",
+    "execute-plan",
+    "codebase-design-review",
+    "tdd",
+    "debug",
+    "code-review",
+    "verify",
+    "worktree",
+    "finish-branch"
+  ],
+  "optionalSkills": ["*"],
   "agents": ["*"],
   "artifacts": ["*"]
 }

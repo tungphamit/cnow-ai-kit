@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createWebUiServer } from '../lib/web-ui.mjs';
@@ -22,7 +23,7 @@ function runCli(args, cwd) {
   });
 }
 
-describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E', () => {
+describe('cnow-ai-kit v4.0 Global Project-Agnostic Kit & Workspace Discovery E2E', () => {
   let tmpDir;
 
   beforeEach(() => {
@@ -65,7 +66,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'engineering-rules.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'governance-ssot.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'backend-api-engineering', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'codebase-design-review', 'SKILL.md')));
+    assert.ok(!fs.existsSync(path.join(tmpDir, '.agents', 'skills', 'backend-api-engineering', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, '.agents', 'artifacts', 'anti-patterns.md')));
     assert.ok(!fs.existsSync(path.join(tmpDir, '.agents', 'rules', 'cnow-engineering-rules.md')));
 
@@ -99,10 +101,10 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.equal(docRes.status, 0, docRes.stdout + docRes.stderr);
     assert.match(docRes.stdout, /DOCTOR OK/);
 
-    // Hook chặn force push lên main
+    // Hook Node.js chặn force push lên main
     const hookRes = spawnSync(
-      'python3',
-      [path.join(tmpDir, '.agents', 'scripts', 'agy-hook-guard.py'), 'claude-pre-tool'],
+      process.execPath,
+      [path.join(tmpDir, '.agents', 'scripts', 'hook-guard.mjs'), 'claude-pre-tool'],
       {
         input: JSON.stringify({ tool_input: { command: 'git push --force origin main' } }),
         encoding: 'utf8',
@@ -226,8 +228,8 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(rawMd.includes('>=0.115.0'));
     assert.ok(rawMd.includes('Kiến Trúc Dữ Liệu (ORM/Schema) & API Surface'));
 
-    // Chạy check-governance.sh trực tiếp trên dự án mới phải PASS 100%
-    const govRes = spawnSync('bash', [path.join(tmpDir, '.agents', 'scripts', 'check-governance.sh')], {
+    // Chạy check-governance.mjs trực tiếp bằng Node.js trên dự án mới phải PASS 100%
+    const govRes = spawnSync(process.execPath, [path.join(tmpDir, '.agents', 'scripts', 'check-governance.mjs')], {
       cwd: tmpDir,
       encoding: 'utf8',
     });
@@ -249,15 +251,22 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prd-spec', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-domain-glossary', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-product-discovery', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-user-story-mapping', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-prioritization-frameworks', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-jtbd-requirements', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-process-modeling-bpmn', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-acceptance-criteria', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'workspace-onboarding', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grilling', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(baDir, '.agents', 'skills', 'grill-me', 'SKILL.md')));
+    // Optional skills không nạp mặc định để tránh Skill Shadowing
+    assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'ba-jtbd-requirements')));
     assert.ok(!fs.existsSync(path.join(baDir, '.agents', 'skills', 'backend-api-engineering')));
     assert.ok(fs.existsSync(path.join(baDir, `ai-knowledge-ba-v${KIT_VERSION}`, '00-PROJECT-INSTRUCTIONS.md')));
     assert.ok(fs.existsSync(path.join(baDir, `ai-knowledge-ba-v${KIT_VERSION}`, '02-SKILLS-BUNDLE.md')));
+    // App Bundle cho BA phải đóng gói ĐẦY ĐỦ cả optionalSkills (JTBD, User Story Mapping, BPMN)
+    const baBundleSkills = fs.readFileSync(
+      path.join(baDir, `ai-knowledge-ba-v${KIT_VERSION}`, '02-SKILLS-BUNDLE.md'),
+      'utf8',
+    );
+    assert.ok(baBundleSkills.includes('ba-jtbd-requirements'));
+    assert.ok(baBundleSkills.includes('ba-user-story-mapping'));
+    assert.ok(baBundleSkills.includes('ba-process-modeling-bpmn'));
 
     const rQc = runCli(['init', '--role', 'qc', '--clients', 'claude', '--dir', qcDir], qcDir);
     assert.equal(rQc.status, 0, rQc.stderr || rQc.stdout);
@@ -265,10 +274,10 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'webapp-testing', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'webapp-testing', 'scripts', 'with_server.py')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-exploratory-testing', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'playwright-e2e-automation', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-bug-triage-report', 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'qa-security-owasp-audit', 'SKILL.md')));
-    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'skills', 'verify', 'SKILL.md')));
+    assert.ok(!fs.existsSync(path.join(qcDir, '.claude', 'skills', 'web-quality-audit')));
     assert.ok(fs.existsSync(path.join(qcDir, '.claude', 'agents', 'qa-debugger.md')));
     assert.ok(fs.existsSync(path.join(qcDir, '.agents', 'rules', 'codegraph.md')));
     assert.ok(!fs.existsSync(path.join(qcDir, 'GEMINI.md')));
@@ -283,7 +292,7 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.match(grillContent, /\[BLOCKING\]/);
     const agentsMd = fs.readFileSync(path.join(devDir, 'AGENTS.md'), 'utf8');
     assert.match(agentsMd, /code-reviewer/);
-    assert.match(agentsMd, /fresh context/i);
+    assert.match(agentsMd, /fresh[- ]context/i);
     assert.match(agentsMd, /systems-architect/);
     for (const agentFile of ['backend-engineer.md', 'frontend-engineer.md', 'integration-specialist.md']) {
       const ag = fs.readFileSync(path.join(devDir, '.agents', 'agents', agentFile), 'utf8');
@@ -315,10 +324,16 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     assert.ok(fs.readFileSync(targetFile, 'utf8').includes('custom local note'));
   });
 
-  it('Local Web UI server phục vụ /api/state, /api/scan-preview, /api/scan (bắt buộc consent), /api/install và /api/contribute-experience', async () => {
+  it('Local Web UI server phục vụ /api/state, /api/scan-preview, /api/scan (bắt buộc consent & exclude), /api/install, /api/knowledge và /api/contribute-experience', async () => {
     fs.writeFileSync(
       path.join(tmpDir, 'package.json'),
       JSON.stringify({ name: 'demo-saas', dependencies: { express: '^4.21.0' } }),
+    );
+    const ignoredLabDir = path.join(tmpDir, 'ignored-lab');
+    fs.mkdirSync(ignoredLabDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(ignoredLabDir, 'package.json'),
+      JSON.stringify({ name: 'ignored-lab', dependencies: { react: '^19.0.0' } }),
     );
     const server = createWebUiServer(tmpDir);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -326,11 +341,28 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
     const base = `http://127.0.0.1:${port}`;
 
     try {
+      // Kiểm chứng HTML Web UI v4.0 và cú pháp JS inline
+      const htmlRes = await fetch(`${base}/`);
+      assert.equal(htmlRes.status, 200);
+      const html = await htmlRes.text();
+      assert.ok(html.includes(`v${KIT_VERSION}`));
+      assert.ok(html.includes('optionalSkillsCheck'));
+      assert.ok(html.includes('scanExcludeInput'));
+      assert.ok(html.includes('modelDetailBox'));
+      assert.ok(html.includes('knowledgeSubtabs'));
+      const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+      assert.ok(scriptMatch, 'Phải có khối <script> hợp lệ');
+      assert.doesNotThrow(() => new vm.Script(scriptMatch[1]));
+
       const stateRes = await fetch(`${base}/api/state`);
       assert.equal(stateRes.status, 200);
       const stateJson = await stateRes.json();
       assert.equal(Object.keys(stateJson.profiles).length, 6);
       assert.equal(stateJson.workspaceProfile, null);
+      assert.equal(stateJson.kitStats.skillsCount, 47);
+      assert.equal(stateJson.kitStats.rulesCount, 10);
+      assert.equal(stateJson.kitStats.agentsCount, 9);
+      assert.ok(stateJson.kitStats.alwaysOnChars > 0 && stateJson.kitStats.alwaysOnChars <= 8000);
       assert.ok(stateJson.mcpCatalog['jira-cloud']);
       assert.ok(stateJson.mcpCatalog.playwright);
       assert.ok(stateJson.mcpCatalog['chrome-devtools']);
@@ -365,21 +397,30 @@ describe('cnow-ai-kit v3.0 Global Project-Agnostic Kit & Workspace Discovery E2E
       });
       assert.equal(deniedScan.status, 400);
 
-      // Cho phép scan khi có consentGranted: true
+      // Cho phép scan khi có consentGranted: true + hỗ trợ exclude thư mục
       const okScan = await fetch(`${base}/api/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ consentGranted: true, ticketPrefix: 'SAAS' }),
+        body: JSON.stringify({ consentGranted: true, ticketPrefix: 'SAAS', exclude: 'ignored-lab' }),
       });
       assert.equal(okScan.status, 200);
       const scanJson = await okScan.json();
       assert.equal(scanJson.ok, true);
       assert.equal(scanJson.profile.workspaceName, 'demo-saas');
       assert.equal(scanJson.profile.conventions.ticketPrefix, 'SAAS');
+      assert.ok(!scanJson.profile.projects.some((p) => p.name === 'ignored-lab'));
 
       const knowRes = await fetch(`${base}/api/knowledge`);
       const knowJson = await knowRes.json();
-      assert.ok(knowJson.skills.length >= 57);
+      assert.equal(knowJson.skills.length, 47);
+      assert.equal(knowJson.ruleDetails.length, 10);
+      assert.ok(knowJson.ruleDetails.every((r) => r.name && r.trigger));
+      assert.equal(knowJson.agents.length, 9);
+      const reviewer = knowJson.agents.find((a) => a.name === 'code-reviewer');
+      assert.ok(reviewer.disallowedTools.includes('Write'));
+      assert.equal(reviewer.maxTurns, 12);
+      const qaAgent = knowJson.agents.find((a) => a.name === 'qa-debugger');
+      assert.equal(qaAgent.isolation, 'worktree');
 
       // Chặn 1-click install+scan nếu thiếu consentGranted
       const deniedInstallScan = await fetch(`${base}/api/install`, {

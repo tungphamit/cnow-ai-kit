@@ -1,6 +1,6 @@
 ---
 name: cloud-storage-s3
-description: "Kỹ thuật tải lên/tải xuống tệp an toàn trên Object Storage (AWS S3, GCS, MinIO): Presigned URL ngắn hạn, Multipart Streaming cho file lớn (>50MB), cô lập bucket và kiểm tra bảo mật tệp."
+description: "Tải lên/tải xuống an toàn trên Object Storage (S3/GCS/MinIO): presigned URL ngắn hạn, multipart streaming >50MB và kiểm soát MIME."
 ---
 
 # Cloud Object Storage & S3 Engineering (Global Technical Skill)

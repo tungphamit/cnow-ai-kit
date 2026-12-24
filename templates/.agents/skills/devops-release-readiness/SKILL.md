@@ -1,7 +1,7 @@
 ---
 name: devops-release-readiness
 role: devops
-description: "Lập Release & Rollback Runbook (SDD Gate 6): thứ tự triển khai đa service, biến môi trường, DB migration zero-downtime, smoke test sau deploy và kế hoạch rollback (Project-Agnostic)."
+description: "Lập Release & Rollback Runbook (SDD Gate 6): thứ tự triển khai đa service, migration an toàn, smoke test và tiêu chí Go/No-Go."
 ---
 
 # DevOps Release Readiness & Rollback Runbook (SDD Gate 6 — Project-Agnostic)

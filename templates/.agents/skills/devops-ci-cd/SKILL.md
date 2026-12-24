@@ -1,7 +1,7 @@
 ---
 name: devops-ci-cd
 role: devops
-description: "Chẩn đoán và tối ưu CI/CD pipeline (GitHub Actions, GitLab CI, Jenkins, Docker): phân tích log lỗi build/lint/test, cache dependency và kiểm soát chất lượng trước release (Project-Agnostic)."
+description: "Chẩn đoán và tối ưu CI/CD pipeline (GitHub Actions, GitLab CI, Docker): phân tầng cache, build matrix, kiểm soát secret và tốc độ build."
 ---
 
 # DevOps CI/CD Pipeline Diagnosis & Optimization (Project-Agnostic)

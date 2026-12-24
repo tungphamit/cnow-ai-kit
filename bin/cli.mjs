@@ -62,8 +62,9 @@ ${COLORS.bold}Commands:${COLORS.reset}
 ${COLORS.bold}Options:${COLORS.reset}
   --role <ba|uiux|developer|techlead|qc|devops|all>   Chọn 1 hoặc ghép nhiều vai trò (VD: developer,qc)
   --clients <antigravity|claude|vscode|cursor|app-bundle|all>  Chọn công cụ AI (alias: --target)
-  --model <auto|hybrid|claude-opus|claude-sonnet|claude-haiku|gemini-pro|gemini-flash>
+  --model <auto|hybrid|gemini-neon|gemini-carbon|claude-5.6|gpt-6.3-astra|claude-opus|claude-sonnet|claude-haiku|gemini-pro|gemini-flash>
   --dir <path>                 Thư mục workspace đích (mặc định: thư mục hiện tại)
+  --exclude <dirs>             Danh sách thư mục bỏ qua khi chạy scan (phân tách dấu phẩy; tự động đọc thêm từ codegraph.json & .cnow-scan-ignore)
   -i, --interactive            Chạy Interactive Wizard khi dùng lệnh init
   --scan                       Bắt buộc chạy bước hỏi/quét dự án & nạp dữ liệu sau khi init
   --no-scan                    Bỏ qua hoàn toàn bước hỏi quét dự án sau khi init
@@ -74,6 +75,7 @@ ${COLORS.bold}Options:${COLORS.reset}
   --push                       Tự động push nhánh & mở PR khi chạy contribute
   --title "<text>"             Tiêu đề PR/commit cho lệnh contribute
   --no-hooks                   Bỏ qua cài đặt PreToolUse/PostToolUse hooks
+  --all-skills                 Cài thêm toàn bộ Optional Skill Packs (mặc định chỉ cài 6–12 Core Skills/role chống Skill Shadowing)
   --no-mcp                     Bỏ qua tự động tạo/merge file cấu hình MCP (.mcp.json, .cursor/mcp.json, .vscode/mcp.json)
   --mcp <list>                 Chọn danh sách MCP khi init/mcp-setup: playwright,chrome-devtools,jira-cloud,jira-server,codegraph,all,none
   --install-chromium           Tải & cài sẵn trình duyệt Chromium cho Playwright (npx -y playwright install chromium)
@@ -97,6 +99,7 @@ function parseArgs(argv) {
     dir: process.cwd(),
     dryRun: false,
     includeHooks: true,
+    includeOptionalSkills: false,
     includeMcp: true,
     mcpServers: null,
     installChromium: false,
@@ -105,6 +108,7 @@ function parseArgs(argv) {
     runScan: false,
     noScan: false,
     deep: false,
+    exclude: [],
     autoConsent: false,
     port: 4310,
     autoOpen: true,
@@ -118,6 +122,7 @@ function parseArgs(argv) {
     if (token === '-v' || token === '--version') return { command: 'version' };
     if (token === '--dry-run') { opts.dryRun = true; continue; }
     if (token === '--no-hooks') { opts.includeHooks = false; continue; }
+    if (token === '--all-skills') { opts.includeOptionalSkills = true; continue; }
     if (token === '--no-mcp') { opts.includeMcp = false; continue; }
     if (token === '--install-chromium') { opts.installChromium = true; continue; }
     if (token === '--init-codegraph') { opts.initCodegraph = true; continue; }
@@ -155,6 +160,12 @@ function parseArgs(argv) {
 
     const mcpVal = readVal('--mcp') ?? readVal('--servers');
     if (mcpVal !== null) { opts.mcpServers = mcpVal; continue; }
+
+    const excludeVal = readVal('--exclude');
+    if (excludeVal !== null) {
+      opts.exclude = excludeVal.split(',').map((s) => s.trim()).filter(Boolean);
+      continue;
+    }
 
     if (!token.startsWith('-')) positional.push(token);
   }
@@ -225,6 +236,7 @@ async function main() {
           dryRun: opts.dryRun,
           autoConsent: opts.autoConsent,
           deep: opts.deep,
+          exclude: opts.exclude,
         });
         return;
       case 'init':
@@ -260,11 +272,13 @@ async function main() {
                 dryRun: opts.dryRun,
                 autoConsent: opts.autoConsent,
                 deep: opts.deep,
+                exclude: opts.exclude,
               });
             } else if (process.stdin.isTTY && !opts.dryRun) {
               await runInteractiveWorkspaceScan(opts.dir, {
                 dryRun: opts.dryRun,
                 deep: opts.deep,
+                exclude: opts.exclude,
               });
             }
           }

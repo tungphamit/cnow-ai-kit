@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "Phản tư phiên làm việc để cải tiến môi trường vận hành Agent (navigation, automated checks, coding standards, tool economy, pruning) theo chuẩn mattpocock/skills v1.3.2 và Harness²."
+description: "Phản tư sau phiên làm việc để cải tiến môi trường Agent: chuyển lỗi lặp sang mechanical check và tỉa gọn rules/skills dư thừa."
 ---
 
 # Retro — Phản Tư Cải Tiến Môi Trường Agent (7 Chiều + Harness²)

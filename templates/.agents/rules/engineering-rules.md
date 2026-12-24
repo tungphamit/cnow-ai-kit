@@ -1,3 +1,10 @@
+---
+trigger: model_decision
+description: "Quy chuẩn kỹ thuật đa stack, bảo mật API/RBAC, strict typing, Clean Code và nguyên tắc comment."
+paths:
+  - "**/*.{ts,tsx,js,jsx,mjs,cjs,py,go,rs,java,kt,cs,php,rb}"
+---
+
 # Quy Tắc Kỹ Thuật Phổ Quát (Global Engineering Rules)
 
 _Last updated: 2026-12-23 (v3.0 — Project-Agnostic Engineering Standards)_

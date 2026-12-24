@@ -1,6 +1,6 @@
 ---
 name: dashboard-analytics-delivery
-description: "Kỹ thuật xây dựng Dashboard, KPI, Biểu đồ và Báo cáo Phân tích hiệu năng cao: tách Global Statistic khỏi Paginate, lọc thời gian nhất quán kiểu dữ liệu và xuất dữ liệu lớn an toàn (Project-Agnostic)."
+description: "Thiết kế Dashboard, KPI và báo cáo phân tích hiệu năng cao: tách truy vấn thống kê/phân trang, cache hợp lý và chống full-scan."
 ---
 
 # Dashboard & Analytics Delivery (Global Technical Skill)

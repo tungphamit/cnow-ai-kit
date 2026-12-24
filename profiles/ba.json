@@ -7,27 +7,27 @@
   "rules": [
     "governance-ssot.md",
     "spec-driven-development.md",
-    "code-review.md"
+    "agent-handoff.md"
   ],
   "skills": [
     "workspace-onboarding",
     "brainstorm",
-    "brainstorming",
     "grill-me",
-    "grilling",
-    "domain-model",
-    "ba-product-discovery",
+    "ba-prd-spec",
+    "ba-acceptance-criteria",
+    "ba-domain-glossary",
+    "ba-product-discovery"
+  ],
+  "optionalSkills": [
     "ba-user-story-mapping",
     "ba-prioritization-frameworks",
     "ba-jtbd-requirements",
     "ba-process-modeling-bpmn",
-    "ba-prd-spec",
-    "ba-acceptance-criteria",
-    "ba-domain-glossary",
-    "payment-webhook-reliability",
-    "dashboard-analytics-delivery",
+    "write-plan",
+    "domain-model",
     "learn",
-    "retro"
+    "retro",
+    "planning-with-files"
   ],
   "agents": [
     "ba-business-analyst.md",

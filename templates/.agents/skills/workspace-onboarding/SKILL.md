@@ -1,6 +1,6 @@
 ---
 name: workspace-onboarding
-description: "Phỏng vấn xin quyền truy cập và quét workspace lần đầu (Standard hoặc Deep Scan) để tự động phát hiện cấu trúc repo/monorepo, package, version, scripts, README, cây thư mục, ORM/Schema, kiến trúc API và nhánh Git rồi ghi nhớ vào .agents/workspace/workspace-profile.md."
+description: "Xin quyền chỉ-đọc và quét workspace lần đầu (Standard/Deep) để nạp stack, version, scripts và Git vào hồ sơ dự án."
 ---
 
 # Workspace Onboarding — Xin Quyền & Quét Tri Thức Dự Án Lần Đầu

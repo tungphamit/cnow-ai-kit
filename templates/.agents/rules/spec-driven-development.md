@@ -1,3 +1,11 @@
+---
+trigger: model_decision
+description: "Quy trình Spec-Driven Development 6 cổng (Gate 0 -> Gate 6) và chuẩn Artifact bàn giao liên phòng ban."
+paths:
+  - "docs/specs/**"
+  - "docs/plans/**"
+---
+
 # Quy Trình Spec-Driven Development (SDD) — 6 Cổng Chất Lượng Cho 6 Vị Trí IT
 
 _Last updated: 2026-12-23 (v3.1.1 — Project-Agnostic SDD 6 Gates + Interactive Popup Gate 0 + Developer Jira/BA-PM-PO Intake)_

@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 {{WORKSPACE_ROOT}}/.agents/scripts/agy-hook-guard.py pre-tool",
+            "command": "node \"{{WORKSPACE_ROOT}}/.agents/scripts/hook-guard.mjs\" pre-tool",
             "timeout": 10
           }
         ]
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 {{WORKSPACE_ROOT}}/.agents/scripts/agy-hook-guard.py post-tool",
+            "command": "node \"{{WORKSPACE_ROOT}}/.agents/scripts/hook-guard.mjs\" post-tool",
             "timeout": 15
           }
         ]

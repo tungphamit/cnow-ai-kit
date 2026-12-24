@@ -1,3 +1,13 @@
+---
+trigger: model_decision
+description: "Quy tắc kiểm thử TDD, Unhappy Path Matrix, phòng chống flaky test và kiểm chứng trước khi hoàn thành."
+paths:
+  - "**/*.{test,spec}.{ts,tsx,js,jsx,mjs,py,go,rs}"
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/__tests__/**"
+---
+
 # Quy Tắc Kiểm Thử (Global Testing Rules)
 
 _Last updated: 2026-12-23 (v3.0 — Project-Agnostic TDD, Seam Agreement & Unhappy Path Standards)_

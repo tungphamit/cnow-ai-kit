@@ -1,79 +1,228 @@
 {
-  "version": "3.2.1",
+  "version": "4.0.0",
   "defaultPreset": "auto",
   "presets": {
     "auto": {
       "label": "Auto / Inherit (Khuyến nghị mặc định)",
       "vendor": "multi",
-      "description": "Giữ model: inherit để mọi subagent kế thừa trực tiếp model người dùng đang chọn trong Claude Code hoặc Antigravity.",
+      "description": "Giữ model: inherit để mọi subagent kế thừa trực tiếp model đang chọn trong Antigravity (Gemini 4 Neon/Carbon), Claude Code (Claude 5.6) hoặc Codex (GPT-6.3 Astra).",
       "defaultAgentModel": "inherit",
       "claudeModel": "inherit",
       "geminiModel": "inherit",
-      "agentOverrides": {}
+      "openaiModel": "inherit",
+      "defaultEffort": null,
+      "agentOverrides": {},
+      "effortOverrides": {}
     },
     "hybrid": {
-      "label": "Hybrid (Tối ưu chất lượng & chi phí)",
+      "label": "Hybrid Frontier 2026 (Tối ưu chất lượng & chi phí)",
       "vendor": "multi",
-      "description": "Dùng model mạnh (opus/pro) cho Kiến trúc & Review; dùng model cân bằng/nhanh (sonnet/flash) cho Implement, QA & Docs.",
+      "description": "Dùng model đầu bảng (Opus 5.6 / Gemini 4 Carbon-Neon High / GPT-6.3 Astra High) cho Kiến trúc, Review, Integration & QA-Debugger; dùng Sonnet 5.6 / Gemini 4 Neon Medium cho Implement, BA, UI/UX & DevOps.",
       "defaultAgentModel": "inherit",
       "claudeModel": "sonnet",
       "geminiModel": "pro",
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "medium",
       "agentOverrides": {
-        "systems-architect": { "claude": "opus", "gemini": "pro" },
-        "code-reviewer": { "claude": "opus", "gemini": "pro" },
-        "backend-engineer": { "claude": "sonnet", "gemini": "pro" },
-        "frontend-engineer": { "claude": "sonnet", "gemini": "pro" },
-        "integration-specialist": { "claude": "opus", "gemini": "pro" },
-        "qa-debugger": { "claude": "sonnet", "gemini": "flash" },
-        "ba-business-analyst": { "claude": "sonnet", "gemini": "pro" },
-        "uiux-design-specialist": { "claude": "sonnet", "gemini": "pro" },
-        "devops-sre-engineer": { "claude": "sonnet", "gemini": "pro" }
+        "systems-architect": { "claude": "opus", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "code-reviewer": { "claude": "opus", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "integration-specialist": { "claude": "opus", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "qa-debugger": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "backend-engineer": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "frontend-engineer": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "ba-business-analyst": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "uiux-design-specialist": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" },
+        "devops-sre-engineer": { "claude": "sonnet", "gemini": "pro", "openai": "gpt-6.3-astra" }
+      },
+      "effortOverrides": {
+        "systems-architect": "high",
+        "code-reviewer": "high",
+        "integration-specialist": "high",
+        "qa-debugger": "high",
+        "backend-engineer": "medium",
+        "frontend-engineer": "medium",
+        "ba-business-analyst": "medium",
+        "uiux-design-specialist": "medium",
+        "devops-sre-engineer": "medium"
+      }
+    },
+    "gemini-neon": {
+      "label": "Gemini 4 Neon (Antigravity Flagship Coding Harness)",
+      "vendor": "gemini",
+      "description": "Điểm ngọt hiệu năng/chi phí của Google Antigravity (~32% tiết kiệm hơn Carbon): Gemini Neon (High) cho Architect/Reviewer/QA-Debugger/Integration và Gemini Neon (Medium) cho Implement/BA/UIUX/DevOps.",
+      "defaultAgentModel": "Gemini Neon (Medium)",
+      "claudeModel": "sonnet",
+      "geminiModel": "Gemini Neon (Medium)",
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "medium",
+      "agentOverrides": {
+        "systems-architect": { "gemini": "Gemini Neon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "code-reviewer": { "gemini": "Gemini Neon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "integration-specialist": { "gemini": "Gemini Neon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "qa-debugger": { "gemini": "Gemini Neon (High)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "backend-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "frontend-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "ba-business-analyst": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "uiux-design-specialist": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "devops-sre-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" }
+      },
+      "effortOverrides": {
+        "systems-architect": "high",
+        "code-reviewer": "high",
+        "integration-specialist": "high",
+        "qa-debugger": "high",
+        "backend-engineer": "medium",
+        "frontend-engineer": "medium",
+        "ba-business-analyst": "medium",
+        "uiux-design-specialist": "medium",
+        "devops-sre-engineer": "medium"
+      }
+    },
+    "gemini-carbon": {
+      "label": "Gemini 4 Carbon (Kiến trúc sâu & Tác vụ rủi ro cao)",
+      "vendor": "gemini",
+      "description": "Dùng Gemini Carbon (High) cho thiết kế kiến trúc đa repo, review bảo mật/tài chính, tích hợp & debug phức tạp; dùng Gemini Neon (Medium) cho triển khai tiêu chuẩn.",
+      "defaultAgentModel": "Gemini Neon (Medium)",
+      "claudeModel": "opus",
+      "geminiModel": "Gemini Neon (Medium)",
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "high",
+      "agentOverrides": {
+        "systems-architect": { "gemini": "Gemini Carbon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "code-reviewer": { "gemini": "Gemini Carbon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "integration-specialist": { "gemini": "Gemini Carbon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "qa-debugger": { "gemini": "Gemini Carbon (High)", "claude": "opus", "openai": "gpt-6.3-astra" },
+        "backend-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "frontend-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "ba-business-analyst": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "uiux-design-specialist": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" },
+        "devops-sre-engineer": { "gemini": "Gemini Neon (Medium)", "claude": "sonnet", "openai": "gpt-6.3-astra" }
+      },
+      "effortOverrides": {
+        "systems-architect": "high",
+        "code-reviewer": "high",
+        "integration-specialist": "high",
+        "qa-debugger": "high",
+        "backend-engineer": "medium",
+        "frontend-engineer": "medium",
+        "ba-business-analyst": "medium",
+        "uiux-design-specialist": "medium",
+        "devops-sre-engineer": "medium"
+      }
+    },
+    "claude-5.6": {
+      "label": "Claude 5.6 Suite (Opus 5.6 + Sonnet 5.6 + Haiku 5.5)",
+      "vendor": "claude",
+      "description": "Chuẩn Anthropic 12/2026: Claude Opus 5.6 (1M context, effort: high) cho Architect/Reviewer/Integration; Claude Sonnet 5.6 cho Implement/QA-Debugger (effort: high)/BA/UIUX/DevOps.",
+      "defaultAgentModel": "sonnet",
+      "claudeModel": "sonnet",
+      "geminiModel": "Gemini Neon (Medium)",
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "medium",
+      "agentOverrides": {
+        "systems-architect": { "claude": "opus", "gemini": "Gemini Carbon (High)" },
+        "code-reviewer": { "claude": "opus", "gemini": "Gemini Carbon (High)" },
+        "integration-specialist": { "claude": "opus", "gemini": "Gemini Neon (High)" },
+        "qa-debugger": { "claude": "sonnet", "gemini": "Gemini Neon (High)" },
+        "backend-engineer": { "claude": "sonnet", "gemini": "Gemini Neon (Medium)" },
+        "frontend-engineer": { "claude": "sonnet", "gemini": "Gemini Neon (Medium)" },
+        "ba-business-analyst": { "claude": "sonnet", "gemini": "Gemini Neon (Medium)" },
+        "uiux-design-specialist": { "claude": "sonnet", "gemini": "Gemini Neon (Medium)" },
+        "devops-sre-engineer": { "claude": "sonnet", "gemini": "Gemini Neon (Medium)" }
+      },
+      "effortOverrides": {
+        "systems-architect": "high",
+        "code-reviewer": "high",
+        "integration-specialist": "high",
+        "qa-debugger": "high",
+        "backend-engineer": "medium",
+        "frontend-engineer": "medium",
+        "ba-business-analyst": "medium",
+        "uiux-design-specialist": "medium",
+        "devops-sre-engineer": "medium"
+      }
+    },
+    "gpt-6.3-astra": {
+      "label": "OpenAI GPT-6.3 Astra (Codex CLI / IDE — 272K Cliff Safe)",
+      "vendor": "openai",
+      "description": "Tối ưu cho OpenAI GPT-6.3 Astra (gpt-6.3-astra) theo mẫu GCBC (Goal-Context-Boundaries-Checks), kiểm soát phiên dưới ngưỡng 272K short-context cliff và effort high/medium tách biệt với Persistent Mode.",
+      "defaultAgentModel": "inherit",
+      "claudeModel": "sonnet",
+      "geminiModel": "pro",
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "medium",
+      "agentOverrides": {},
+      "effortOverrides": {
+        "systems-architect": "high",
+        "code-reviewer": "high",
+        "integration-specialist": "high",
+        "qa-debugger": "high",
+        "backend-engineer": "medium",
+        "frontend-engineer": "medium",
+        "ba-business-analyst": "medium",
+        "uiux-design-specialist": "medium",
+        "devops-sre-engineer": "medium"
       }
     },
     "claude-opus": {
-      "label": "Claude Opus (Tư duy sâu cho Architect / TechLead)",
+      "label": "Claude Opus 5.6 (Tư duy sâu cho Architect / TechLead)",
       "vendor": "claude",
-      "description": "Ưu tiên Claude Opus cho toàn bộ subagents khi xử lý kiến trúc phức tạp hoặc review rủi ro cao.",
+      "description": "Ưu tiên Claude Opus 5.6 (1M context, effort: high) cho toàn bộ subagents khi xử lý kiến trúc phức tạp hoặc review rủi ro cao.",
       "defaultAgentModel": "opus",
       "claudeModel": "opus",
       "geminiModel": "pro",
-      "agentOverrides": {}
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "high",
+      "agentOverrides": {},
+      "effortOverrides": {}
     },
     "claude-sonnet": {
-      "label": "Claude Sonnet (Cân bằng tốc độ & chất lượng)",
+      "label": "Claude Sonnet 5.6 (Cân bằng tốc độ & chất lượng)",
       "vendor": "claude",
-      "description": "Tối ưu cho công việc coding, BA, QC và UI/UX hằng ngày trên Claude Code.",
+      "description": "Tối ưu cho công việc coding, BA, QC và UI/UX hằng ngày trên Claude Code với Claude Sonnet 5.6.",
       "defaultAgentModel": "sonnet",
       "claudeModel": "sonnet",
       "geminiModel": "pro",
-      "agentOverrides": {}
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "medium",
+      "agentOverrides": {},
+      "effortOverrides": {}
     },
     "claude-haiku": {
-      "label": "Claude Haiku (Siêu nhanh, tiết kiệm token)",
+      "label": "Claude Haiku 5.5 (Siêu nhanh, tiết kiệm token)",
       "vendor": "claude",
-      "description": "Phù hợp cho tra cứu nhanh, tóm tắt tài liệu và kiểm thử nhẹ.",
+      "description": "Phù hợp cho tra cứu nhanh, tóm tắt tài liệu và subagent khối lượng lớn với Claude Haiku 5.5.",
       "defaultAgentModel": "haiku",
       "claudeModel": "haiku",
       "geminiModel": "flash",
-      "agentOverrides": {}
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "low",
+      "agentOverrides": {},
+      "effortOverrides": {}
     },
     "gemini-pro": {
-      "label": "Gemini Pro (Toàn diện cho Antigravity)",
+      "label": "Gemini 4 Neon / Carbon (Toàn diện cho Antigravity)",
       "vendor": "gemini",
-      "description": "Tối ưu cho phân tích sâu, đa repo và lập kế hoạch kiến trúc trên Gemini Antigravity.",
+      "description": "Alias tương thích ngược cho Gemini 4 Neon / Carbon trên Antigravity (phân tích sâu, đa repo và lập kế hoạch kiến trúc).",
       "defaultAgentModel": "pro",
       "claudeModel": "sonnet",
       "geminiModel": "pro",
-      "agentOverrides": {}
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "high",
+      "agentOverrides": {},
+      "effortOverrides": {}
     },
     "gemini-flash": {
-      "label": "Gemini Flash (Nhanh & phản hồi tức thì)",
+      "label": "Gemini 4 Helium / Hydrogen (Nhanh & phản hồi tức thì)",
       "vendor": "gemini",
-      "description": "Tối ưu tốc độ cho QA, tra cứu nhanh, chạy kiểm toán và tạo tài liệu chuẩn.",
+      "description": "Alias tương thích ngược cho Gemini 4 Helium / Hydrogen — tối ưu tốc độ cho tra cứu nhanh và chạy song song.",
       "defaultAgentModel": "flash",
       "claudeModel": "haiku",
       "geminiModel": "flash",
-      "agentOverrides": {}
+      "openaiModel": "gpt-6.3-astra",
+      "defaultEffort": "low",
+      "agentOverrides": {},
+      "effortOverrides": {}
     }
   }
 }

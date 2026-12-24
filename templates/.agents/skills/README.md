@@ -1,74 +1,53 @@
-# Danh Mục Kỹ Năng Toàn Cầu (Global Skills Catalog — 57 Skills)
+# Danh Mục Global Skills (`v4.0` — Chuẩn `agentskills.io`)
 
-_Last updated: 2026-12-23 (v3.1 — Bổ sung 10 Global Skills nổi tiếng cho BA/PO & QC/QA từ GitHub upstream)_
+_Tổng cộng **47 Canonical Skills** (0 trùng lặp trigger, 100% Project-Agnostic, Progressive Disclosure)._
 
-Mọi kỹ năng dưới đây được thiết kế **độc lập với dự án** (không hardcode tên thương hiệu, phiên bản package hay mã lỗi đặc thù). Ngữ cảnh dự án thực tế được nạp động từ `.agents/workspace/workspace-profile.md` (sau khi người dùng cấp quyền quét lần đầu) và `.agents/library/<domain>/INDEX.md`.
-
----
-
-## 1. Khởi Tạo Workspace, Phỏng Vấn & Điều Phối (12 Skills)
-| Skill | Mục đích |
+| Skill | Mục đích & Khi nào kích hoạt |
 | :--- | :--- |
-| `workspace-onboarding` | Phỏng vấn xin quyền (popup `ask_question`/`AskUserQuestion`) và quét workspace lần đầu để nạp repos, package, version, scripts và nhánh Git vào `.agents/workspace/workspace-profile.{md,json}`. |
-| `grilling` | Phỏng vấn phản biện theo Design Tree & Frontier Rounds, ưu tiên popup tương tác kèm `(Recommended)`. |
-| `grill-me` | Entrypoint phỏng vấn ngược bắt buộc trước khi chốt phương án & kế hoạch triển khai đầy đủ. |
-| `brainstorm` | Quy trình khám phá yêu cầu, phỏng vấn ngược bắt buộc, *Design It Twice* và chuyển sang `write-plan`. |
-| `brainstorming` | Khung brainstorm `superpowers@v7.1.0` kèm Global Hard Override chặn tự đoán defaults. |
-| `write-plan` | Lập kế hoạch triển khai đầy đủ (Bite-Sized Planning) kèm Pre-Plan Completeness Gate. |
-| `execute-plan` | Thực thi kế hoạch đơn luồng tuần tự kèm 2 cổng kiểm duyệt (Spec Compliance & Code Quality). |
-| `single-flow-task-execution` | Master Skill quản trị vòng đời tác vụ đơn luồng và Iron Law of Verification. |
-| `codebase-design-review` | Thiết kế 2 phương án (*Design It Twice*), Deep Modules & Seams, Deepening lỗi biên & ADR. |
-| `domain-model` | Xây dựng Domain Model, Ubiquitous Language (`GLOSSARY.md`) và bảo vệ ranh giới module. |
-| `planning-with-files` | Lưu trạng thái kế hoạch bền vững trên đĩa cho tác vụ dài nhiều bước. |
-| `graphify` | Truy vấn đồ thị tri thức codebase (`graphify-out/`) để khảo sát kiến trúc & luồng phụ thuộc. |
-
-## 2. Chuyên Môn Kỹ Thuật Phổ Quát (7 Skills)
-| Skill | Mục đích |
-| :--- | :--- |
-| `backend-api-engineering` | Thiết kế API, Microservices, Route Order, RBAC, Concurrency, Atomic Update, Queue Consumer, Lock `finally`, Broadcast Cache & Async Backfill. |
-| `frontend-web-engineering` | Phát triển SPA/SSR/Admin Portal, LCP/CLS/INP, CDN Cache Safety, chống render loop, Form UX & Master Data fallback. |
-| `database-indexing-optimization` | Tối ưu chỉ mục ESR, `.lean()`/projection, diệt N+1, chống `COLLSCAN`, Keyset Pagination & Zero-Downtime Migration. |
-| `cloud-storage-s3` | Presigned URL ngắn hạn, Multipart Streaming (>50MB), kiểm tra MIME & cô lập bucket. |
-| `payment-webhook-reliability` | Idempotency Key, Atomic CAS, phòng thủ đa tenant/pháp nhân 3 lớp, verify HMAC trên `rawBody`, an toàn `REFUND` & log redaction. |
-| `dashboard-analytics-delivery` | Tách Global Statistic khỏi API phân trang, lọc thời gian đúng kiểu dữ liệu & xuất báo cáo lớn. |
-| `web-quality-audit` | Kiểm định Web 4 trụ cột: Core Web Vitals, SEO/JSON-LD, UI/UX WCAG 2.1 AA, và Load/CDN Cache. |
-
-## 3. Kiểm Thử, Gỡ Lỗi, Review & Quản Trị Git (12 Skills)
-| Skill | Mục đích |
-| :--- | :--- |
-| `tdd` | Phát triển hướng kiểm thử theo Seam Agreement & Vertical Slicing. |
-| `test-driven-development` | Master Skill TDD Red-Green-Refactor + Ma trận Unhappy Path & Concurrency. |
-| `debug` | Điều tra lỗi 4 pha (Redact First, Tight Red-Capable Loop, 3–5 Falsifiable Hypotheses, Tagged Logs). |
-| `systematic-debugging` | Kỷ luật tìm nguyên nhân gốc rễ 4 pha trước khi sửa (`superpowers@v7.1.0`). |
-| `diagnosing-superpowers` | Chẩn đoán phiên làm việc gặp trục trặc trong quy trình AI Agent. |
-| `code-review` | Rà soát diff 5 chiều kèm fresh-context subagent và phân loại Mechanical vs Judgement. |
-| `code-review-assistant` | Quy trình Code Review 360° (Self-review, Requesting, Receiving). |
-| `verify` | Luật sắt xác thực bằng chứng build/typecheck/lint/test theo `workspace-profile.md`. |
-| `worktree` | Tạo Git Worktree cô lập theo nhánh gốc tự động phát hiện của từng repo. |
-| `finish-branch` | Hoàn tất nhánh, Safer Worktree Cleanup, đưa deferred findings vào PR/MR và phản tư `/learn`/`/retro`. |
-| `squash-branch` | Gộp commit an toàn khi người dùng yêu cầu kèm Contamination Audit. |
-| `git-branch-squash` | Master Skill Git Workflow, Atomic Multi-Commit, Contamination Audit & khử nhiễm nhánh bẩn. |
-
-## 4. Kỹ Năng Theo 6 Vị Trí IT — Spec-Driven Development (21 Skills)
-- **BA / PO (8)**:
-  - `ba-product-discovery` (`garrytan/gstack` `/office-hours` & `/plan-ceo-review` + `rohanpatriot/product-skills`): Premise Challenge, Opportunity Solution Tree & Assumption Mapping.
-  - `ba-user-story-mapping` (`rohanpatriot/product-skills` + `phuryn/pm-skills` + `deanpeters`): Jeff Patton Story Mapping, Walking Skeleton & INVEST User Stories.
-  - `ba-prioritization-frameworks` (`phuryn/pm-skills` + `alirezarezvani/claude-skills`): Opportunity Score, RICE, ICE, WSJF, Kano & MoSCoW.
-  - `ba-jtbd-requirements` (`phuryn/pm-skills` + `rohanpatriot` + `deanpeters`): Jobs-to-be-Done, 4 Lực Chuyển Đổi & Job Stories.
-  - `ba-process-modeling-bpmn` (IIBA BABOK + `deanpeters`): Mô hình hóa AS-IS/TO-BE Swimlane, State Machine & 6 điểm kiểm toán lỗ hổng quy trình.
-  - `ba-prd-spec`, `ba-acceptance-criteria`, `ba-domain-glossary`: Đặc tả PRD Gate 1, tiêu chí Given-When-Then & Từ điển Domain.
-- **UI/UX (2)**: `ui-ux-pro-max`, `uiux-design-spec-handoff`
-- **QC / QA (8)**:
-  - `webapp-testing` (`anthropics/skills`): Kiểm thử Web local bằng Playwright kèm `scripts/with_server.py`, Reconnaissance-then-Action & console/network/visual evidence.
-  - `qa-exploratory-testing` (`garrytan/gstack` `/qa` + `qualiow` + `petrkindlmann/qa-skills`): Vòng lặp thăm dò Charter → Probe → Chứng minh bug có bằng chứng → Self-Regulation.
-  - `playwright-e2e-automation` (`lackeyjb/playwright-skill` + `petrkindlmann/qa-skills`): POM, user-facing locators, web-first assertions, chống flaky & Trace Viewer.
-  - `qa-bug-triage-report` (`petrkindlmann/qa-skills` + `gstack`): Chuẩn hóa log, dấu vân tay chống trùng lặp, phân loại P0–P3 & Bug Report tối giản.
-  - `qa-security-owasp-audit` (`petrkindlmann/qa-skills` + OWASP Top 10 2025): Kiểm thử nhánh phủ định IDOR/RBAC, Account-Switch Leak, Injection, SSRF & Supply Chain.
-  - `qc-test-plan-matrix`, `qc-api-contract-audit`, `qc-regression-checklist`: Ma trận kiểm thử Gate 5, kiểm toán hợp đồng API & Regression Checklist.
-- **DevOps / SRE (3)**: `devops-ci-cd`, `devops-incident-runbook`, `devops-release-readiness`
-
-## 5. Harness², Phản Tư & Siêu Kỹ Năng (5 Skills)
-- `harness2`: Điều phối bề mặt `c1..c8` và 6 miền Experience Library phổ quát (`backend`, `frontend`, `database`, `security-integration`, `testing-qa`, `devops-git`).
-- `learn`: Chuyển hóa bài học thực chiến của dự án hiện tại thành kiểm tra tự động (`INV`) hoặc tri thức `.agents/library/` (`DOM`).
-- `retro`: Phản tư 7 chiều nâng cấp môi trường vận hành Agent (`mattpocock/skills@v1.3.2`).
-- `using-superpowers`, `writing-skills`: Kích hoạt và biên soạn kỹ năng chuẩn (`<20KB`, SSOT, không no-ops).
+| `ba-acceptance-criteria` | Viết bộ Acceptance Criteria chuẩn Given-When-Then đầy đủ Happy Path, Unhappy Path, Boundary Cases và RBAC để Dev và QC nghiệm thu không mơ hồ (Project-Agnostic). |
+| `ba-domain-glossary` | Xây dựng và duy trì Từ điển Nghiệp vụ (Domain Glossary / Ubiquitous Language) riêng cho từng dự án giúp BA, Dev, QC, UI/UX và AI dùng chung một ngôn ngữ thống nhất. |
+| `ba-jtbd-requirements` | Phân tích động lực người dùng theo Jobs-to-be-Done (JTBD), sơ đồ 4 Lực (Four Forces) và viết Job Stories thay thế yêu cầu mơ hồ. |
+| `ba-prd-spec` | Soạn tài liệu PRD chuẩn SDD (Gate 1) sau vòng phỏng vấn ngược: mục tiêu, phạm vi, non-goals, business rules, phân quyền RBAC và edge cases (Project-Agnostic). |
+| `ba-prioritization-frameworks` | Đánh giá & sắp xếp thứ tự ưu tiên backlog/cơ hội một cách định lượng bằng Opportunity Score, RICE, ICE, WSJF (Cost of Delay), Kano Model và MoSCoW thay vì quyết định cảm tính. |
+| `ba-process-modeling-bpmn` | Mô hình hóa quy trình nghiệp vụ AS-IS vs TO-BE (Swimlane/Flowchart, State Machine) phát hiện điểm nghẽn và nhánh ngoại lệ. |
+| `ba-product-discovery` | Khám phá và phản biện bài toán sản phẩm trước khi viết PRD/code: Premise Challenge, 6 câu hỏi khám phá và định vị MVP. |
+| `ba-user-story-mapping` | Lập User Story Mapping (Jeff Patton), cắt lát Walking Skeleton / MVP Release và kiểm soát độ hoàn thiện hành trình người dùng. |
+| `backend-api-engineering` | Cẩm nang kỹ thuật thiết kế & triển khai Backend API, Microservices, Queue Consumer, Concurrency, Distributed Lock và Bảo mật (Project-Agnostic). |
+| `brainstorm` | Khám phá yêu cầu từ Jira/BA/PM/PO, phỏng vấn ngược theo cây quyết định và chốt phương án thiết kế trước khi lập kế hoạch triển khai. |
+| `cloud-storage-s3` | Tải lên/tải xuống an toàn trên Object Storage (S3/GCS/MinIO): presigned URL ngắn hạn, multipart streaming >50MB và kiểm soát MIME. |
+| `code-review` | Kiểm toán mã nguồn 5 chiều (Bảo mật, Hiệu năng, Độ tin cậy, Type-safety, Clean Code), điều phối fresh-context reviewer và xử lý phản biện kỹ thuật. |
+| `codebase-design-review` | Đánh giá kiến trúc codebase: Design It Twice (2 phương án + Trade-off Matrix), đào sâu rủi ro biên, lập ADR và kiểm soát ranh giới module. |
+| `dashboard-analytics-delivery` | Thiết kế Dashboard, KPI và báo cáo phân tích hiệu năng cao: tách truy vấn thống kê/phân trang, cache hợp lý và chống full-scan. |
+| `database-indexing-optimization` | Hướng dẫn thiết kế schema, tối ưu hóa chỉ mục (Indexing), truy vấn đọc nhẹ, phân trang keyset và migration an toàn không downtime cho cả NoSQL (MongoDB) lẫn SQL (PostgreSQL/MySQL). |
+| `debug` | Điều tra và xử lý lỗi/bug/suy giảm hiệu năng theo quy trình 4 pha Root Cause Tracing, giả thuyết kiểm chứng được và bằng chứng tái hiện. |
+| `devops-ci-cd` | Chẩn đoán và tối ưu CI/CD pipeline (GitHub Actions, GitLab CI, Docker): phân tầng cache, build matrix, kiểm soát secret và tốc độ build. |
+| `devops-incident-runbook` | Quy trình ứng cứu sự cố Production (Incident Response & Post-Mortem): khoanh vùng nhanh, mitigation, rollback an toàn và phòng tái diễn. |
+| `devops-release-readiness` | Lập Release & Rollback Runbook (SDD Gate 6): thứ tự triển khai đa service, migration an toàn, smoke test và tiêu chí Go/No-Go. |
+| `diagnosing-superpowers` | Chẩn đoán sự cố khi AI Agent bỏ qua skill, lặp việc hoặc dùng sai context; phân tích transcript và đề xuất sửa rule/skill. |
+| `domain-model` | Thiết kế mô hình domain (DDD): xây dựng Ubiquitous Language, ranh giới Bounded Context, lập ADR và bảo vệ ranh giới module. |
+| `execute-plan` | Thực thi kế hoạch triển khai tuần tự đơn luồng kèm 2 cổng kiểm duyệt (Spec Compliance & Code Quality) và bằng chứng xác thực. |
+| `finish-branch` | Hoàn tất nhánh phát triển an toàn: xác thực build/test, gộp commit sạch (Safe Squash), dọn Git worktree và chuẩn bị PR/MR. |
+| `frontend-web-engineering` | Cẩm nang kỹ thuật phát triển Web Frontend (SPA, SSR, Admin Portal), tối ưu Core Web Vitals (LCP/CLS/INP), CDN Cache Safety, UX Form & Accessibility WCAG 2.1 AA (Project-Agnostic). |
+| `grill-me` | Phỏng vấn phản biện ngược theo cây quyết định (design-tree frontier) qua popup tương tác kèm lựa chọn Recommended để chốt rõ phương án trước khi code. |
+| `harness2` | Quy trình điều phối trung tâm Harness² (Propose-Probe-Compose & Experience Library 6 Miền Phổ Quát) kết nối toàn bộ Skills, Rules, Workspace Profile và Governance. |
+| `learn` | Quy trình ghi nhận bài học kinh nghiệm của dự án hiện tại, phân loại mechanical check vs judgement rule và chuẩn hóa vào Harness² Experience Library (.agents/library/). |
+| `payment-webhook-reliability` | Kinh nghiệm xử lý tích hợp Cổng Thanh Toán, Webhook đối tác, Đối soát (Reconcile), Hoàn tiền và Bảo mật giao dịch tài chính đa pháp nhân/tenant (Project-Agnostic). |
+| `planning-with-files` | Quản lý trạng thái kế hoạch bền vững trên đĩa (task_plan.md, findings.md, progress.md) cho tác vụ nghiên cứu hoặc triển khai dài nhiều bước. |
+| `qa-bug-triage-report` | Phân loại độ nghiêm trọng bug (P0-P3), chuẩn hóa log để gom nhóm trùng lặp (deterministic fingerprint) và lập Bug Report tối giản có bằng chứng tái hiện rõ ràng cho Developer. |
+| `qa-exploratory-testing` | Kiểm thử thăm dò có chủ đích (Charter → Probe → Prove with Evidence): phát hiện lỗi biên, race condition và lỗi UX ngầm. |
+| `qa-security-owasp-audit` | Kiểm thử bảo mật Web & API theo OWASP Top 10: phân quyền RBAC/IDOR, injection, XSS/CSRF, webhook HMAC và lộ secret. |
+| `qc-api-contract-audit` | Kiểm toán hợp đồng API, DTO Validation, HTTP Status Code, Phân quyền RBAC, Webhook HMAC và tính tương thích ngược (Project-Agnostic). |
+| `qc-regression-checklist` | Checklist kiểm thử hồi quy trọng yếu cho luồng nghiệp vụ chính, dữ liệu cũ (legacy) và hiển thị đa thiết bị trước khi release (Project-Agnostic). |
+| `qc-test-plan-matrix` | Thiết kế ma trận kiểm thử toàn diện (Happy Path, Unhappy Path, Boundary, Concurrency, Security/RBAC, Regression) cho SDD Gate 5 (Project-Agnostic). |
+| `retro` | Phản tư sau phiên làm việc để cải tiến môi trường Agent: chuyển lỗi lặp sang mechanical check và tỉa gọn rules/skills dư thừa. |
+| `tdd` | Phát triển hướng kiểm thử TDD (Red-Green-Refactor, Vertical Slicing, Seam Agreement) kết hợp kiểm thử Unhappy Path & Concurrency. |
+| `ui-ux-pro-max` | Thiết kế, xây dựng và rà soát giao diện Web/Mobile/Desktop chuẩn Design System, Mobile-First, WCAG 2.1 AA và 5 trạng thái UI. |
+| `uiux-design-spec-handoff` | Lập UI/UX Design Spec Handoff (SDD Gate 2): Design Tokens, Responsive Mobile-First, ma trận 5 trạng thái UI, WCAG 2.1 AA và Mockup trực quan (Project-Agnostic). |
+| `using-superpowers` | Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions |
+| `verify` | Xác thực bằng chứng biên dịch, kiểm thử, lint và kiểm toán bề mặt Harness² (Iron Law of Verification) trước khi tuyên bố hoàn thành. |
+| `web-quality-audit` | Kiểm định chất lượng Web 4 trụ cột: SEO kỹ thuật & JSON-LD, Core Web Vitals (LCP/CLS/INP), WCAG 2.1 AA và responsive. |
+| `webapp-testing` | Kiểm thử ứng dụng web thực tế với Playwright MCP/CLI, Accessibility Tree locators, quản lý dev server (scripts/with_server.py) và chụp bằng chứng lỗi. |
+| `workspace-onboarding` | Xin quyền chỉ-đọc và quét workspace lần đầu (Standard/Deep) để nạp stack, version, scripts và Git vào hồ sơ dự án. |
+| `worktree` | Tạo không gian làm việc Git Worktree cô lập theo nhánh gốc của dự án (.agents/workspace/workspace-profile.md) để phát triển tính năng an toàn. |
+| `write-plan` | Lập kế hoạch triển khai chi tiết đầy đủ (Bite-Sized Planning Protocol) sau khi đã phỏng vấn ngược chốt phương án rõ ràng, theo chuẩn superpowers v7.1.0 và Harness² Library. |
+| `writing-skills` | Use when creating new skills, editing existing skills, or verifying skills work before deployment |

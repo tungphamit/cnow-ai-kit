@@ -2,7 +2,7 @@
 name: qa-exploratory-testing
 role: qc
 upstream_source: "garrytan/gstack (/qa) & qualiow/qualiow-exploratory-testing-skills & petrkindlmann/qa-skills"
-description: "Kiểm thử thăm dò có chủ đích theo vòng lặp Charter → Probe → Prove with Evidence → Regression Guard: stress-test dữ liệu biên, bắt buộc tái hiện chứng minh bug thay vì suy đoán, giới hạn phạm vi tự điều tiết."
+description: "Kiểm thử thăm dò có chủ đích (Charter → Probe → Prove with Evidence): phát hiện lỗi biên, race condition và lỗi UX ngầm."
 ---
 
 # QA Exploratory Testing (Charter → Probe → Evidence)

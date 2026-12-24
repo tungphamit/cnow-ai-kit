@@ -1,19 +1,20 @@
 ---
 name: execute-plan
-description: "Thực thi kế hoạch triển khai theo mô hình đơn luồng tuần tự kèm 2 cổng kiểm duyệt (Spec Compliance & Code Quality) và thích nghi đệ quy Harness²."
+description: "Thực thi kế hoạch triển khai tuần tự đơn luồng kèm 2 cổng kiểm duyệt (Spec Compliance & Code Quality) và bằng chứng xác thực."
 ---
 
-# Thực Thi Kế Hoạch Đơn Luồng Tuần Tự (Single-Flow Execution + Harness²)
+# Single-Flow Plan Execution
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Single-Flow Plan Execution)_
+Kích hoạt khi đã có kế hoạch triển khai được phê duyệt (`write-plan`).
 
-Đọc và tuân thủ `.agents/skills/single-flow-task-execution/SKILL.md`:
+## Quy Tắc Đơn Luồng (Single-Flow)
+1. Thực hiện **từng bước theo đúng thứ tự phụ thuộc** (`Contract/Schema → Backend/Producer → Consumer/Worker → Frontend/Client → Tests`).
+2. Không chạy song song nhiều coding agent ghi chung một tập file.
+3. Cập nhật trạng thái từng bước sau khi hoàn tất và có bằng chứng kiểm chứng.
 
-1. **Chuẩn bị Task Brief**: Đọc `.agents/workspace/workspace-profile.md` và `.agents/library/<domain>/INDEX.md` trước khi thực thi để nạp đúng lệnh build/test và ràng buộc domain.
-2. **Thực thi Đơn luồng Tuần tự (`Propose–Probe–Compose`)**:
-   - Chỉ thực thi **1 task tại một thời điểm** và cập nhật tiến độ vào `docs/plans/task.md`.
-   - Khi gặp lỗi hoặc sai lệch hành vi, tách giải pháp theo 2 chiều: **`INV`** (script kiểm chứng, automated check, hook) và **`DOM`** (logic nghiệp vụ, skill/rule).
-3. **Hai Cổng Kiểm Duyệt & Closing Checks**:
-   - **Cổng 1 (Spec Compliance)**: Đối chiếu 100% tiêu chí của task với thiết kế đã duyệt.
-   - **Cổng 2 (Code Quality)**: Rà soát 5 chiều theo `.agents/rules/code-review.md`.
-   - Trước khi hoàn tất toàn bộ kế hoạch, chạy đầy đủ **Closing Checks** theo `.agents/skills/verify/SKILL.md`.
+## 2 Cổng Kiểm Duyệt Sau Mỗi Khối Công Việc
+1. **Spec Compliance Gate**: Đối chiếu triển khai với từng Acceptance Criteria & quyết định đã chốt ở Gate 0 (xem mẫu tại `references/spec-reviewer-prompt.md`).
+2. **Code Quality Gate**: Kiểm tra diff theo 5 chiều (`code-review`), Minimal File Footprint và Anti-patterns (xem mẫu tại `references/code-quality-reviewer-prompt.md`).
+
+## Chốt Hoàn Thành
+- Chỉ tuyên bố hoàn thành sau khi chạy `verify` (build + typecheck + lint + test pass 100%) sau lần chỉnh sửa cuối cùng.

@@ -1,19 +1,20 @@
 ---
 name: verify
-description: "Xác thực bằng chứng biên dịch, kiểm thử, lint và kiểm toán bề mặt Harness² (Iron Law of Verification) trước khi tuyên bố hoàn thành."
+description: "Xác thực bằng chứng biên dịch, typecheck, lint và test thực tế sau lần sửa cuối cùng (Iron Law of Verification) trước khi báo hoàn thành."
 ---
 
-# Cổng Xác Thực Bằng Chứng (Iron Law of Verification + Harness²)
+# Verification Before Completion (The Iron Law)
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic Evidence-Before-Claims Verification)_
+Kích hoạt **trước mọi tuyên bố** rằng tính năng đã xong, bug đã sửa hoặc test đã pass.
 
-Đọc `.agents/workspace/workspace-profile.md` để lấy đúng các lệnh xác thực của từng repo/package trong workspace hiện tại:
+## Quy Trình 3 Bước Bắt Buộc
+1. **Xác định đúng lệnh kiểm chứng**: Đọc `.agents/workspace/workspace-profile.md` hoặc manifest (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`) để lấy đúng lệnh `build`, `typecheck`, `lint`, `test` của từng repo bị ảnh hưởng.
+2. **Chạy thật sau lần chỉnh sửa cuối cùng**: Thực thi lệnh trực tiếp, xác nhận exit code `0` và đọc đầy đủ output (không đoán từ lần chạy cũ trước khi sửa).
+3. **Báo cáo kèm bằng chứng**: Nêu rõ lệnh đã chạy, số test pass/fail, các cảnh báo còn lại (nếu có) và trạng thái `git status` — **không tự ý commit/push**.
 
-1. **Xác thực Biên dịch, Typecheck, Lint & Kiểm thử trên 100% Module/Repo Bị Ảnh Hưởng**:
-   - Chạy thực tế từng lệnh tương ứng của dự án (`build`, `typecheck` / `tsc --noEmit --noUnusedLocals --noUnusedParameters`, `eslint` / linter trên file thay đổi, `test` unit/integration) và quan sát **Exit Code 0**.
-   - **Cảnh giác bẫy bundler bỏ qua lint**: Không mặc định `build` đã chạy ESLint/linter; luôn chạy linter đích danh trên các file thay đổi (tránh lệnh `--fix` toàn repo ngoài phạm vi).
-   - **Cảnh giác bẫy test runner bỏ qua unused locals**: Sau khi refactor, luôn chạy strict typecheck của ngôn ngữ/compiler.
-2. **Xác thực Quản trị & Bề mặt Harness² (`c1..c8`)** *(khi chạm `.agents/` hoặc `AGENTS.md`)*:
-   - Chạy `python3 .agents/scripts/check-harness2-surface.py` và `bash .agents/scripts/check-governance.sh` xác nhận `0` lỗi và ngân sách Always-On $\le 24,000$ chars.
-3. **Báo Cáo Bàn Giao 5 Mục**:
-   - Cập nhật trạng thái hoàn tất vào `docs/plans/task.md` và báo cáo đủ 5 mục: *What changed, Why, Contract impact, Validation evidence (kèm lệnh & Exit Code thực tế), Open risks*.
+## Red Flags — Chống AI Lách Luật (Anti-Rationalization)
+| Lý do AI hay tự viện cớ | Thực tế bắt buộc |
+| :--- | :--- |
+| *"Mình chỉ sửa 1 dòng nhỏ, chắc chắn build vẫn pass"* | Lỗi typo/type/import xảy ra nhiều nhất ở sửa nhỏ phút chót. **Bắt buộc chạy lại.** |
+| *"Lần chạy trước đã xanh rồi"* | Bằng chứng cũ mất hiệu lực ngay khi có thêm bất kỳ edit nào sau đó. |
+| *"Nên hoạt động / có vẻ đã sửa xong"* | Cấm tuyên bố phỏng đoán; chỉ báo hoàn thành khi có output thực tế exit `0`. |

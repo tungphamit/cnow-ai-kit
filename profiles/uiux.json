@@ -1,24 +1,24 @@
 {
   "id": "uiux",
-  "name": "UI / UX Designer",
+  "name": "UI/UX & Design System Specialist",
   "shortName": "UI / UX",
   "description": "Design System Tokens, Responsive Mobile-First, 5 trạng thái UI, WCAG 2.1 AA, Web Quality & Design Spec Handoff.",
   "handoffArtifact": "<TICKET-ID>-design-spec.md",
   "rules": [
     "governance-ssot.md",
     "spec-driven-development.md",
-    "code-review.md"
+    "agent-handoff.md"
   ],
   "skills": [
     "workspace-onboarding",
     "brainstorm",
-    "brainstorming",
     "grill-me",
-    "grilling",
     "ui-ux-pro-max",
     "uiux-design-spec-handoff",
+    "web-quality-audit"
+  ],
+  "optionalSkills": [
     "frontend-web-engineering",
-    "web-quality-audit",
     "learn",
     "retro"
   ],

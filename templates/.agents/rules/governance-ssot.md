@@ -1,6 +1,12 @@
 ---
 trigger: model_decision
-description: "Kích hoạt khi cập nhật, tạo mới hoặc kiểm tra các file quản trị AI Agent (AGENTS.md, GEMINI.md, CLAUDE.md, CURSOR.md, .agents/rules/*, .agents/skills/*, .agents/agents/*)."
+description: "Chính sách Canonical SSOT vs Vendor Adapter, Progressive Disclosure và kiểm soát Context Budget."
+paths:
+  - ".agents/**"
+  - "AGENTS.md"
+  - "CLAUDE.md"
+  - "GEMINI.md"
+  - "CURSOR.md"
 ---
 
 # Governance Single-Source-of-Truth (SSOT) & Harness² Surface

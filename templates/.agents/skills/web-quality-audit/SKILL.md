@@ -1,6 +1,6 @@
 ---
 name: web-quality-audit
-description: "Quy trình kiểm định chất lượng Web toàn diện 4 trụ cột: SEO kỹ thuật & JSON-LD, Core Web Vitals (LCP/CLS/INP), UI/UX Responsive & WCAG 2.1 AA, và Load/Throughput/p95 Latency (Project-Agnostic)."
+description: "Kiểm định chất lượng Web 4 trụ cột: SEO kỹ thuật & JSON-LD, Core Web Vitals (LCP/CLS/INP), WCAG 2.1 AA và responsive."
 ---
 
 # Web Quality & Performance Audit (Global Technical Skill)

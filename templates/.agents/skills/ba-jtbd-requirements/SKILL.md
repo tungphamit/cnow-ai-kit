@@ -2,7 +2,7 @@
 name: ba-jtbd-requirements
 role: ba
 upstream_source: "phuryn/pm-skills (job-stories) & rohanpatriot/product-skills (JTBD) & deanpeters/Product-Manager-Skills"
-description: "Phân tích động lực thật của người dùng theo Jobs-to-be-Done (JTBD), sơ đồ 4 Lực Chuyển Đổi (Forces of Progress) và viết Job Stories ('When [situation], I want to [motivation], so I can [outcome]') kèm AC đo lường được."
+description: "Phân tích động lực người dùng theo Jobs-to-be-Done (JTBD), sơ đồ 4 Lực (Four Forces) và viết Job Stories thay thế yêu cầu mơ hồ."
 ---
 
 # BA Jobs-to-be-Done (JTBD) & Job Stories

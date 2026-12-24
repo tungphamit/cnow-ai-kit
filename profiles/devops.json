@@ -15,17 +15,17 @@
   "skills": [
     "workspace-onboarding",
     "grill-me",
-    "grilling",
     "devops-ci-cd",
     "devops-incident-runbook",
     "devops-release-readiness",
+    "verify",
+    "finish-branch"
+  ],
+  "optionalSkills": [
     "cloud-storage-s3",
     "database-indexing-optimization",
     "web-quality-audit",
-    "git-branch-squash",
     "worktree",
-    "finish-branch",
-    "verify",
     "learn",
     "retro"
   ],

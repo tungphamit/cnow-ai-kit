@@ -1,7 +1,7 @@
 ---
 name: devops-incident-runbook
 role: devops
-description: "Quy trình ứng cứu sự cố Production (Incident Response & Post-Mortem Runbook): khoanh vùng tác động, giảm thiểu thiệt hại, thu thập bằng chứng có redaction và ngăn tái diễn (Project-Agnostic)."
+description: "Quy trình ứng cứu sự cố Production (Incident Response & Post-Mortem): khoanh vùng nhanh, mitigation, rollback an toàn và phòng tái diễn."
 ---
 
 # DevOps Incident Response & Post-Mortem Runbook (Project-Agnostic)

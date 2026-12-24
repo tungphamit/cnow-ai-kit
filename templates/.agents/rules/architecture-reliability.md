@@ -1,3 +1,12 @@
+---
+trigger: model_decision
+description: "Ràng buộc kiến trúc, chống N+1/full-scan, atomic counter, distributed lock, queue/webhook reliability và Zero Cross-Domain Write."
+paths:
+  - "**/*.{ts,js,py,go,rs,java,kt,cs,php,sql}"
+  - "**/docker*"
+  - "**/*.{yaml,yml}"
+---
+
 # Quy Tắc Kiến Trúc & Độ Tin Cậy (Architecture & Reliability Rules)
 
 _Last updated: 2026-12-23 (v3.0 — Project-Agnostic Architecture & Concurrency Standards)_

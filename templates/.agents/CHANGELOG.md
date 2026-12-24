@@ -1,5 +1,16 @@
 # Global AI Kit Changelog
 
+## 4.0.0 (2026-12-24)
+- **Frontier Models 12/2026 & Effort Control**: Bổ sung bộ preset mới `gemini-neon`, `gemini-carbon`, `claude-5.6` (Opus 5.6 / Sonnet 5.6 / Haiku 5.5), `gpt-6.3-astra` (an toàn ngưỡng 272K short-context cliff + mẫu GCBC), cập nhật `hybrid` và giữ tương thích ngược các alias cũ. Tự động biên dịch `effortOverrides` (`high` cho `systems-architect`, `code-reviewer`, `integration-specialist`, `qa-debugger`; `medium` cho Implementers/BA/UIUX/DevOps) và nâng `qa-debugger` từ `flash` lên `pro`/`sonnet`.
+- **Hybrid 3-Tier Context-Rot Safe**: `AGENTS.md` biên dịch động theo đúng role (**0 dead links** trên cả 6 vai trò, Always-On chỉ **~5.5K / 8,000 chars**), giọng điềm tĩnh GCBC, tách bạch `MEMORY.md` vs `.agents/library/`.
+- **47 Canonical Skills (Chống Skill Shadowing — SkillsBench 2026)**: Hợp nhất toàn bộ skill trùng lặp trigger (`0` duplicate, chuẩn `agentskills.io`, `<= 420` dòng, `description <= 185` chars); mặc định chỉ cài **6–12 Core Skills/role** trên IDE/CLI (bật đủ qua `--all-skills` hoặc Web UI), riêng **App Bundle** (`Claude Projects` / `Gemini Gems`) luôn tự động xuất **FULL role skills** (`skills + optionalSkills`).
+- **Curated `ui-ux-pro-max` Offline Refs (196 KB)**: Giữ 4 file CSV cốt lõi (`colors.csv`, `typography.csv`, `ui-reasoning.csv`, `ux-guidelines.csv`) kết hợp Figma/Stitch/Chrome DevTools MCP, cắt tổng dung lượng `templates/` xuống dưới `1 MB`.
+- **Path-Scoped Rules không rơi glob**: Biên dịch danh sách `paths:` thành 1 chuỗi brace-expansion `{a,b}` cho Claude Code & Cursor (giữ 100% globs, né bug mảng YAML nhiều phần tử).
+- **Zero-Dependency Cross-Platform Node.js Guardrails**: Thay hook/script Bash-Python bằng `hook-guard.mjs` & `check-governance.mjs` chạy thuần Node.js; whitelist `.env.example`, `.env.sample`, `.env.template`, `.env.dist` nhưng vẫn chặn cứng đọc `.env*` bí mật.
+- **Least-Privilege cho 9 Subagents**: Áp `maxTurns` cho 9/9 subagents, `disallowedTools` cho các agent chỉ đọc/không chạy shell (`systems-architect`, `code-reviewer`, `ba-business-analyst`, `uiux-design-specialist`) và `isolation: worktree` cho `qa-debugger`.
+- **Workspace Scanner đa repo thông minh**: Tự đọc `codegraph.json` (`exclude`) + `.cnow-scan-ignore` + cờ `--exclude <dirs>`; tự phân tầng repo (`Shared Core`, `Backend API`, `Frontend Web`, `Worker / Queue`, `Infra / Tooling`).
+- **Local Web UI v4.0**: Nâng cấp Role Cards (`Core vs Full skills`), nhóm Model Preset Frontier 12/2026 kèm bảng xem trước `Model + Effort`, sửa layout toggle grid, thêm ô `--exclude` ở Bước 5 và nâng cấp Tab Kho Kiến thức hỗ trợ tra cứu đầy đủ **Skills (47) · Rules (10) · Subagents (9)**.
+
 ## 3.2.1 (2026-12-23)
 - Cưỡng chế **Chính sách Phân vai Subagent theo 3 Pha** trên `AGENTS.md`, `code-review.md`, `role-baseline-techlead-senior.md` và `code-review/SKILL.md`:
   - Khảo sát đa repo/package ($\ge 2$ repo): bắt buộc giao đọc rộng cho `research` (`flash`) hoặc `systems-architect` (`inherit`/`pro`) để chống phình ngữ cảnh Agent chính.

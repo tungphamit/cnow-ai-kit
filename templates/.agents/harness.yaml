@@ -3,7 +3,7 @@
 # Reference: https://github.com/google-research/harness2
 # ==============================================================================
 name: global_engineering_harness
-version: "3.2.2"
+version: "4.0.0"
 workspace_root: "{{WORKSPACE_ROOT}}"
 
 # 8 Thành phần cốt lõi của Harness (c1..c8)

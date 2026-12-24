@@ -1,42 +1,55 @@
-# AGENTS.md — Global AI Engineering Contract (Project-Agnostic SSOT & Harness²)
+# AGENTS.md — Global AI Engineering Core (v4.0.0)
 
-Tài liệu hợp đồng vận hành cấp cao nhất cho mọi AI coding agent (**Antigravity / Gemini**, **Claude Code**, **Cursor**, **VS Code Copilot**, **Codex**) trong workspace hiện tại.
-_Last updated: 2026-12-23 (v3.2.2 — Project-Agnostic Global Core + Optional CodeGraph MCP, Mandatory Fresh-Context Review & Multi-Repo Research Delegation)_
+_Project-Agnostic SSOT | GCBC + Progressive Disclosure (Gemini 4 Neon/Carbon · Claude 5.6 · GPT-6.3 Astra)_
 
-## 1. Cổng Khởi Tạo Workspace Lần Đầu (`First-Run Workspace Discovery Gate`)
-- **Kiểm tra hồ sơ dự án**: Trước khi bắt đầu tác vụ kỹ thuật đầu tiên, kiểm tra sự tồn tại của `.agents/workspace/workspace-profile.md`.
-- **Nếu CHƯA có `.agents/workspace/workspace-profile.md`**:
-  1. **Không tự suy đoán** danh sách repo, phiên bản package, lệnh build/test hay quy ước nhánh của dự án.
-  2. Gọi kỹ năng [`.agents/skills/workspace-onboarding/SKILL.md`](file://{{WORKSPACE_ROOT}}/.agents/skills/workspace-onboarding/SKILL.md) và **mở popup hỏi đáp trực quan** (`ask_question` trên Antigravity / `AskUserQuestion` trên Claude Code, fallback text nếu IDE không hỗ trợ) để **xin quyền người dùng truy cập và quét workspace** (nêu rõ chỉ đọc file manifest/config/git metadata, **tuyệt đối không đọc `.env*` hay khóa bí mật**).
-  3. Sau khi người dùng cấp quyền: chạy `npx github:tungphamit/cnow-ai-kit scan --yes` (hoặc quét read-only các file manifest) để nạp danh sách dự án, ngôn ngữ, framework, version, scripts và nhánh Git vào `.agents/workspace/workspace-profile.{md,json}`.
-- **Nếu ĐÃ có `.agents/workspace/workspace-profile.md`**: Đọc file đó theo nhu cầu (On-Demand) để lấy đúng version package, package manager, lệnh build/test và nhánh Git của dự án hiện tại.
+## 1. Context & Workspace Discovery
+<important if="starting work in a workspace without .agents/workspace/workspace-profile.md">
+- Tránh suy đoán stack, package version, lệnh build/test hay quy ước nhánh Git.
+- Mở popup tương tác (`ask_question` / `AskUserQuestion`) xin quyền chỉ-đọc manifest/config/git (bỏ qua `.env*`, keys, secrets) rồi chạy `npx github:tungphamit/cnow-ai-kit scan --yes`.
+- Khi `.agents/workspace/workspace-profile.md` đã có, đọc tệp này trước khi chạy lệnh build/test hoặc đề xuất thư viện.
+</important>
 
-## 2. Cổng Phỏng Vấn Ngược Bắt Buộc (`Mandatory Reverse-Interview Gate`)
-- **Khảo sát trước khi hỏi (`Look Before You Ask`)**: Tự truy vết mã nguồn và đọc `.agents/workspace/workspace-profile.md` + `.agents/library/<domain>/INDEX.md` trước khi đặt câu hỏi. **Không hỏi người dùng các sự thật có thể tự đọc từ code.**
-- **Cấm tự đoán mặc định khi thiếu thông tin**: Mọi yêu cầu còn thiếu thông tin, còn quyết định nghiệp vụ/kỹ thuật mở, hoặc chạm logic/API/DB/UI nhiều bước đều **BẮT BUỘC phỏng vấn ngược theo cây quyết định (`grilling` frontier từng vòng)** để chốt **phương án rõ ràng** và **kế hoạch triển khai đầy đủ (`write-plan`)** trước khi viết code *(chỉ miễn khi yêu cầu thuần cơ học tường minh 100%, không có điểm mơ hồ)*.
-- **Ưu tiên giao diện popup trực quan**: Luôn gọi `ask_question` (Antigravity) hoặc `AskUserQuestion` (Claude Code) kèm phương án `(Recommended)` đặt đầu tiên cho mỗi vòng frontier; chỉ fallback dạng text khi IDE không hỗ trợ popup tool.
+<important if="requirement is ambiguous, missing edge cases, or involves multi-step API, DB, UI, or architecture changes">
+- **Look Before You Ask**: Truy vết mã nguồn trước (ưu tiên `codegraph_explore` khi có `.codegraph/`); chỉ hỏi quyết định không tự đọc được từ code.
+- **Gate 0 — Phỏng vấn ngược**: Khi còn nhánh mở, mở popup (`ask_question` / `AskUserQuestion`) đặt phương án `(Recommended)` đầu tiên theo `grill-me` / `brainstorm`, rồi chốt kế hoạch trước khi sửa code *(sửa cơ học tường minh có thể thực thi thẳng)*.
+- Với ticket Jira hoặc tin nhắn BA/PM/PO thiếu Acceptance Criteria, tách riêng câu hỏi kỹ thuật cho dev và bản nháp câu hỏi `[BLOCKING]` gửi ngược BA/PM/PO.
+</important>
 
-## 3. Bộ Nguyên Tắc Kỹ Thuật Cốt Lõi (Model-Agnostic)
-1. **Tư duy hệ thống E2E**: Truy vết đầu-cuối (`UI → API → Service → Queue/Async → DB/Storage → Observability`), không chắp vá cục bộ.
-2. **Kiến trúc sạch & Minimal File Footprint**: Tuân thủ DRY khi logic tái sử dụng từ $\ge 2$ nơi độc lập; giữ thay đổi khu trú gọn trong file/module hiện hữu, không tự ý tách nhỏ file ngoài yêu cầu; cấm ghi chéo DB giữa các domain độc lập (Zero Cross-Domain Write).
-3. **Hiệu năng & Độ tin cậy**: Tránh N+1 query và full table/collection scan; đọc nhẹ không nạp toàn bộ object nặng khi không cần; tác vụ ghi trọng yếu có idempotency key, atomic update và distributed lock luôn giải phóng trong `finally`; consumer bất đồng bộ luôn bọc `try/catch` + DLQ/retry có kiểm soát, không dùng `.forEach(async ...)`.
-4. **An toàn & Bảo mật**: Kiểm tra xác thực/phân quyền trên mọi endpoint quản trị; xác thực chữ ký HMAC/signature trên webhook từ raw body; che bí mật trong mọi log; không commit secrets hay `.env`.
-5. **Clean Code & Xác thực bằng chứng**: Type-safe nghiêm ngặt (cấm `any` mới), early return, comment ngắn gọn giải thích *Tại sao* (bất biến nghiệp vụ/bẫy hạ tầng), không comment diễn giải code hiển nhiên; luôn chạy build/typecheck/lint/test thực tế (Exit 0) trước khi tuyên bố hoàn thành. **KHÔNG BAO GIỜ tự động `git commit` / `git push` khi chưa được người dùng đồng ý rõ ràng.**
+## 2. Boundaries (Ranh giới an toàn kỹ thuật)
+<important if="editing or auditing backend services, database queries, queue consumers, webhooks, or auth, payment, inventory logic">
+- **Zero Cross-Domain DB Write & Minimal Footprint**: Chỉ sửa trong phạm vi yêu cầu; không ghi trực tiếp vào collection/bảng của domain khác; tránh refactor ngoài phạm vi.
+- **Reliability**: Tránh `.forEach(async ...)` trong consumer/batch; giải phóng distributed lock trong `finally`; dùng atomic update cho bộ đếm/tồn kho/số dư; xác thực HMAC timing-safe + idempotency cho webhook; đặt route tĩnh trước route động `:id`; truy vấn đọc chỉ lấy trường cần thiết (projection / `.lean()`), tránh full-scan & N+1; giữ strict typing (không thêm `any`).
+</important>
 
-## 4. Thứ Tự Đọc Bắt Buộc (Canonical SSOT — `.agents/rules/`)
-1. [`.agents/rules/governance-ssot.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/governance-ssot.md) — Quản trị SSOT, bề mặt Harness² `c1..c8` & ngân sách Always-On ($\le 24,000$ chars)
-2. [`.agents/rules/engineering-rules.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/engineering-rules.md) — Quy chuẩn kỹ thuật, bảo mật & Clean Code
-3. [`.agents/rules/architecture-reliability.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/architecture-reliability.md) — Kiến trúc, concurrency, queue, lock & độ tin cậy
-4. [`.agents/rules/git-workflow.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/git-workflow.md) — Git Worktree, nhánh sạch, Atomic Multi-Commit & Contamination Audit
-5. [`.agents/rules/testing-rules.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/testing-rules.md) — Quy tắc kiểm thử TDD, Seam Agreement & Unhappy Paths
-6. [`.agents/rules/code-review.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/code-review.md) — Rà soát mã nguồn 5 chiều bắt buộc trước bàn giao
-7. [`.agents/rules/role-baseline-techlead-senior.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/role-baseline-techlead-senior.md) — Tiêu chuẩn Tech Lead & hợp đồng bàn giao 5 mục
-8. [`.agents/rules/spec-driven-development.md`](file://{{WORKSPACE_ROOT}}/.agents/rules/spec-driven-development.md) — Quy trình Spec-Driven Development 6 Gates cho 6 vị trí IT
-9. [`.agents/artifacts/anti-patterns.md`](file://{{WORKSPACE_ROOT}}/.agents/artifacts/anti-patterns.md) — Danh mục Anti-Patterns kỹ thuật cần tránh
-10. [`.agents/skills/README.md`](file://{{WORKSPACE_ROOT}}/.agents/skills/README.md) & [`.agents/library/README.md`](file://{{WORKSPACE_ROOT}}/.agents/library/README.md) — Danh mục Skills On-Demand & Experience Library dự án
+<important if="editing or auditing frontend UI components, stylesheets, or public SSR pages">
+- Thiết kế Responsive Mobile-First, không tràn ngang, đủ 5 trạng thái UI (`Empty`, `Loading`, `Success`, `Error`, `Disabled`), giữ `CLS < 0.1`, tương phản WCAG 2.1 AA (`>= 4.5:1`).
+- Không gắn `Set-Cookie` trên response SSR public của khách vãng lai làm CDN bypass cache; tránh getter tạo mảng/object mới trong template.
+</important>
 
-## 5. Mô Hình Thực Thi Đơn Luồng & Chính Sách Phân Vai 9 Specialized Subagents (`.agents/agents/`)
-- **Pha Khảo sát đa repo / đa module ($\ge 2$ repo hoặc truy vết E2E rộng)**: Bắt buộc giao cho subagent đọc **`research`** (ưu tiên model nhẹ `flash` cho quét nhanh) hoặc **`systems-architect`** (`inherit`/`pro`) khảo sát rộng & tóm tắt đường dẫn/luồng E2E nhằm giữ sạch context của Agent chính.
-- **Pha Triển khai đơn luồng**: Thực thi tuần tự từng tác vụ một, không để 2 coding agent ghi đè song song lên cùng một tập file.
-- **Pha Nghiệm thu — Cổng `code-reviewer` Fresh-Context Bắt Buộc**: Trước khi đề xuất commit hoặc bàn giao **tác vụ lớn/trọng yếu** (chạm $\ge 2$ repo/package, $\ge 5$ file, $\ge 150$ dòng diff, hoặc chạm đường găng: Thanh toán/Tài chính, Tồn kho, Đơn hàng, Auth/RBAC, Queue Consumer, Shared Schema/DTO, Migration), **BẮT BUỘC gọi subagent `code-reviewer` trong fresh context window** (chỉ truyền `git diff` + plan + rules; chỉ miễn cho sửa nhỏ $\le 3$ file, $< 50$ dòng không chạm đường găng).
-- Subagents chuyên trách: `systems-architect`, `backend-engineer`, `frontend-engineer`, `integration-specialist`, `qa-debugger`, `code-reviewer`, `ba-business-analyst`, `uiux-design-specialist`, `devops-sre-engineer`.
+## 3. Verification, Memory & Session Hygiene
+<important if="about to claim completion, commit, push, or hand off changes">
+- Giữ quyền kiểm soát Git cho người dùng: chỉ `git commit` / `git push` khi có xác nhận rõ ràng.
+- Chạy build, typecheck, lint và test thực tế **sau lần chỉnh sửa cuối cùng** rồi báo cáo kèm bằng chứng output thật.
+- **Phân vai 3 pha**: Khảo sát $\ge 2$ repo → giao subagent read-only (`systems-architect`); triển khai đơn luồng; thay đổi lớn/trọng yếu ($\ge 2$ repo, $\ge 5$ file, $\ge 150$ dòng diff, hoặc Auth/Payment/Inventory/Order/Schema) → chạy fresh-context `code-reviewer`.
+</important>
+
+- **Phân tách bộ nhớ**: Dùng `MEMORY.md` cho trí nhớ cá nhân cục bộ theo phiên IDE (không commit Git); dùng `.agents/library/` (qua `/learn`) cho bài học đã kiểm chứng dùng chung cả team (commit Git).
+- **Vệ sinh phiên (Context Hygiene)**: Giữ phiên gọn dưới **272K tokens** (tránh bậc giá 2x long-context cliff của GPT-6.3 Astra), `/compact` quanh ~50% ngữ cảnh (Claude 5.6) và `/clear` khi chuyển sang ticket độc lập mới.
+
+## 4. Skill Router
+
+| Tình huống cần xử lý | Skill tương ứng (`.agents/skills/<name>/SKILL.md`) |
+| :--- | :--- |
+| Khám phá ticket / yêu cầu mới / so sánh 2 phương án | `brainstorm` |
+| Phỏng vấn ngược làm rõ yêu cầu & điều kiện biên (popup) | `grill-me` |
+| Lập kế hoạch triển khai chi tiết từng bước | `write-plan` |
+| Thực thi kế hoạch tuần tự kèm 2 cổng kiểm duyệt | `execute-plan` |
+| Viết tính năng / sửa bug theo TDD & Unhappy Path | `tdd` |
+| Điều tra lỗi / bug / suy giảm hiệu năng (4 pha) | `debug` |
+| Rà soát mã nguồn 5 chiều / xử lý phản biện review | `code-review` |
+| Kiểm chứng build/typecheck/lint/test trước khi báo xong | `verify` |
+| Tạo nhánh làm việc cô lập / hoàn tất nhánh & Safe Squash | `worktree` / `finish-branch` |
+| Kiểm thử trình duyệt thật / E2E Playwright | `webapp-testing` |
+| Workspace có `.codegraph/` | Ưu tiên `codegraph_explore` / `codegraph impact` trước khi grep rộng |
+
+_Tài liệu tham khảo mở rộng (đọc On-Demand): `.agents/rules/`, `.agents/skills/README.md`, `.agents/artifacts/anti-patterns.md`, `.agents/library/`._

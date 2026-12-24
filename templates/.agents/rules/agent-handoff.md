@@ -1,6 +1,9 @@
 ---
 trigger: model_decision
-description: "Kích hoạt khi thực hiện tác vụ đa bước cần lưu trạng thái bàn giao chéo giữa các phiên làm việc hoặc giữa nhiều AI Agent."
+description: "Quy ước bàn giao ngữ cảnh giữa các AI Agent/phiên làm việc dài hạn qua file handoff."
+paths:
+  - "docs/specs/**"
+  - "scratch/**"
 ---
 
 # Quy Tắc Bàn Giao Chéo Phiên (Cross-Session Agent Handoff)

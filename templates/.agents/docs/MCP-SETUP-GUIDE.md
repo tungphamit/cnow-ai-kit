@@ -1,6 +1,6 @@
-# Hướng Dẫn Cài Đặt & Kết Nối MCP: Jira, Playwright, Chrome DevTools & CodeGraph (`v3.2.2`)
+# Hướng Dẫn Cài Đặt & Kết Nối MCP: Jira, Playwright, Chrome DevTools & CodeGraph (`v4.0.0`)
 
-_Last updated: 2026-12-23 (`v3.2.2` — Project-Agnostic MCP Integration Guide cho Antigravity, Claude Code, VS Code & Cursor)_
+_Last updated: 2026-12-24 (`v4.0.0` — Project-Agnostic MCP Integration Guide cho Antigravity, Claude Code, VS Code & Cursor)_
 
 Tài liệu này hướng dẫn từng bước cách cài đặt và kết nối 4 MCP Server cốt lõi giúp AI Agent **đọc/cập nhật Jira trực tiếp**, **tự động hóa kiểm thử E2E bằng Playwright**, **debug Console/Network/Core Web Vitals qua Chrome DevTools**, và **truy vết AST/call-graph tiết kiệm token bằng CodeGraph**.
 
@@ -191,7 +191,7 @@ codegraph init --local-only
 # Hoặc qua npx:
 npx -y @colbymchenry/codegraph init --local-only
 ```
-Nếu dự án có thư mục thử nghiệm, bản build vendored hoặc git worktrees, tạo file `codegraph.json` ở thư mục gốc để loại trừ trước khi index:
+Nếu dự án có thư mục thử nghiệm, bản build vendored hoặc git worktrees, tạo file `codegraph.json` ở thư mục gốc để loại trừ trước khi index. **Lưu ý (`v4.0.0`)**: danh sách `exclude` trong `codegraph.json` cũng được **`cnow-ai-kit scan`** (Workspace Scanner) tự động dùng chung cùng `.cnow-scan-ignore` và cờ `--exclude` để lọc sạch thư mục thử nghiệm/lab/vendor khi quét đa repo:
 ```json
 {
   "exclude": [

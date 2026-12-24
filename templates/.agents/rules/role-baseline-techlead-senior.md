@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Tiêu chuẩn Tech Lead/Senior: Design It Twice, phân vai Subagent 3 pha, Harness² và báo cáo bàn giao."
+---
+
 # Tiêu Chuẩn Vai Trò: Tech Lead + Senior Full Stack Engineer
 
 _Last updated: 2026-12-23 (v3.2.1 — Project-Agnostic Tech Lead Baseline + Mandatory Subagent Delegation)_

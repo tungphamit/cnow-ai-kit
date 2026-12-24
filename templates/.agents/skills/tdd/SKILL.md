@@ -1,19 +1,27 @@
 ---
 name: tdd
-description: "Phát triển hướng kiểm thử TDD (Seam Agreement, Vertical Slicing, Red-Green-Refactor) kết hợp Unhappy Path & Harness² Probe (Project-Agnostic)."
+description: "Phát triển hướng kiểm thử TDD (Red-Green-Refactor, Vertical Slicing, Seam Agreement) kết hợp kiểm thử Unhappy Path & Concurrency."
 ---
 
-# Phát Triển Hướng Kiểm Thử (TDD + Seam Agreement + Vertical Slicing)
+# Test-Driven Development (TDD & Unhappy Path)
 
-_Last updated: 2026-12-23 (v3.0 — Project-Agnostic TDD & Unhappy Path)_
+Kích hoạt khi triển khai logic nghiệp vụ mới, sửa bug hoặc viết/bổ sung bộ test.
 
-Đọc và tuân thủ `.agents/skills/test-driven-development/SKILL.md`:
+## Quy Luật Sắt (The Iron Law)
+- **Không viết code sản phẩm trước khi có test đỏ (failing test)** chứng minh hành vi còn thiếu hoặc bug đang tái hiện.
+- **Vertical Slicing**: Mỗi chu kỳ `Red → Green → Refactor` đi xuyên 1 hành vi cụ thể thay vì viết hàng loạt test giả cùng lúc.
 
-1. **Chốt Seam Trước Khi Viết Test (`Seam Agreement`)**:
-   - Đọc `.agents/workspace/workspace-profile.md` (để dùng đúng test runner của dự án) và `.agents/library/<domain>/INDEX.md`.
-   - Chỉ rõ các **seam công khai** (service method, HTTP endpoint, queue consumer `execute()`, pure helper) sẽ test kèm **1 dòng nêu rõ mỗi seam bắt được gì và bỏ lọt gì**.
-2. **Vertical Slicing (`Red -> Green` Từng Lát Dọc)**:
-   - Không viết hàng loạt test trước cho toàn bộ hệ thống (horizontal slicing).
-   - Đi từng lát dọc: **1 seam $\rightarrow$ 1 test RED (fail đúng lý do) $\rightarrow$ code tối thiểu GREEN $\rightarrow$ lặp lại** (đủ Happy-Path + Unhappy-Path/Edge-Case).
-   - Tách bước refactor sang giai đoạn sau khi test đã xanh (`code-review`).
-3. **Chống 3 Anti-Pattern Kiểm Thử**: *Implementation-coupled* (mock nội bộ / test private), *Tautological* (tính expected bằng chính công thức code), và *Mock drift* (mock lệch contract thực tế).
+## Chu Trình Thực Thi
+1. **Seam Agreement**: Chọn ranh giới kiểm thử ở public API / service / repository, tránh mock chi tiết nội bộ gây **mock drift** hoặc **tautological test** (xem `references/testing-anti-patterns.md`).
+2. **Red**: Viết 1 test ngắn, chạy và xác nhận test **fail đúng lý do mong đợi**.
+3. **Green**: Viết code tối thiểu để test pass.
+4. **Unhappy Path & Edge Matrix**: Bổ sung test cho các nhánh rủi ro liên quan: input rỗng/biên, quyền `401`/`403`, sai chữ ký HMAC, duplicate webhook / race condition, timeout & release lock trong `finally`.
+5. **Refactor**: Làm sạch code & test khi toàn bộ suite đang xanh.
+
+## Red Flags — Chống AI Lách Luật (Anti-Rationalization)
+| Lý do AI hay tự viện cớ | Thực tế bắt buộc |
+| :--- | :--- |
+| *"Viết code xong rồi viết test sau cũng giống nhau"* | Test viết sau dễ khớp theo bug sẵn có (tautological), không chứng minh được lỗi từng xảy ra. |
+| *"Quá đơn giản, không cần test"* | Logic đơn giản vẫn vỡ ở biên (`null`, `0`, duplicate call, timezone). Viết 1 test mất 30 giây. |
+| *"Mock hết dependency cho nhanh"* | Mock sai chữ ký thật gây **mock drift** — test xanh nhưng production chết. |
+| *"Chỉ cần test happy path là đủ"* | 80% sự cố production nằm ở Unhappy Path (retry, concurrency, input lệch kiểu). |

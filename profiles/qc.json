@@ -2,7 +2,7 @@
   "id": "qc",
   "name": "Quality Control / QA Engineer",
   "shortName": "QC / QA",
-  "description": "Test Plan Matrix (Happy/Unhappy/Concurrency/RBAC), API Contract Audit, Web Quality 4 trụ cột & Regression Checklist.",
+  "description": "Test Plan Matrix (Happy/Unhappy/Concurrency/RBAC), Exploratory QA, Playwright E2E, OWASP Top 10 & Regression Checklist.",
   "handoffArtifact": "<TICKET-ID>-qa-report.md",
   "rules": [
     "governance-ssot.md",
@@ -14,21 +14,19 @@
   "skills": [
     "workspace-onboarding",
     "grill-me",
-    "grilling",
     "qc-test-plan-matrix",
-    "qc-api-contract-audit",
-    "qc-regression-checklist",
     "webapp-testing",
     "qa-exploratory-testing",
-    "playwright-e2e-automation",
     "qa-bug-triage-report",
     "qa-security-owasp-audit",
+    "verify"
+  ],
+  "optionalSkills": [
+    "qc-api-contract-audit",
+    "qc-regression-checklist",
     "web-quality-audit",
     "tdd",
-    "test-driven-development",
     "debug",
-    "systematic-debugging",
-    "verify",
     "learn",
     "retro"
   ],

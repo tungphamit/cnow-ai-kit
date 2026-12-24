@@ -7,6 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { COLORS, PACKAGE_ROOT } from '../lib/constants.mjs';
 import { isTextFile, walkFiles } from '../lib/fs-utils.mjs';
 
@@ -15,6 +16,7 @@ const SCAN_DIRS = ['bin', 'templates', 'profiles', 'lib', 'models', 'docs'];
 // Loại trừ thư viện tham khảo upstream bên thứ 3 (như data CSS/template nguyên gốc của ui-ux-pro-max / superpowers)
 const EXCLUDED_PATH_FRAGMENTS = [
   'templates/.agents/skills/ui-ux-pro-max/data/',
+  'templates/.agents/skills/ui-ux-pro-max/references/',
   'templates/.agents/skills/planning-with-files/scripts/',
   'templates/.agents/skills/writing-skills/references/',
   'templates/.agents/skills/systematic-debugging/',
@@ -61,10 +63,47 @@ export function runGlobalAudit(rootDir = PACKAGE_ROOT) {
     }
   }
 
-  return { ok: violations.length === 0, scannedFiles, violations };
+  // Kiểm tra ngân sách Always-On & chất lượng templates v4.0 (chống Context Rot theo ETH Zurich & Anthropic)
+  const tplAgents = path.join(rootDir, 'templates', 'AGENTS.md');
+  const tplDotAgents = path.join(rootDir, 'templates', '.agents', 'AGENTS.md');
+  const tplRulesDir = path.join(rootDir, 'templates', '.agents', 'rules');
+  let alwaysOnChars = 0;
+  if (fs.existsSync(tplAgents)) alwaysOnChars += fs.readFileSync(tplAgents, 'utf8').length;
+  if (fs.existsSync(tplDotAgents)) alwaysOnChars += fs.readFileSync(tplDotAgents, 'utf8').length;
+  if (fs.existsSync(tplRulesDir)) {
+    for (const f of fs.readdirSync(tplRulesDir).filter((n) => n.endsWith('.md'))) {
+      const txt = fs.readFileSync(path.join(tplRulesDir, f), 'utf8');
+      const fm = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!fm || !/^trigger:\s*/m.test(fm[1])) {
+        violations.push({ file: `templates/.agents/rules/${f}`, line: 1, rule: 'Rule thiếu frontmatter trigger', match: f });
+        alwaysOnChars += txt.length;
+      } else if (/^trigger:\s*always_on\b/m.test(fm[1])) {
+        alwaysOnChars += txt.length;
+      }
+    }
+  }
+  if (alwaysOnChars > 8000) {
+    violations.push({
+      file: 'templates/AGENTS.md',
+      line: 1,
+      rule: 'Always-On Context vượt trần v4.0 Hybrid (<= 8000 chars)',
+      match: `${alwaysOnChars} chars`,
+    });
+  }
+
+  return { ok: violations.length === 0, scannedFiles, alwaysOnChars, violations };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isDirectExecution(metaUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution(import.meta.url)) {
   const res = runGlobalAudit();
   if (!res.ok) {
     console.error(`${COLORS.red}${COLORS.bold}✗ GLOBAL AUDIT FAILED (${res.violations.length} vi phạm trên ${res.scannedFiles} files):${COLORS.reset}`);
@@ -73,5 +112,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     process.exit(1);
   }
-  console.log(`${COLORS.green}${COLORS.bold}✓ GLOBAL AUDIT OK${COLORS.reset} — Đã quét ${res.scannedFiles} files, 0 rò rỉ thông tin dự án đặc thù / bí mật.`);
+  console.log(`${COLORS.green}${COLORS.bold}✓ GLOBAL AUDIT OK${COLORS.reset} — Đã quét ${res.scannedFiles} files, 0 rò rỉ, Always-On=${res.alwaysOnChars}/8000 chars.`);
 }

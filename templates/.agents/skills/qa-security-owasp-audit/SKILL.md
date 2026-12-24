@@ -2,7 +2,7 @@
 name: qa-security-owasp-audit
 role: qc
 upstream_source: "petrkindlmann/qa-skills (security-testing) & OWASP Top 10 (2025)"
-description: "Kiểm thử bảo mật ứng dụng Web & API theo OWASP Top 10 (2025): kiểm chứng nhánh phủ định (IDOR/RBAC, Auth/Session, Account-Switch Leak, Injection, SSRF, Supply Chain & Error Handling) tích hợp vào QA & CI."
+description: "Kiểm thử bảo mật Web & API theo OWASP Top 10: phân quyền RBAC/IDOR, injection, XSS/CSRF, webhook HMAC và lộ secret."
 ---
 
 # QA Security Audit (OWASP Top 10 — Negative-Path Testing)

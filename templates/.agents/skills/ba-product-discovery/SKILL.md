@@ -2,7 +2,7 @@
 name: ba-product-discovery
 role: ba
 upstream_source: "garrytan/gstack (/office-hours & /plan-ceo-review) & rohanpatriot/product-skills (Continuous Discovery)"
-description: "Khám phá & phản biện bài toán sản phẩm trước khi viết PRD/code: Premise Challenge, Opportunity Solution Tree (Teresa Torres), 4 nhóm rủi ro giả định (Assumption Mapping) và chốt phạm vi tối giản (Wedge)."
+description: "Khám phá và phản biện bài toán sản phẩm trước khi viết PRD/code: Premise Challenge, 6 câu hỏi khám phá và định vị MVP."
 ---
 
 # BA Product Discovery & Premise Challenge
